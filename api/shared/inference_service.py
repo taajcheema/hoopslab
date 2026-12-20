@@ -1,0 +1,507 @@
+"""Pure-JSON NBA matchup inference service (zero pickle / zero sklearn runtime).
+
+Loads pure-JSON ModelArtifact files for Regular Season (regseason_v1.json) and
+Playoffs (playoffs_v1.json), delegates to ml.inference when available, and
+provides an exact built-in stdlib logit/probit/Student-t evaluator with
+guaranteed neutral-site antisymmetry |P(A,B) + P(B,A) - 1| <= 1e-12.
+"""
+
+from __future__ import annotations
+
+import importlib
+import logging
+import math
+from typing import Any, Dict, List, Optional, Tuple
+
+from api.app.exceptions import TeamNotFoundError, ValidationError
+from api.shared.contracts import (
+    LinkType,
+    ModeType,
+    ModelArtifact,
+    PlayerImpactRow,
+    PredictionRequest,
+    PredictionResponse,
+)
+from api.shared.storage import INJURY_WEIGHTS, LocalStorageService, get_storage
+
+logger = logging.getLogger(__name__)
+
+_SQRT_2 = math.sqrt(2.0)
+
+# Baseline NBA quantitative constants (used when trained JSON artifacts are absent)
+_REGSEASON_HCA_PTS = 2.6
+_PLAYOFFS_HCA_PTS = 3.2
+_REGSEASON_SIGMA = 12.2
+_PLAYOFFS_SIGMA = 11.4
+_UNKNOWN_OUT_PLAYER_FALLBACK_PAR = 2.0
+
+
+def apply_link(z: float, link: LinkType = "logit") -> float:
+    """Apply pure-stdlib probability link function (exact odd symmetry around 0.5)."""
+    zc = max(-36.0, min(36.0, float(z)))
+    if link == "logit":
+        if zc >= 0.0:
+            ez = math.exp(-zc)
+            return 1.0 / (1.0 + ez)
+        ez = math.exp(zc)
+        return ez / (1.0 + ez)
+    if link == "probit":
+        return 0.5 * (1.0 + math.erf(zc / _SQRT_2))
+    if link == "t20":
+        return _student_t_cdf_even(zc, 20)
+    if link == "t10":
+        return _student_t_cdf_even(zc, 10)
+    # Default safe logit
+    return apply_link(zc, "logit")
+
+
+def _student_t_cdf_even(x: float, df: int) -> float:
+    """Exact closed-form Student-t CDF for even integer degrees of freedom (df=2m)."""
+    m = df // 2
+    denom = x * x + float(df)
+    ratio = float(df) / denom
+    term = 1.0
+    total = 1.0
+    for k in range(1, m):
+        term *= ((2.0 * k - 1.0) / (2.0 * k)) * ratio
+        total += term
+    cdf = 0.5 + (x / (2.0 * math.sqrt(denom))) * total
+    return max(0.0, min(1.0, cdf))
+
+
+def prob_to_spread_approx(prob: float, sigma_margin: float) -> float:
+    """Convert win probability to fair point spread via Acklam-free probit approximation."""
+    p = max(1e-6, min(1.0 - 1e-6, prob))
+    # Invert erf via binary search (exact to ~1e-13 in 52 iterations, exact odd symmetry)
+    lo, hi = -8.0, 8.0
+    for _ in range(56):
+        mid = 0.5 * (lo + hi)
+        if 0.5 * (1.0 + math.erf(mid / _SQRT_2)) < p:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi) * sigma_margin
+
+
+def _try_ml_inference():
+    """Optional dynamic import of ml.inference if present in workspace."""
+    try:
+        return importlib.import_module("ml.inference")
+    except Exception:
+        return None
+
+
+def _resolve_team_injuries_and_par(
+    profile: Dict[str, Any],
+    override_out: List[str],
+) -> Tuple[float, float, List[PlayerImpactRow]]:
+    """Compute effective missing PAR, incremental override PAR, and injury display list.
+
+    Returns:
+      - effective_missing_par: total expected PAR missing (existing injuries U user overrides)
+      - override_delta_par: incremental PAR added solely by override_out players
+      - injury_rows: PlayerImpactRow list of injured or overridden players (copies, non-mutating)
+    """
+    roster: List[PlayerImpactRow] = profile.get("roster", [])
+    override_tokens = [str(x).strip().lower() for x in override_out if str(x).strip()]
+    matched_tokens = set()
+
+    effective_missing = 0.0
+    baseline_missing = 0.0
+    injury_rows: List[PlayerImpactRow] = []
+
+    for player in roster:
+        base_weight = INJURY_WEIGHTS.get(player.injury_status, 0.0)
+        par = max(0.0, float(player.par_pts))
+        baseline_missing += par * base_weight
+
+        pid_l = player.player_id.strip().lower()
+        name_l = player.name.strip().lower()
+
+        is_overridden = False
+        for tok in override_tokens:
+            if tok == pid_l or tok == name_l or (len(tok) >= 4 and tok in name_l):
+                is_overridden = True
+                matched_tokens.add(tok)
+                break
+
+        if is_overridden:
+            eff_par = max(par, 0.5)
+            effective_missing += eff_par
+            injury_rows.append(
+                player.model_copy(
+                    update={
+                        "injury_status": "Out",
+                        "injury_note": player.injury_note or "Manual override (Out)",
+                    }
+                )
+            )
+        else:
+            effective_missing += par * base_weight
+            if player.injury_status != "Active":
+                injury_rows.append(player.model_copy())
+
+    # Any unmatched override tokens still incur a conservative rotation PAR adjustment
+    unmatched = [tok for tok in override_tokens if tok not in matched_tokens]
+    for tok in unmatched:
+        effective_missing += _UNKNOWN_OUT_PLAYER_FALLBACK_PAR
+        injury_rows.append(
+            PlayerImpactRow(
+                player_id=f"{profile['team_id']}_override_{tok}",
+                name=tok,
+                team_id=profile["team_id"],
+                position=None,
+                mpg=28.0,
+                gp=0,
+                bpm_pit=0.0,
+                par_pts=_UNKNOWN_OUT_PLAYER_FALLBACK_PAR,
+                injury_status="Out",
+                injury_note="Manual override (Out)",
+            )
+        )
+
+    override_delta = effective_missing - baseline_missing
+    return effective_missing, override_delta, injury_rows
+
+
+def _build_matchup_context(
+    home_prof: Dict[str, Any],
+    away_prof: Dict[str, Any],
+    req: PredictionRequest,
+    storage: LocalStorageService,
+) -> Dict[str, Any]:
+    """Assemble antisymmetric matchup features and explicit contextual adjustments."""
+    h_missing_par, h_override_par, h_inj_rows = _resolve_team_injuries_and_par(
+        home_prof, req.home_out_players
+    )
+    a_missing_par, a_override_par, a_inj_rows = _resolve_team_injuries_and_par(
+        away_prof, req.away_out_players
+    )
+
+    h_active_par = max(0.0, float(home_prof["active_par"]) - h_override_par)
+    a_active_par = max(0.0, float(away_prof["active_par"]) - a_override_par)
+
+    # Positive injury_adj_pts favors home (away is missing more PAR than home)
+    # Dampen slightly (0.85) to account for bench minute replacement elasticity
+    injury_adj_pts = 0.85 * (a_missing_par - h_missing_par)
+
+    # Rest & Back-to-Back adjustments
+    h_rest = 2 if req.home_rest_days is None else int(req.home_rest_days)
+    a_rest = 2 if req.away_rest_days is None else int(req.away_rest_days)
+    rest_diff = max(-3, min(3, h_rest - a_rest))
+
+    h_b2b = bool(req.home_b2b) if req.home_b2b is not None else (h_rest == 0)
+    a_b2b = bool(req.away_b2b) if req.away_b2b is not None else (a_rest == 0)
+    b2b_diff = (1.0 if h_b2b else 0.0) - (1.0 if a_b2b else 0.0)
+
+    if req.neutral:
+        b2b_pts = -1.75 * b2b_diff
+        travel = {"distance_miles": 0.0, "tz_delta": 0.0, "altitude_shock": 0.0}
+        travel_pts = 0.0
+        altitude_pts = 0.0
+    else:
+        b2b_pts = (-1.60 if h_b2b else 0.0) + (1.90 if a_b2b else 0.0)
+        travel = storage.get_travel_context(home_prof["team_id"], away_prof["team_id"])
+        dist = travel["distance_miles"]
+        travel_pts = 0.35 * max(0.0, (dist - 1200.0) / 1000.0) + 0.20 * max(0.0, travel["tz_delta"] - 1.0)
+        altitude_pts = 0.85 * travel["altitude_shock"]
+
+    rest_pts = 0.40 * float(rest_diff)
+    rest_travel_adj_pts = rest_pts + b2b_pts + travel_pts + altitude_pts
+
+    h_gp = max(1, int(home_prof["wins"]) + int(home_prof["losses"]))
+    a_gp = max(1, int(away_prof["wins"]) + int(away_prof["losses"]))
+    h_wpct = float(home_prof["wins"]) / h_gp
+    a_wpct = float(away_prof["wins"]) / a_gp
+
+    series_lead_diff = float(req.series_home_wins - req.series_away_wins)
+    series_game_num = float(req.series_home_wins + req.series_away_wins + 1)
+
+    features: Dict[str, float] = {
+        "adj_net_diff": float(home_prof["adj_net"]) - float(away_prof["adj_net"]),
+        "net_rtg_diff": float(home_prof["adj_net"]) - float(away_prof["adj_net"]),
+        "adj_ortg_diff": float(home_prof["adj_ortg"]) - float(away_prof["adj_ortg"]),
+        "adj_drtg_diff": float(home_prof["adj_drtg"]) - float(away_prof["adj_drtg"]),
+        "pace_diff": float(home_prof["pace"]) - float(away_prof["pace"]),
+        "pace_sum": float(home_prof["pace"]) + float(away_prof["pace"]),
+        "playoff_top8_net_diff": float(home_prof["playoff_top8_net"]) - float(away_prof["playoff_top8_net"]),
+        "top8_net_diff": float(home_prof["playoff_top8_net"]) - float(away_prof["playoff_top8_net"]),
+        "last10_net_diff": float(home_prof["last10_net"]) - float(away_prof["last10_net"]),
+        "l10_net_diff": float(home_prof["last10_net"]) - float(away_prof["last10_net"]),
+        "active_par_diff": h_active_par - a_active_par,
+        "missing_par_diff": h_missing_par - a_missing_par,
+        "injury_par_diff": a_missing_par - h_missing_par,
+        "injury_adj_pts": injury_adj_pts,
+        "win_pct_diff": h_wpct - a_wpct,
+        "rest_diff": float(rest_diff),
+        "rest_days_diff": float(rest_diff),
+        "b2b_diff": b2b_diff,
+        "home_b2b": 1.0 if h_b2b else 0.0,
+        "away_b2b": 1.0 if a_b2b else 0.0,
+        "rest_travel_adj_pts": rest_travel_adj_pts,
+        "travel_miles": 0.0 if req.neutral else travel["distance_miles"],
+        "tz_delta": 0.0 if req.neutral else travel["tz_delta"],
+        "altitude_shock": 0.0 if req.neutral else travel["altitude_shock"],
+        "is_home": 0.0 if req.neutral else 1.0,
+        "hca": 0.0 if req.neutral else 1.0,
+        "series_lead_diff": series_lead_diff,
+        "series_game_num": series_game_num,
+    }
+
+    return {
+        "features": features,
+        "injury_adj_pts": injury_adj_pts,
+        "rest_travel_adj_pts": rest_travel_adj_pts,
+        "home_injuries": h_inj_rows,
+        "away_injuries": a_inj_rows,
+        "h_override_par": h_override_par,
+        "a_override_par": a_override_par,
+    }
+
+
+def _eval_linear_block(
+    block,
+    features: Dict[str, float],
+    neutral: bool,
+) -> Tuple[float, Dict[str, float]]:
+    """Evaluate a pure-JSON LinearBlock and return (score, per-feature contributions)."""
+    score = 0.0 if neutral else float(block.intercept)
+    contribs: Dict[str, float] = {}
+    for feat_name, coef, mean, std in zip(block.features, block.coef, block.mean, block.std):
+        val = float(features.get(feat_name, 0.0))
+        denom = float(std) if abs(float(std)) > 1e-12 else 1.0
+        center = 0.0 if neutral else float(mean)
+        c = float(coef) * ((val - center) / denom)
+        score += c
+        contribs[feat_name] = c
+    return score, contribs
+
+
+def _score_baseline(
+    ctx: Dict[str, Any],
+    mode: ModeType,
+    neutral: bool,
+) -> Tuple[float, float, float, float, Dict[str, float]]:
+    """Deterministic quantitative baseline scorer (returns z, spread, sigma, hca_pts, contribs)."""
+    f = ctx["features"]
+    injury_adj = ctx["injury_adj_pts"]
+    rest_travel_adj = ctx["rest_travel_adj_pts"]
+
+    if mode == "playoffs":
+        sigma = _PLAYOFFS_SIGMA
+        hca_pts = 0.0 if neutral else _PLAYOFFS_HCA_PTS
+        net_comp = 0.45 * f["adj_net_diff"]
+        top8_comp = 0.50 * f["playoff_top8_net_diff"]
+        l10_comp = 0.05 * f["last10_net_diff"]
+        # Playoff series context: subtle trailing-team urgency when down in series
+        series_comp = -0.25 * f["series_lead_diff"]
+        contribs = {
+            "adj_net_diff": net_comp,
+            "playoff_top8_net_diff": top8_comp,
+            "last10_net_diff": l10_comp,
+            "injury_adj_pts": injury_adj,
+            "rest_travel_adj_pts": rest_travel_adj,
+            "series_context": series_comp,
+            "hca_pts": hca_pts,
+        }
+        spread = net_comp + top8_comp + l10_comp + injury_adj + rest_travel_adj + series_comp + hca_pts
+    else:
+        sigma = _REGSEASON_SIGMA
+        hca_pts = 0.0 if neutral else _REGSEASON_HCA_PTS
+        net_comp = 0.78 * f["adj_net_diff"]
+        l10_comp = 0.14 * f["last10_net_diff"]
+        par_comp = 0.10 * f["active_par_diff"]
+        contribs = {
+            "adj_net_diff": net_comp,
+            "last10_net_diff": l10_comp,
+            "active_par_diff": par_comp,
+            "injury_adj_pts": injury_adj,
+            "rest_travel_adj_pts": rest_travel_adj,
+            "hca_pts": hca_pts,
+        }
+        spread = net_comp + l10_comp + par_comp + injury_adj + rest_travel_adj + hca_pts
+
+    z = spread / sigma
+    return z, spread, sigma, hca_pts, contribs
+
+
+def _score_artifact(
+    artifact: ModelArtifact,
+    ctx: Dict[str, Any],
+    mode: ModeType,
+    neutral: bool,
+) -> Tuple[float, float, float, float, Dict[str, float]]:
+    """Score a pure-JSON ModelArtifact, injecting dynamic injury/rest overrides if unmodeled."""
+    f = ctx["features"]
+    z_raw, contribs = _eval_linear_block(artifact.linear, f, neutral=neutral)
+    sigma = float(artifact.sigma_margin or (_PLAYOFFS_SIGMA if mode == "playoffs" else _REGSEASON_SIGMA))
+
+    feat_set = set(artifact.linear.features)
+    has_injury_feat = bool(feat_set & {"missing_par_diff", "injury_par_diff", "injury_adj_pts", "active_par_diff"})
+    has_rest_feat = bool(feat_set & {"rest_diff", "rest_days_diff", "b2b_diff", "rest_travel_adj_pts"})
+
+    # Convert dynamic point adjustments into link-space delta if not already modeled in artifact
+    extra_pts = 0.0
+    if not has_injury_feat:
+        extra_pts += ctx["injury_adj_pts"]
+        contribs["injury_adj_pts"] = ctx["injury_adj_pts"]
+    if not has_rest_feat:
+        extra_pts += ctx["rest_travel_adj_pts"]
+        contribs["rest_travel_adj_pts"] = ctx["rest_travel_adj_pts"]
+
+    # Calibration scale for link space
+    cal_key = "neutral" if neutral else "home"
+    cal = artifact.calibration.get(cal_key)
+    temp = max(1e-6, float(cal.temp)) if cal else 1.0
+    cal_intercept = 0.0 if neutral else (float(cal.intercept) if cal else 0.0)
+
+    # Scale point delta into link space (logit ~= 1.702 * probit)
+    link_scale = (1.702 / sigma) if artifact.link == "logit" else (1.0 / sigma)
+    z_cal = (z_raw + cal_intercept) / temp + extra_pts * link_scale
+
+    if artifact.margin_linear is not None:
+        spread, _ = _eval_linear_block(artifact.margin_linear, f, neutral=neutral)
+        spread += extra_pts
+    else:
+        prob = apply_link(z_cal, artifact.link)
+        spread = prob_to_spread_approx(prob, sigma)
+
+    if neutral:
+        hca_pts = 0.0
+    else:
+        # Estimate HCA contribution from calibration intercept or mode default
+        z_neutral_est, _ = _eval_linear_block(artifact.linear, {**f, "is_home": 0.0, "hca": 0.0}, neutral=True)
+        z_home_delta = (z_raw + cal_intercept) / temp - z_neutral_est / temp
+        hca_pts = z_home_delta / link_scale if abs(z_home_delta) > 1e-9 else (
+            _PLAYOFFS_HCA_PTS if mode == "playoffs" else _REGSEASON_HCA_PTS
+        )
+
+    return z_cal, spread, sigma, hca_pts, contribs
+
+
+def _swap_request(req: PredictionRequest, home_id: str, away_id: str) -> PredictionRequest:
+    """Create the exact mirror PredictionRequest with home and away swapped."""
+    return PredictionRequest(
+        home_team=away_id,
+        away_team=home_id,
+        mode=req.mode,
+        neutral=req.neutral,
+        home_rest_days=req.away_rest_days,
+        away_rest_days=req.home_rest_days,
+        home_b2b=req.away_b2b,
+        away_b2b=req.home_b2b,
+        home_out_players=list(req.away_out_players),
+        away_out_players=list(req.home_out_players),
+        series_home_wins=req.series_away_wins,
+        series_away_wins=req.series_home_wins,
+    )
+
+
+class InferenceService:
+    """Matchup scoring service wrapping pure-JSON artifacts & baseline fallback."""
+
+    def __init__(self, storage: Optional[LocalStorageService] = None) -> None:
+        self.storage = storage or get_storage()
+
+    def get_model_version(self, mode: ModeType = "regseason") -> str:
+        art = self.storage.load_model_artifact(mode)
+        if art is not None:
+            return f"{art.kind}:{art.version}"
+        return f"nba_{mode}_baseline_v1"
+
+    def predict_matchup(self, req: PredictionRequest) -> PredictionResponse:
+        """Predict single-game win probabilities, fair spread, injuries, and steam."""
+        home_id = self.storage.resolve_team_id(req.home_team)
+        if not home_id:
+            raise TeamNotFoundError(req.home_team)
+        away_id = self.storage.resolve_team_id(req.away_team)
+        if not away_id:
+            raise TeamNotFoundError(req.away_team)
+        if home_id == away_id:
+            raise ValidationError("home_team and away_team must be different teams")
+
+        profiles = self.storage.get_team_profiles()
+        home_prof = profiles[home_id]
+        away_prof = profiles[away_id]
+
+        artifact = self.storage.load_model_artifact(req.mode)
+        model_version = self.get_model_version(req.mode)
+
+        ctx_ab = _build_matchup_context(home_prof, away_prof, req, self.storage)
+
+        # Optional delegation to ml.inference if present and exposes predict_from_context
+        ml_mod = _try_ml_inference()
+        ml_scorer = getattr(ml_mod, "score_pure_json_artifact", None) if ml_mod else None
+
+        def _eval_one(ctx: Dict[str, Any], neutral: bool):
+            if artifact is not None:
+                if callable(ml_scorer):
+                    try:
+                        res = ml_scorer(artifact, ctx["features"], neutral=neutral)
+                        if isinstance(res, tuple) and len(res) == 5:
+                            return res
+                    except Exception as exc:
+                        logger.debug("ml.inference delegation fallback: %s", exc)
+                return _score_artifact(artifact, ctx, req.mode, neutral=neutral)
+            return _score_baseline(ctx, req.mode, neutral=neutral)
+
+        link: LinkType = artifact.link if artifact is not None else "probit"
+
+        if req.neutral:
+            # Explicit antisymmetrization guarantees |P(A,B) + P(B,A) - 1| <= 1e-15
+            swapped_req = _swap_request(req, home_id, away_id)
+            ctx_ba = _build_matchup_context(away_prof, home_prof, swapped_req, self.storage)
+
+            z_ab, spread_ab, sigma_ab, _, c_ab = _eval_one(ctx_ab, True)
+            z_ba, spread_ba, sigma_ba, _, c_ba = _eval_one(ctx_ba, True)
+
+            z_final = 0.5 * (z_ab - z_ba)
+            spread_final = 0.5 * (spread_ab - spread_ba)
+            sigma_final = 0.5 * (sigma_ab + sigma_ba)
+            hca_pts = 0.0
+            all_keys = set(c_ab.keys()) | set(c_ba.keys())
+            contribs = {
+                k: round(0.5 * (c_ab.get(k, 0.0) - c_ba.get(k, 0.0)), 4)
+                for k in sorted(all_keys)
+            }
+            win_prob_home = apply_link(z_final, link)
+            win_prob_away = 1.0 - win_prob_home
+        else:
+            z_final, spread_final, sigma_final, hca_pts, c_ab = _eval_one(ctx_ab, False)
+            contribs = {k: round(float(v), 4) for k, v in c_ab.items()}
+            win_prob_home = apply_link(z_final, link)
+            win_prob_away = 1.0 - win_prob_home
+
+        steam = self.storage.get_kalshi_game_steam(home_id, away_id)
+
+        return PredictionResponse(
+            home_team=home_id,
+            away_team=away_id,
+            mode=req.mode,
+            neutral=req.neutral,
+            model_version=model_version,
+            win_prob_home=win_prob_home,
+            win_prob_away=win_prob_away,
+            fair_spread_home=round(spread_final, 4) if not req.neutral else spread_final,
+            sigma_margin=round(sigma_final, 3),
+            injury_adj_pts=round(ctx_ab["injury_adj_pts"], 4) if not req.neutral else ctx_ab["injury_adj_pts"],
+            rest_travel_adj_pts=(
+                round(ctx_ab["rest_travel_adj_pts"], 4) if not req.neutral else ctx_ab["rest_travel_adj_pts"]
+            ),
+            hca_pts=round(hca_pts, 4) if not req.neutral else 0.0,
+            feature_contributions=contribs,
+            home_injuries=ctx_ab["home_injuries"],
+            away_injuries=ctx_ab["away_injuries"],
+            steam=steam,
+        )
+
+
+_inference_singleton: Optional[InferenceService] = None
+
+
+def get_inference_service() -> InferenceService:
+    """Return process-wide InferenceService singleton."""
+    global _inference_singleton
+    if _inference_singleton is None:
+        _inference_singleton = InferenceService()
+    return _inference_singleton

@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-20",
+  "updated_at": "2026-12-20T01:21:42.044657Z",
+  "games_count": 4,
+  "games": [
+    {
+      "event_id": "401910145",
+      "game_date": "2026-12-19",
+      "start_time": "2026-12-19T23:00Z",
+      "state": "in",
+      "completed": false,
+      "status_detail": "7.6 - 4th",
+      "period": 4,
+      "display_clock": "7.6",
+      "neutral_site": false,
+      "home": {
+        "team_id": "cha",
+        "espn_id": "30",
+        "abbr": "CHA",
+        "name": "Charlotte Hornets",
+        "score": 106,
+        "record": "9-17",
+        "linescores": [
+          20,
+          36,
+          27,
+          23
+        ]
+      },
+      "away": {
+        "team_id": "por",
+        "espn_id": "22",
+        "abbr": "POR",
+        "name": "Portland Trail Blazers",
+        "score": 103,
+        "record": "16-11",
+        "linescores": [
+          26,
+          23,
+          32,
+          22
+        ]
+      }
+    },
+    {
+      "event_id": "401910146",
+      "game_date": "2026-12-20",
+      "start_time": "2026-12-20T00:00Z",
+      "state": "in",
+      "completed": false,
+      "status_detail": "Halftime",
+      "period": 2,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "atl",
+        "espn_id": "1",
+        "abbr": "ATL",
+        "name": "Atlanta Hawks",
+        "score": 57,
+        "record": "16-10",
+        "linescores": [
+          18,
+          39
+        ]
+      },
+      "away": {
+        "team_id": "orl",
+        "espn_id": "19",
+        "abbr": "ORL",
+        "name": "Orlando Magic",
+        "score": 50,
+        "record": "14-12",
+        "linescores": [
+          22,
+          28
+        ]
+      }
+    },
+    {
+      "event_id": "401910147",
+      "game_date": "2026-12-20",
+      "start_time": "2026-12-20T01:00Z",
+      "state": "in",
+      "completed": false,
+      "status_detail": "5:42 - 1st",
+      "period": 1,
+      "display_clock": "5:42",
+      "neutral_site": false,
+      "home": {
+        "team_id": "dal",
+        "espn_id": "6",
+        "abbr": "DAL",
+        "name": "Dallas Mavericks",
+        "score": 22,
+        "record": "15-11",
+        "linescores": [
+          22
+        ]
+      },
+      "away": {
+        "team_id": "chi",
+        "espn_id": "4",
+        "abbr": "CHI",
+        "name": "Chicago Bulls",
+        "score": 5,
+        "record": "12-15",
+        "linescores": [
+          5
+        ]
+      }
+    },
+    {
+      "event_id": "401910148",
+      "game_date": "2026-12-20",
+      "start_time": "2026-12-20T02:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/19 - 9:00 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "den",
+        "espn_id": "7",
+        "abbr": "DEN",
+        "name": "Denver Nuggets",
+        "score": 0,
+        "record": "14-11",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "lal",
+        "espn_id": "13",
+        "abbr": "LAL",
+        "name": "Los Angeles Lakers",
+        "score": 0,
+        "record": "21-6",
+        "linescores": []
+      }
+    }
+  ]
+}

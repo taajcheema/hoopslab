@@ -1,0 +1,81 @@
+name: NBA Kalshi Steam Monitor & API Keepalive
+
+on:
+  schedule:
+    # Hourly during NBA tipoff & game windows (21:00-05:00 UTC, Oct-Jun)
+    - cron: "0 21-23,0-5 * 10,11,12,1,2,3,4,5,6 *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hoopslab-data-sync
+  cancel-in-progress: false
+
+jobs:
+  steam-monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HOOPSLAB_ROOT: ${{ github.workspace }}
+      PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/api
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Capture Kalshi KXNBAGAME & KXNBA steam snapshot
+        run: python pipelines/steam_monitor.py --snapshot
+
+      - name: Commit updated Kalshi steam snapshots if changed
+        run: |
+          STEAM_FILE="data/snapshots/2027/line_steam_history.jsonl"
+          if [ -f "${STEAM_FILE}" ]; then
+            SIZE_BYTES="$(wc -c < "${STEAM_FILE}")"
+            if [ "${SIZE_BYTES}" -ge 41943040 ]; then
+              echo "::warning file=${STEAM_FILE}::${STEAM_FILE} is ${SIZE_BYTES} bytes (>=40 MiB); archive past-tip rows before hitting GitHub size limits."
+            fi
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in \
+            data/snapshots/2027/line_steam_history.jsonl \
+            data/snapshots/2027/latest_kalshi_games.json \
+            data/snapshots/2027/latest_kalshi_futures.json; do
+            [ -e "$p" ] && git add "$p"
+          done
+          if git diff --cached --quiet; then
+            echo "No new Kalshi steam snapshot changes."
+          else
+            git commit -m "chore(steam): log 2027 Kalshi KXNBAGAME/KXNBA steam ($(date -u +%Y-%m-%dT%H:%MZ))"
+            git push
+          fi
+
+      - name: Keep API warm during NBA game window
+        if: ${{ secrets.API_HEALTH_URL != '' || secrets.RENDER_API_URL != '' || secrets.HF_SPACE_URL != '' }}
+        env:
+          API_HEALTH_URL: ${{ secrets.API_HEALTH_URL }}
+          RENDER_API_URL: ${{ secrets.RENDER_API_URL }}
+          HF_SPACE_URL: ${{ secrets.HF_SPACE_URL }}
+        run: |
+          RAW_URL="${API_HEALTH_URL:-${RENDER_API_URL:-${HF_SPACE_URL}}}"
+          case "${RAW_URL%/}" in
+            */api/health|*/health) URL="${RAW_URL%/}" ;;
+            *) URL="${RAW_URL%/}/api/health" ;;
+          esac
+          echo "Warming ${URL}..."
+          curl -fsS --retry 2 --retry-delay 5 --max-time 60 "${URL}" || echo "Keepalive ping non-fatal failure"

@@ -1,0 +1,96 @@
+name: Daily NBA Data Collection & Weekly Scorecard
+
+on:
+  schedule:
+    # 14:30 UTC daily snapshot refresh
+    - cron: "30 14 * * *"
+  workflow_dispatch:
+    inputs:
+      run_weekly:
+        description: "Force weekly forward scorecard refresh"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hoopslab-data-sync
+  cancel-in-progress: false
+
+jobs:
+  collect-daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HOOPSLAB_ROOT: ${{ github.workspace }}
+      PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/api
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run daily 2027 NBA snapshot collector
+        run: python pipelines/collect_daily.py --season 2027
+
+      - name: Run Sunday weekly forward scorecard
+        run: |
+          DOW="$(date -u +%u)"
+          if [ "$DOW" = "7" ] || [ "${{ github.event.inputs.run_weekly }}" = "true" ]; then
+            echo "Running weekly forward scorecard (UTC day-of-week=$DOW)"
+            if [ -f "backtest/forward_scorecard.py" ]; then
+              python backtest/forward_scorecard.py --season 2027
+            elif [ -f "pipelines/weekly_check.py" ]; then
+              python pipelines/weekly_check.py --season 2027
+            else
+              echo "No weekly scorecard runner found yet; skipping."
+            fi
+          else
+            echo "Skipping weekly scorecard (UTC day-of-week=$DOW)"
+          fi
+
+      - name: Commit and push refreshed 2027 snapshots & scorecard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in \
+            data/snapshots/2027/ \
+            data/team_map.json \
+            data/local_team_stats.json \
+            data/logs/forward_2027_scorecard.json; do
+            [ -e "$p" ] && git add "$p"
+          done
+          if git diff --cached --quiet; then
+            echo "No snapshot or scorecard changes to commit."
+          else
+            git commit -m "chore(data): daily 2027 NBA snapshot & scorecard refresh ($(date -u +%Y-%m-%d))"
+            git push
+          fi
+
+      - name: Ping API health endpoint
+        if: ${{ secrets.API_HEALTH_URL != '' || secrets.RENDER_API_URL != '' || secrets.HF_SPACE_URL != '' }}
+        env:
+          API_HEALTH_URL: ${{ secrets.API_HEALTH_URL }}
+          RENDER_API_URL: ${{ secrets.RENDER_API_URL }}
+          HF_SPACE_URL: ${{ secrets.HF_SPACE_URL }}
+        run: |
+          RAW_URL="${API_HEALTH_URL:-${RENDER_API_URL:-${HF_SPACE_URL}}}"
+          case "${RAW_URL%/}" in
+            */api/health|*/health) URL="${RAW_URL%/}" ;;
+            *) URL="${RAW_URL%/}/api/health" ;;
+          esac
+          echo "Pinging ${URL}..."
+          curl -fsS --retry 3 --retry-delay 5 --max-time 60 "${URL}" || echo "Health ping non-fatal failure"
