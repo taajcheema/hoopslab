@@ -4,24 +4,22 @@ Consumed by `api/shared/series_service.py` via:
   - `predict_series_response(req: SeriesPredictRequest) -> SeriesPredictResponse`
   - `simulate_playoffs_response(n_sims: int = 10000, seed: int = 42) -> PlayoffSimResponse`
 
-Upgraded for Phase 5 v2:
-  - Loads `playoffs_v2.json` (fallback `playoffs_v1.json`) and `regseason_v2.json`
-    (fallback `regseason_v1.json`).
-  - Implements 9-point Gauss-Hermite correlated series shock (`sigma_series=0.25`)
-    + binary zigzag DP (`use_zigzag=True` default).
-  - Preserves exact probability conservation (`<= 1e-12`), neutral equal-team `0.5`,
-    Play-In 8 East / 8 West uniqueness, 10k MC `sum(champ_pct) == 100.0%`, and
-    slim-Docker standings fallback when Parquet files are absent.
+Upgraded for v6 / Playoffs v3:
+  - Defaults to `playoffs_v3.json` (fallback `playoffs_v2.json` -> `playoffs_v1.json`)
+    and `regseason_v6.json` (fallback `regseason_v2.json` -> `regseason_v1.json`),
+    with optional explicit `req.model_version` selection.
+  - Evaluates `decision_tier` via `playoffs_v3.json`'s `metadata.series_decision_tiers`
+    (`stint_top7_rapm_diff` agreement gate).
+  - Implements 9-point Gauss-Hermite correlated series shock + binary zigzag DP.
 """
 
 from __future__ import annotations
 
-import json
 import logging
 import math
 from datetime import date
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -34,13 +32,27 @@ from api.shared.contracts import (
     SeriesPredictRequest,
     SeriesPredictResponse,
 )
+from api.shared.decision_tier_helpers import evaluate_series_decision_tier
 from api.shared.inference_service import _build_matchup_context, _score_artifact, _score_baseline, apply_link
 from api.shared.storage import INJURY_WEIGHTS, LocalStorageService, get_storage
-from ml.playoff_model import (
-    DEFAULT_PLAYOFFS_V1_ARTIFACT_PATH,
-    DEFAULT_PLAYOFFS_V2_ARTIFACT_PATH,
-    load_playoff_artifact,
-    score_playoff_features,
+from ml.playoff_model import score_playoff_features
+from ml.series_sim_helpers import (
+    DEFAULT_PLAYOFFS_V3_ARTIFACT_PATH,
+    DEFAULT_SIGMA_SERIES,
+    DEFAULT_ZIGZAG_LOGIT_SHIFT,
+    SERIES_HOSTS,
+    _augment_playoff_features,
+    _get_sigma_series,
+    _get_zigzag_shift,
+    _load_preferred_playoffs_artifact,
+    _load_preferred_regseason_artifact,
+    _logit,
+    _sigmoid,
+    _slot_dict,
+    _team_star_pars,
+    correlated_series_dp,
+    exact_series_dp,
+    run_playin_tournament,
 )
 
 logger = logging.getLogger(__name__)
@@ -48,251 +60,17 @@ logger = logging.getLogger(__name__)
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SCHEDULE_2027_PATH = REPO_ROOT / "data" / "raw" / "canonical_schedule_2027.parquet"
 
-# NBA Best-of-7 2-2-1-1-1 hosting pattern (Games 1..7)
-SERIES_HOSTS: Tuple[str, ...] = ("higher", "higher", "lower", "lower", "higher", "lower", "higher")
-
-DEFAULT_ZIGZAG_LOGIT_SHIFT = 0.08
-DEFAULT_SIGMA_SERIES = 0.25
-
-# Exact 9-point Gauss-Hermite quadrature nodes & normalized symmetric probabilities
-_GH_X, _GH_W = np.polynomial.hermite.hermgauss(9)
-_GH_Z: Tuple[float, ...] = tuple(float(x * math.sqrt(2.0)) for x in _GH_X)
-_GH_W_RAW = [float(w / math.sqrt(math.pi)) for w in _GH_W]
-_GH_W_SUM = sum(_GH_W_RAW)
-_GH_PROB: Tuple[float, ...] = tuple(w / _GH_W_SUM for w in _GH_W_RAW)
-
-
-def _logit(p: float) -> float:
-    pc = max(1e-9, min(1.0 - 1e-9, float(p)))
-    return math.log(pc / (1.0 - pc))
-
-
-def _sigmoid(z: float) -> float:
-    zc = max(-36.0, min(36.0, float(z)))
-    if zc >= 0.0:
-        return 1.0 / (1.0 + math.exp(-zc))
-    ez = math.exp(zc)
-    return ez / (1.0 + ez)
-
-
-def _get_zigzag_shift(artifact: Optional[ModelArtifact]) -> float:
-    if artifact is not None:
-        meta = artifact.metadata or {}
-        if isinstance(meta, dict) and meta.get("zigzag_logit_shift") is not None:
-            return max(0.03, min(0.18, float(meta["zigzag_logit_shift"])))
-        integ = artifact.metrics.get("integrity", {})
-        if isinstance(integ, dict) and integ.get("zigzag_logit_shift") is not None:
-            return max(0.03, min(0.18, float(integ["zigzag_logit_shift"])))
-    return DEFAULT_ZIGZAG_LOGIT_SHIFT
-
-
-def _get_sigma_series(artifact: Optional[ModelArtifact]) -> float:
-    if artifact is not None:
-        meta = artifact.metadata or {}
-        if isinstance(meta, dict) and meta.get("sigma_series") is not None:
-            return max(0.0, min(0.60, float(meta["sigma_series"])))
-        integ = artifact.metrics.get("integrity", {})
-        if isinstance(integ, dict) and integ.get("sigma_series") is not None:
-            return max(0.0, min(0.60, float(integ["sigma_series"])))
-    return DEFAULT_SIGMA_SERIES
-
-
-def _load_preferred_playoffs_artifact(storage: LocalStorageService) -> Optional[ModelArtifact]:
-    """Load `playoffs_v2.json` from storage models_dir first, falling back cleanly to `playoffs_v1.json`."""
-    for fname in ("playoffs_v2.json", "playoffs_v1.json"):
-        cand = storage.models_dir / fname
-        art = load_playoff_artifact(cand)
-        if art is not None:
-            return art
-    art = storage.load_model_artifact("playoffs")
-    if art is not None:
-        return art
-    return load_playoff_artifact(DEFAULT_PLAYOFFS_V2_ARTIFACT_PATH) or load_playoff_artifact(
-        DEFAULT_PLAYOFFS_V1_ARTIFACT_PATH
-    )
-
-
-def _load_preferred_regseason_artifact(storage: LocalStorageService) -> Optional[ModelArtifact]:
-    """Load `regseason_v2.json` from storage models_dir first, falling back cleanly to `regseason_v1.json`."""
-    for fname in ("regseason_v2.json", "regseason_v1.json"):
-        cand = storage.models_dir / fname
-        if cand.is_file():
-            try:
-                return ModelArtifact.model_validate(json.loads(cand.read_text(encoding="utf-8")))
-            except Exception as exc:
-                logger.debug("Skipping invalid regseason artifact %s: %s", cand.name, exc)
-    return storage.load_model_artifact("regseason")
-
-
-def exact_series_dp(
-    p_higher_by_game: List[float],
-    higher_wins: int = 0,
-    lower_wins: int = 0,
-    use_zigzag: bool = True,
-    zigzag_logit_shift: float = DEFAULT_ZIGZAG_LOGIT_SHIFT,
-) -> Tuple[float, float, float, Dict[str, float]]:
-    """Exact dynamic programming for Best-of-7 (2-2-1-1-1) series with optional binary zigzag.
-
-    State: `(w_higher, w_lower, prev_winner)` where `prev_winner` in `{None, 'higher', 'lower'}`.
-    Guarantees:
-      - `series_win_prob_higher + series_win_prob_lower == 1.0` (`<= 1e-12`)
-      - `sum(length_probs.values()) == 1.0` (`<= 1e-12`)
-      - Equal neutral teams (`p = 0.5` all games, 0-0) -> exact `0.5` even with `use_zigzag=True`.
-    """
-    if len(p_higher_by_game) < 7:
-        raise ValueError("p_higher_by_game must contain 7 probabilities (Games 1..7)")
-
-    states: Dict[Tuple[int, int, Optional[str]], float] = {(int(higher_wins), int(lower_wins), None): 1.0}
-    length_probs: Dict[str, float] = {f"{side}_in_{k}": 0.0 for side in ("higher", "lower") for k in (4, 5, 6, 7)}
-
-    start_games = int(higher_wins) + int(lower_wins)
-    shift = float(zigzag_logit_shift)
-
-    for step in range(start_games, 7):
-        next_states: Dict[Tuple[int, int, Optional[str]], float] = {}
-        base_p = float(p_higher_by_game[step])
-        base_logit = _logit(base_p)
-
-        for (wh, wl, prev), prob_mass in states.items():
-            if prob_mass == 0.0 or wh == 4 or wl == 4:
-                continue
-
-            if use_zigzag and prev == "higher":
-                p_eff = _sigmoid(base_logit - shift)
-            elif use_zigzag and prev == "lower":
-                p_eff = _sigmoid(base_logit + shift)
-            else:
-                p_eff = base_p
-
-            nh, nl = wh + 1, wl
-            mass_h = prob_mass * p_eff
-            if nh == 4:
-                length_probs[f"higher_in_{nh + nl}"] += mass_h
-            else:
-                key = (nh, nl, "higher")
-                next_states[key] = next_states.get(key, 0.0) + mass_h
-
-            nh2, nl2 = wh, wl + 1
-            mass_l = prob_mass * (1.0 - p_eff)
-            if nl2 == 4:
-                length_probs[f"lower_in_{nh2 + nl2}"] += mass_l
-            else:
-                key = (nh2, nl2, "lower")
-                next_states[key] = next_states.get(key, 0.0) + mass_l
-
-        states = next_states
-
-    p_higher_total = sum(length_probs[f"higher_in_{k}"] for k in (4, 5, 6, 7))
-    p_lower_total = sum(length_probs[f"lower_in_{k}"] for k in (4, 5, 6, 7))
-    expected_games = sum(
-        float(k) * (length_probs[f"higher_in_{k}"] + length_probs[f"lower_in_{k}"])
-        for k in (4, 5, 6, 7)
-    )
-    return p_higher_total, p_lower_total, expected_games, length_probs
-
-
-def correlated_series_dp(
-    p_higher_by_game: List[float],
-    higher_wins: int = 0,
-    lower_wins: int = 0,
-    use_zigzag: bool = True,
-    zigzag_logit_shift: float = DEFAULT_ZIGZAG_LOGIT_SHIFT,
-    series_shock_sigma: float = DEFAULT_SIGMA_SERIES,
-) -> Tuple[float, float, float, Dict[str, float]]:
-    """Gauss-Hermite correlated Best-of-7 DP with latent matchup shock `u ~ N(0, sigma_series^2)`.
-
-    Integrates exact zigzag DP over 9 symmetric Gauss-Hermite nodes, capturing
-    matchup-specific style/coaching/injury correlations across games in a Best-of-7
-    while preserving exact symmetry (`p=0.5` -> `0.5`) and `sum(length_probs) == 1.0`.
-    """
-    sigma = float(series_shock_sigma)
-    if sigma <= 1e-9:
-        return exact_series_dp(
-            p_higher_by_game,
-            higher_wins=higher_wins,
-            lower_wins=lower_wins,
-            use_zigzag=use_zigzag,
-            zigzag_logit_shift=zigzag_logit_shift,
-        )
-
-    base_logits = [_logit(p) for p in p_higher_by_game[:7]]
-    length_probs: Dict[str, float] = {f"{side}_in_{k}": 0.0 for side in ("higher", "lower") for k in (4, 5, 6, 7)}
-
-    for z_node, w_node in zip(_GH_Z, _GH_PROB):
-        shock = sigma * z_node
-        p_shifted = [_sigmoid(bl + shock) for bl in base_logits]
-        _, _, _, lp = exact_series_dp(
-            p_shifted,
-            higher_wins=higher_wins,
-            lower_wins=lower_wins,
-            use_zigzag=use_zigzag,
-            zigzag_logit_shift=zigzag_logit_shift,
-        )
-        for key in length_probs:
-            length_probs[key] += w_node * lp[key]
-
-    p_higher_total = sum(length_probs[f"higher_in_{k}"] for k in (4, 5, 6, 7))
-    p_lower_total = sum(length_probs[f"lower_in_{k}"] for k in (4, 5, 6, 7))
-    expected_games = sum(
-        float(k) * (length_probs[f"higher_in_{k}"] + length_probs[f"lower_in_{k}"])
-        for k in (4, 5, 6, 7)
-    )
-    return p_higher_total, p_lower_total, expected_games, length_probs
-
-
-def _team_star_pars(
-    profile: Dict[str, Any],
-    override_out: Optional[Sequence[str]] = None,
-    heal_frac: float = 0.0,
-) -> Tuple[float, float]:
-    """Compute active `(best_par, top2_par)` from team roster, honoring injuries & manual overrides."""
-    roster = profile.get("roster") or []
-    if not roster:
-        best = float(profile.get("best_par", 0.0))
-        top2 = float(profile.get("top2_par", 0.0))
-        return best, top2
-
-    tokens = [str(x).strip().lower() for x in (override_out or ()) if str(x).strip()]
-    pace_sc = float(profile.get("pace", 99.0)) / 100.0
-    active_pars: List[float] = []
-    for pl in roster:
-        par = max(0.0, float(getattr(pl, "bpm_pit", 0.0)) + 2.0) * pace_sc * (float(getattr(pl, "mpg", 0.0)) / 48.0)
-        status = str(getattr(pl, "injury_status", "Active"))
-        note = str(getattr(pl, "injury_note", "") or "").lower()
-        pid_l = str(getattr(pl, "player_id", "")).strip().lower()
-        name_l = str(getattr(pl, "name", "")).strip().lower()
-        is_overridden = any(tok == pid_l or tok == name_l or (len(tok) >= 4 and tok in name_l) for tok in tokens)
-        is_perm = status == "Out" and any(kw in note for kw in ("out for season", "season-ending", "torn acl", "achilles"))
-        if is_overridden:
-            avail = 0.0
-        else:
-            eff_heal = 0.0 if is_perm else max(0.0, min(1.0, heal_frac))
-            avail = max(0.0, 1.0 - float(INJURY_WEIGHTS.get(status, 0.0)) * (1.0 - eff_heal))
-        if avail > 0.15:
-            active_pars.append(par * avail)
-    active_pars.sort(reverse=True)
-    return (float(active_pars[0]) if active_pars else 0.0), (float(sum(active_pars[:2])) if active_pars else 0.0)
-
-
-def _augment_playoff_features(
-    home_prof: Dict[str, Any],
-    away_prof: Dict[str, Any],
-    req: PredictionRequest,
-    ctx: Dict[str, Any],
-    heal_frac: float = 0.0,
-) -> Dict[str, float]:
-    """Ensure Playoffs v2 features (`top2_par_diff`, `best_par_diff`, `prev_winner_home`, `prior_round_games_g12_diff`) are populated."""
-    feats = dict(ctx["features"])
-    h_best, h_top2 = _team_star_pars(home_prof, req.home_out_players, heal_frac=heal_frac)
-    a_best, a_top2 = _team_star_pars(away_prof, req.away_out_players, heal_frac=heal_frac)
-    feats["best_par_diff"] = h_best - a_best
-    feats["top2_par_diff"] = h_top2 - a_top2
-    feats["prev_winner_home"] = float(getattr(req, "prev_winner_home", 0.0))
-    gnum = int(req.series_home_wins) + int(req.series_away_wins) + 1
-    pr_diff = float(getattr(req, "prior_round_games_diff", 0.0))
-    feats["prior_round_games_diff"] = pr_diff
-    feats["prior_round_games_g12_diff"] = pr_diff if gnum <= 2 else 0.0
-    return feats
+__all__ = [
+    "DEFAULT_PLAYOFFS_V3_ARTIFACT_PATH",
+    "DEFAULT_SIGMA_SERIES",
+    "DEFAULT_ZIGZAG_LOGIT_SHIFT",
+    "SERIES_HOSTS",
+    "exact_series_dp",
+    "correlated_series_dp",
+    "run_playin_tournament",
+    "predict_series_response",
+    "simulate_playoffs_response",
+]
 
 
 def _score_single_game_with_artifact(
@@ -301,19 +79,19 @@ def _score_single_game_with_artifact(
     req: PredictionRequest,
     storage: LocalStorageService,
     artifact: Optional[ModelArtifact],
-) -> Tuple[float, float, str]:
-    """Score one game using pure-JSON artifact or baseline."""
+) -> Tuple[float, float, str, Dict[str, Any]]:
+    """Score one game using pure-JSON artifact or baseline, returning `(prob, spread, version, ctx)`."""
     ctx = _build_matchup_context(home_prof, away_prof, req, storage)
     if artifact is not None:
         if req.mode == "playoffs":
             feats = _augment_playoff_features(home_prof, away_prof, req, ctx)
             prob_h, spread_h, _ = score_playoff_features(artifact, feats, neutral=req.neutral)
-            return prob_h, spread_h, f"{artifact.kind}:{artifact.version}"
+            return prob_h, spread_h, f"{artifact.kind}:{artifact.version}", ctx
         z_cal, spread_h, _, _, _ = _score_artifact(artifact, ctx, req.mode, neutral=req.neutral)
-        return apply_link(z_cal, artifact.link), spread_h, f"{artifact.kind}:{artifact.version}"
+        return apply_link(z_cal, artifact.link), spread_h, f"{artifact.kind}:{artifact.version}", ctx
 
     z_b, spread_b, _, _, _ = _score_baseline(ctx, req.mode, neutral=req.neutral)
-    return apply_link(z_b, "probit"), spread_b, f"nba_{req.mode}_baseline_v1"
+    return apply_link(z_b, "probit"), spread_b, f"nba_{req.mode}_baseline_v1", ctx
 
 
 def predict_series_response(
@@ -330,27 +108,43 @@ def predict_series_response(
     higher_prof = profiles[higher_id]
     lower_prof = profiles[lower_id]
 
-    art = playoffs_artifact or _load_preferred_playoffs_artifact(st)
+    art = playoffs_artifact or _load_preferred_playoffs_artifact(st, version=req.model_version)
     zigzag_shift = _get_zigzag_shift(art)
     sigma_series = _get_sigma_series(art)
 
-    p_h_home, s_h_home, model_version = _score_single_game_with_artifact(
-        higher_prof, lower_prof,
+    p_h_home, s_h_home, model_version, ctx_hl = _score_single_game_with_artifact(
+        higher_prof,
+        lower_prof,
         PredictionRequest(
-            home_team=higher_id, away_team=lower_id, mode="playoffs", neutral=False,
-            home_out_players=req.higher_out_players, away_out_players=req.lower_out_players,
-            series_home_wins=req.higher_wins, series_away_wins=req.lower_wins,
+            home_team=higher_id,
+            away_team=lower_id,
+            mode="playoffs",
+            model_version=req.model_version,
+            neutral=False,
+            home_out_players=req.higher_out_players,
+            away_out_players=req.lower_out_players,
+            series_home_wins=req.higher_wins,
+            series_away_wins=req.lower_wins,
         ),
-        st, art,
+        st,
+        art,
     )
-    p_l_home, s_l_home, _ = _score_single_game_with_artifact(
-        lower_prof, higher_prof,
+    p_l_home, s_l_home, _, _ = _score_single_game_with_artifact(
+        lower_prof,
+        higher_prof,
         PredictionRequest(
-            home_team=lower_id, away_team=higher_id, mode="playoffs", neutral=False,
-            home_out_players=req.lower_out_players, away_out_players=req.higher_out_players,
-            series_home_wins=req.lower_wins, series_away_wins=req.higher_wins,
+            home_team=lower_id,
+            away_team=higher_id,
+            mode="playoffs",
+            model_version=req.model_version,
+            neutral=False,
+            home_out_players=req.lower_out_players,
+            away_out_players=req.higher_out_players,
+            series_home_wins=req.lower_wins,
+            series_away_wins=req.higher_wins,
         ),
-        st, art,
+        st,
+        art,
     )
     p_h_away = 1.0 - p_l_home
     s_h_away = -s_l_home
@@ -358,18 +152,61 @@ def predict_series_response(
     games: List[SeriesGameSlot] = []
     p_by_game: List[float] = []
     for idx, host in enumerate(SERIES_HOSTS, start=1):
-        p_g, s_g, home_t, away_t = (p_h_home, s_h_home, higher_id, lower_id) if host == "higher" else (p_h_away, s_h_away, lower_id, higher_id)
+        p_g, s_g, home_t, away_t = (
+            (p_h_home, s_h_home, higher_id, lower_id)
+            if host == "higher"
+            else (p_h_away, s_h_away, lower_id, higher_id)
+        )
         p_by_game.append(p_g)
-        games.append(SeriesGameSlot(game_num=idx, host=host, home_team=home_t, away_team=away_t, prob_higher=p_g, fair_spread_higher=round(s_g, 2)))  # type: ignore[arg-type]
+        games.append(
+            SeriesGameSlot(
+                game_num=idx,
+                host=host,  # type: ignore[arg-type]
+                home_team=home_t,
+                away_team=away_t,
+                prob_higher=p_g,
+                fair_spread_higher=round(s_g, 2),
+            )
+        )
 
     p_higher, p_lower, exp_games, length_probs = correlated_series_dp(
-        p_by_game, higher_wins=req.higher_wins, lower_wins=req.lower_wins,
-        use_zigzag=req.use_zigzag, zigzag_logit_shift=zigzag_shift, series_shock_sigma=sigma_series,
+        p_by_game,
+        higher_wins=req.higher_wins,
+        lower_wins=req.lower_wins,
+        use_zigzag=req.use_zigzag,
+        zigzag_logit_shift=zigzag_shift,
+        series_shock_sigma=sigma_series,
     )
+
+    po_meta = (art.metadata if art is not None and isinstance(art.metadata, dict) else {}) or {}
+    if "series_decision_tiers" not in po_meta:
+        v3_art = _load_preferred_playoffs_artifact(st, version="v3")
+        if v3_art is not None and isinstance(v3_art.metadata, dict):
+            po_meta = v3_art.metadata
+
+    stint_top7_diff = float(ctx_hl["features"].get("stint_top7_rapm_diff", 0.0))
+    decision_tier = evaluate_series_decision_tier(
+        p_higher=p_higher,
+        higher_id=higher_id,
+        lower_id=lower_id,
+        higher_abbr=str(higher_prof["abbr"]),
+        lower_abbr=str(lower_prof["abbr"]),
+        stint_top7_rapm_diff=stint_top7_diff,
+        playoffs_metadata=po_meta,
+    )
+
     return SeriesPredictResponse(
-        higher_seed=higher_id, lower_seed=lower_id, higher_wins=req.higher_wins, lower_wins=req.lower_wins,
-        series_win_prob_higher=p_higher, series_win_prob_lower=p_lower, expected_games=round(exp_games, 3),
-        length_probs=length_probs, games=games, model_version=model_version,
+        higher_seed=higher_id,
+        lower_seed=lower_id,
+        higher_wins=req.higher_wins,
+        lower_wins=req.lower_wins,
+        series_win_prob_higher=p_higher,
+        series_win_prob_lower=p_lower,
+        expected_games=round(exp_games, 3),
+        length_probs=length_probs,
+        games=games,
+        model_version=model_version,
+        decision_tier=decision_tier,
     )
 
 
@@ -452,8 +289,12 @@ def _build_playoff_pairwise_matrices(
                 continue
             p_ih, p_ia = float(p_single[i, j]), 1.0 - float(p_single[j, i])
             p_series[i, j] = correlated_series_dp(
-                [p_ih, p_ih, p_ia, p_ia, p_ih, p_ia, p_ih], 0, 0,
-                use_zigzag=True, zigzag_logit_shift=zigzag_shift, series_shock_sigma=sigma_series,
+                [p_ih, p_ih, p_ia, p_ia, p_ih, p_ia, p_ih],
+                0,
+                0,
+                use_zigzag=True,
+                zigzag_logit_shift=zigzag_shift,
+                series_shock_sigma=sigma_series,
             )[0]
 
     return p_single, p_series, model_version
@@ -531,22 +372,40 @@ def _load_remaining_schedule_games(
         inj_decay = math.exp(-days_ahead / 30.0)
         heal_frac = 1.0 - inj_decay
         req = PredictionRequest(
-            home_team=ht, away_team=at, mode="regseason", neutral=is_neutral,
-            home_rest_days=h_rest, away_rest_days=a_rest, home_b2b=(h_rest == 0), away_b2b=(a_rest == 0),
+            home_team=ht,
+            away_team=at,
+            mode="regseason",
+            neutral=is_neutral,
+            home_rest_days=h_rest,
+            away_rest_days=a_rest,
+            home_b2b=(h_rest == 0),
+            away_b2b=(a_rest == 0),
         )
         ctx = _build_matchup_context(profiles[ht], profiles[at], req, storage)
         if heal_frac > 1e-6:
             hp, ap = profiles[ht], profiles[at]
             h_miss, a_miss = float(hp["missing_par"]) * inj_decay, float(ap["missing_par"]) * inj_decay
-            h_act, a_act = float(hp["active_par"]) + float(hp["missing_par"]) * heal_frac, float(ap["active_par"]) + float(ap["missing_par"]) * heal_frac
-            h_l10, a_l10 = inj_decay * float(hp["last10_net"]) + heal_frac * float(hp["adj_net"]), inj_decay * float(ap["last10_net"]) + heal_frac * float(ap["adj_net"])
+            h_act = float(hp["active_par"]) + float(hp["missing_par"]) * heal_frac
+            a_act = float(ap["active_par"]) + float(ap["missing_par"]) * heal_frac
+            h_l10 = inj_decay * float(hp["last10_net"]) + heal_frac * float(hp["adj_net"])
+            a_l10 = inj_decay * float(ap["last10_net"]) + heal_frac * float(ap["adj_net"])
             inj_adj = 0.85 * (a_miss - h_miss)
             feats = dict(ctx["features"])
-            feats.update({
-                "active_par_diff": h_act - a_act, "missing_par_diff": h_miss - a_miss,
-                "injury_par_diff": a_miss - h_miss, "injury_adj_pts": inj_adj,
-                "last10_net_diff": h_l10 - a_l10, "l10_net_diff": h_l10 - a_l10,
-            })
+            feats.update(
+                {
+                    "active_par_diff": h_act - a_act,
+                    "missing_par_diff": h_miss - a_miss,
+                    "injury_par_diff": a_miss - h_miss,
+                    "injury_adj_pts": inj_adj,
+                    "b2b_adj_missing_par_diff": (
+                        float(hp.get("b2b_adj_missing_par", hp["missing_par"]))
+                        - float(ap.get("b2b_adj_missing_par", ap["missing_par"]))
+                    )
+                    * inj_decay,
+                    "last10_net_diff": h_l10 - a_l10,
+                    "l10_net_diff": h_l10 - a_l10,
+                }
+            )
             ctx["features"], ctx["injury_adj_pts"] = feats, inj_adj
 
         if reg_art is not None:
@@ -562,28 +421,11 @@ def _load_remaining_schedule_games(
 
     if not home_indices:
         return None
-    return np.array(home_indices, dtype=np.int32), np.array(away_indices, dtype=np.int32), np.array(base_logits, dtype=np.float64)
-
-
-def run_playin_tournament(
-    seeded_conf: np.ndarray,
-    p_single: np.ndarray,
-    rng: np.random.Generator,
-) -> Tuple[np.ndarray, np.ndarray]:
-    """Vectorized NBA Play-In Tournament for one conference across `n_sims`."""
-    n_sims = seeded_conf.shape[0]
-    s7, s8, s9, s10 = seeded_conf[:, 6], seeded_conf[:, 7], seeded_conf[:, 8], seeded_conf[:, 9]
-
-    w78_home = rng.random(n_sims) < p_single[s7, s8]
-    seed7_win = np.where(w78_home, s7, s8)
-    lose_78 = np.where(w78_home, s8, s7)
-
-    w910_home = rng.random(n_sims) < p_single[s9, s10]
-    win_910 = np.where(w910_home, s9, s10)
-
-    w8_home = rng.random(n_sims) < p_single[lose_78, win_910]
-    seed8_win = np.where(w8_home, lose_78, win_910)
-    return seed7_win, seed8_win
+    return (
+        np.array(home_indices, dtype=np.int32),
+        np.array(away_indices, dtype=np.int32),
+        np.array(base_logits, dtype=np.float64),
+    )
 
 
 def simulate_playoffs_response(
@@ -629,7 +471,11 @@ def simulate_playoffs_response(
     rem_frac = np.sqrt(np.maximum(0.0, rem_games_team / 82.0))
     team_logit_shock = rng.normal(0.0, 0.28, size=(n_sims, n_teams)) * rem_frac[None, :]
 
-    sched_file = schedule_path if schedule_path is not None else (st.data_dir / "raw" / f"canonical_schedule_{st.season}.parquet")
+    sched_file = (
+        schedule_path
+        if schedule_path is not None
+        else (st.data_dir / "raw" / f"canonical_schedule_{st.season}.parquet")
+    )
     if not sched_file.is_file() and schedule_path is None:
         sched_file = DEFAULT_SCHEDULE_2027_PATH
 
@@ -702,7 +548,12 @@ def simulate_playoffs_response(
         np.add.at(playoffs_cnt, s8_win, 1)
 
         s1, s2, s3, s4, s5, s6 = (seeded[:, 0], seeded[:, 1], seeded[:, 2], seeded[:, 3], seeded[:, 4], seeded[:, 5])
-        r1_18, r1_45, r1_36, r1_27 = _play_series(s1, s8_win), _play_series(s4, s5), _play_series(s3, s6), _play_series(s2, s7_win)
+        r1_18, r1_45, r1_36, r1_27 = (
+            _play_series(s1, s8_win),
+            _play_series(s4, s5),
+            _play_series(s3, s6),
+            _play_series(s2, s7_win),
+        )
         for w in (r1_18, r1_45, r1_36, r1_27):
             np.add.at(semis_cnt, w, 1)
 
@@ -744,53 +595,80 @@ def simulate_playoffs_response(
         c_pct = round(float(champ_cnt[i]) * scale, 2)
         k_pct = p["kalshi_champ_pct"]
         edge = round(c_pct - float(k_pct), 2) if k_pct is not None else None
-        team_odds.append(PlayoffTeamOdds(
-            team_id=tid, name=p["name"], abbr=p["abbr"], conf=p["conf"], color=p["color"],
-            current_wins=p["wins"], current_losses=p["losses"], proj_wins=pw, proj_losses=pl,
-            avg_seed=round(float(seed_sum[i]) / float(n_sims), 2),
-            make_playin_pct=round(float(playin_cnt[i]) * scale, 2),
-            make_playoffs_pct=round(float(playoffs_cnt[i]) * scale, 2),
-            top4_pct=round(float(top4_cnt[i]) * scale, 2),
-            conf_semis_pct=round(float(semis_cnt[i]) * scale, 2),
-            conf_finals_pct=round(float(conf_finals_cnt[i]) * scale, 2),
-            finals_pct=round(float(finals_cnt[i]) * scale, 2),
-            champ_pct=c_pct, kalshi_champ_pct=k_pct, champ_edge_pp=edge,
-        ))
+        team_odds.append(
+            PlayoffTeamOdds(
+                team_id=tid,
+                name=p["name"],
+                abbr=p["abbr"],
+                conf=p["conf"],
+                color=p["color"],
+                current_wins=p["wins"],
+                current_losses=p["losses"],
+                proj_wins=pw,
+                proj_losses=pl,
+                avg_seed=round(float(seed_sum[i]) / float(n_sims), 2),
+                make_playin_pct=round(float(playin_cnt[i]) * scale, 2),
+                make_playoffs_pct=round(float(playoffs_cnt[i]) * scale, 2),
+                top4_pct=round(float(top4_cnt[i]) * scale, 2),
+                conf_semis_pct=round(float(semis_cnt[i]) * scale, 2),
+                conf_finals_pct=round(float(conf_finals_cnt[i]) * scale, 2),
+                finals_pct=round(float(finals_cnt[i]) * scale, 2),
+                champ_pct=c_pct,
+                kalshi_champ_pct=k_pct,
+                champ_edge_pp=edge,
+            )
+        )
 
     team_odds.sort(key=lambda r: (r.champ_pct, r.finals_pct, r.proj_wins), reverse=True)
     projected_playin: Dict[str, List[Dict[str, object]]] = {"East": [], "West": []}
     projected_r1: Dict[str, List[Dict[str, object]]] = {"East": [], "West": []}
-
-    def _slot_dict(label: str, h_num: int, l_num: int, hi: PlayoffTeamOdds, lo: PlayoffTeamOdds, p_key: str, p_val: float) -> Dict[str, object]:
-        return {
-            "label": label, "higher_seed_num": h_num, "lower_seed_num": l_num,
-            "higher_seed": hi.team_id, "lower_seed": lo.team_id,
-            "higher_abbr": hi.abbr, "lower_abbr": lo.abbr,
-            "higher_name": hi.name, "lower_name": lo.name,
-            "higher_color": hi.color, "lower_color": lo.color,
-            p_key: round(p_val, 4),
-        }
 
     for conf in ("East", "West"):
         conf_ranked = sorted([o for o in team_odds if o.conf == conf], key=lambda o: (o.avg_seed, -o.proj_wins))
         if len(conf_ranked) >= 10:
             s7, s8, s9, s10 = conf_ranked[6], conf_ranked[7], conf_ranked[8], conf_ranked[9]
             projected_playin[conf] = [
-                _slot_dict("7 vs 8 Play-In", 7, 8, s7, s8, "higher_win_prob", float(p_single[idx_map[s7.team_id], idx_map[s8.team_id]])),
-                _slot_dict("9 vs 10 Play-In", 9, 10, s9, s10, "higher_win_prob", float(p_single[idx_map[s9.team_id], idx_map[s10.team_id]])),
+                _slot_dict(
+                    "7 vs 8 Play-In",
+                    7,
+                    8,
+                    s7,
+                    s8,
+                    "higher_win_prob",
+                    float(p_single[idx_map[s7.team_id], idx_map[s8.team_id]]),
+                ),
+                _slot_dict(
+                    "9 vs 10 Play-In",
+                    9,
+                    10,
+                    s9,
+                    s10,
+                    "higher_win_prob",
+                    float(p_single[idx_map[s9.team_id], idx_map[s10.team_id]]),
+                ),
             ]
         if len(conf_ranked) >= 8:
             projected_r1[conf] = [
                 _slot_dict(
-                    f"{h_num} vs {l_num}", h_num, l_num, conf_ranked[h_num - 1], conf_ranked[l_num - 1],
-                    "series_win_prob_higher", float(p_series[idx_map[conf_ranked[h_num - 1].team_id], idx_map[conf_ranked[l_num - 1].team_id]]),
+                    f"{h_num} vs {l_num}",
+                    h_num,
+                    l_num,
+                    conf_ranked[h_num - 1],
+                    conf_ranked[l_num - 1],
+                    "series_win_prob_higher",
+                    float(p_series[idx_map[conf_ranked[h_num - 1].team_id], idx_map[conf_ranked[l_num - 1].team_id]]),
                 )
                 for h_num, l_num in ((1, 8), (4, 5), (3, 6), (2, 7))
             ]
 
     as_of, _ = st.get_metadata_dates()
     return PlayoffSimResponse(
-        season=st.season, as_of_date=as_of, n_sims=int(n_sims), seed=int(seed),
-        model_version=model_version, team_odds=team_odds,
-        projected_playin=projected_playin, projected_r1=projected_r1,
+        season=st.season,
+        as_of_date=as_of,
+        n_sims=int(n_sims),
+        seed=int(seed),
+        model_version=model_version,
+        team_odds=team_odds,
+        projected_playin=projected_playin,
+        projected_r1=projected_r1,
     )

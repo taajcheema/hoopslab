@@ -21,6 +21,7 @@ import {
   SteamBadge,
   TeamDot,
 } from '@/components/ui'
+import { DecisionTierBadge, isHighConvictionTier } from '@/components/decision-tier-badge'
 
 type ConfFilter = 'All' | ConferenceType
 type SortKey =
@@ -134,7 +135,7 @@ export function HomePage() {
             <StatusDot tone="emerald" />
             <span>2026–27 LIVE</span>
             <span className="text-fg-muted">·</span>
-            <span>RegSeason v2 + Playoff v2</span>
+            <span>RegSeason v6 + Playoff v3</span>
             {rankingsQuery.data?.as_of_date && (
               <>
                 <span className="hidden text-fg-muted sm:inline">·</span>
@@ -267,6 +268,9 @@ export function HomePage() {
                     </div>
 
                     <div className="flex items-center gap-1.5">
+                      {isHighConvictionTier(g.decision_tier) && (
+                        <DecisionTierBadge decisionTier={g.decision_tier} variant="compact" />
+                      )}
                       <SteamBadge steam={g.steam} />
                       <span className="font-mono text-[11px] tabular-nums text-fg-muted">
                         {fmtSpread(g.fair_spread_home, homeAbbr, awayAbbr)}

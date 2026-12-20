@@ -76,7 +76,7 @@ def test_live_48m_v2_artifact_pure_json_sha256_and_benchmarks() -> None:
         "pregame_spread_home=4.0, score_diff_home=5.0, period=3, seconds_left_in_period=300.0, "
         "possession_home=1.0, live_ftm_diff=3.0, live_fta_diff=2.0, live_pf_diff=2.0, is_playoffs=True)); "
         "assert 0.5 < out.win_prob_home < 1.0; "
-        "assert out.model_tag.startswith('nba_live_48m_v2:'); "
+        "assert out.model_tag.startswith(('nba_live_48m_v3:', 'nba_live_48m_v2:')); "
         "assert all(m not in sys.modules for m in ('sklearn', 'pickle', 'scipy', 'numpy', 'pandas')); "
         "print('LIVE_V2_PURE_JSON_OK')"
     )
@@ -101,7 +101,7 @@ def test_live_48m_pretip_and_end_of_game_boundaries() -> None:
         assert math.isclose(pretip.tau, 1.0, abs_tol=1e-12)
         assert abs(pretip.win_prob_home - pretip.brownian_win_prob) <= 1e-12
         assert pretip.live_signal == "Pre-Tip"
-        assert pretip.model_tag.startswith("nba_live_48m_v2:")
+        assert pretip.model_tag.startswith(("nba_live_48m_v3:", "nba_live_48m_v2:"))
 
     fin_home = calculate_live_win_prob(
         LiveCalculateRequest(pregame_spread_home=-4.0, score_diff_home=1.0, period=4, seconds_left_in_period=0.0)

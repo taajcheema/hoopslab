@@ -31,6 +31,7 @@ from api.app.middleware import (
     get_request_id,
 )
 from api.app.routers import (
+    arena,
     forward,
     live,
     playoffs,
@@ -157,6 +158,7 @@ def create_app() -> FastAPI:
     api_router.include_router(playoffs.router, tags=["Playoffs"])
     api_router.include_router(live.router, tags=["Live"])
     api_router.include_router(forward.router, tags=["Forward"])
+    api_router.include_router(arena.router, tags=["Arena"])
 
     @api_router.get("/health", tags=["Health"], response_model=HealthResponse)
     async def health_check() -> HealthResponse:

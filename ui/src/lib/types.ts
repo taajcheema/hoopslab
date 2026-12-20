@@ -59,11 +59,39 @@ export interface SteamSignal {
   updated_at?: string | null
 }
 
+export interface DecisionTier {
+  tier:
+    | 'LOCK_85'
+    | 'TRUST_80'
+    | 'STRONG_74'
+    | 'LEAN_66'
+    | 'PASS'
+    | 'elite_lock_90'
+    | 'lock_85'
+    | 'high_conviction_80'
+    | string
+  label: string
+  pick_team?: string
+  pick_side?: string
+  confidence?: number
+  win_prob_pick?: number
+  expected_oot_acc_pct?: number
+  track?: 'fundamental' | 'pure_fundamental' | 'market_aware' | 'playoff_series' | string
+  tree_prob?: number | null
+  tree_p_correct?: number | null
+  trap_flags?: string[]
+  downgrade_reasons?: string[]
+  agreement?: string
+  description?: string
+}
+
 export interface PredictionRequest {
   home_team: string
   away_team: string
   mode?: ModeType
+  model_version?: string
   neutral?: boolean
+  is_national_tv?: boolean
   home_rest_days?: number | null
   away_rest_days?: number | null
   home_b2b?: boolean | null
@@ -91,6 +119,7 @@ export interface PredictionResponse {
   home_injuries: PlayerImpactRow[]
   away_injuries: PlayerImpactRow[]
   steam?: SteamSignal | null
+  decision_tier?: DecisionTier | null
 }
 
 export interface SlateGameRow {
@@ -114,6 +143,8 @@ export interface SlateGameRow {
   away_out_count?: number
   injury_adj_pts?: number
   steam?: SteamSignal | null
+  decision_tier?: DecisionTier | null
+  model_version?: string
 }
 
 export interface SlateResponse {
@@ -129,6 +160,7 @@ export interface SeriesPredictRequest {
   higher_out_players?: string[]
   lower_out_players?: string[]
   use_zigzag?: boolean
+  model_version?: string
 }
 
 export interface SeriesGameSlot {
@@ -151,6 +183,7 @@ export interface SeriesPredictResponse {
   length_probs: Record<string, number>
   games: SeriesGameSlot[]
   model_version: string
+  decision_tier?: DecisionTier | null
 }
 
 export interface PlayoffTeamOdds {
@@ -221,6 +254,9 @@ export interface LiveCalculateRequest {
   away_foul_trouble_par?: number
   home_in_bonus?: boolean
   away_in_bonus?: boolean
+  oncourt_bpm_vs_exp?: number
+  live_xefg_qual_diff?: number
+  run_4m_diff?: number
 }
 
 export interface LiveProbOutput {
@@ -336,4 +372,156 @@ export interface LiveGameDetailResponse {
   home_box: Array<Record<string, unknown>>
   away_box: Array<Record<string, unknown>>
   foul_trouble_par: Record<string, number>
+}
+
+export interface ArenaVersionOption {
+  id: string
+  label: string
+  is_default?: boolean
+  description?: string
+}
+
+export interface ArenaRegSeasonRow {
+  key: string
+  label: string
+  is_benchmark?: boolean
+  cv_ll?: number | null
+  cv_acc?: number | null
+  cv_auc?: number | null
+  val25_ll?: number | null
+  ho26_ll?: number | null
+  ho26_acc?: number | null
+  oos27_ll?: number | null
+  oos27_acc?: number | null
+  pooled_ll?: number | null
+  pooled_acc?: number | null
+  delta_vs_v1?: number | null
+}
+
+export interface ArenaLayer1Row {
+  key: string
+  label: string
+  cv_ll?: number | null
+  cv_acc?: number | null
+  cv_auc?: number | null
+  val25_ll?: number | null
+  ho26_ll?: number | null
+  ho26_acc?: number | null
+  oos27_ll?: number | null
+  oos27_acc?: number | null
+  pooled_ll?: number | null
+  pooled_acc?: number | null
+}
+
+export interface ArenaPlayoffsRow {
+  key: string
+  label: string
+  is_benchmark?: boolean
+  cv_ll?: number | null
+  cv_acc?: number | null
+  ho26_ll?: number | null
+  ho26_acc?: number | null
+  pooled_ll?: number | null
+  pooled_acc?: number | null
+  series_ll?: number | null
+  series_acc?: number | null
+  series_len_nll?: number | null
+}
+
+export interface ArenaLiveRow {
+  key: string
+  label: string
+  is_benchmark?: boolean
+  val25_std5?: number | null
+  ho26_std5?: number | null
+  ho26_acc?: number | null
+  ho26_d23?: number | null
+  oos27_std5?: number | null
+  oos27_acc?: number | null
+}
+
+export interface ArenaDecisionTierSplit {
+  acc_pct?: number | null
+  accuracy_pct?: number | null
+  cov_pct?: number | null
+  coverage_pct?: number | null
+  n?: number | null
+  n_games?: number | null
+  n_series?: number | null
+}
+
+export interface ArenaDecisionTierRow {
+  tier: string
+  label?: string
+  description?: string
+  rule?: string
+  cv_acc?: number | null
+  cv_acc_pct?: number | null
+  cv_cov?: number | null
+  cv_cov_pct?: number | null
+  cv_n?: number | null
+  ho26_acc?: number | null
+  ho26_acc_pct?: number | null
+  ho26_cov?: number | null
+  ho26_cov_pct?: number | null
+  ho26_n?: number | null
+  oos27_acc?: number | null
+  oos27_acc_pct?: number | null
+  oos27_cov?: number | null
+  oos27_cov_pct?: number | null
+  oos27_n?: number | null
+  pooled_acc?: number | null
+  pooled_acc_pct?: number | null
+  pooled_cov?: number | null
+  pooled_cov_pct?: number | null
+  pooled_n?: number | null
+  cv?: ArenaDecisionTierSplit | null
+  oot_cv?: ArenaDecisionTierSplit | null
+  holdout_2026?: ArenaDecisionTierSplit | null
+  ho26?: ArenaDecisionTierSplit | null
+  oos_2027?: ArenaDecisionTierSplit | null
+  oos27?: ArenaDecisionTierSplit | null
+  pooled?: ArenaDecisionTierSplit | null
+  [key: string]: unknown
+}
+
+export interface ArenaEspnBpiRow {
+  rank?: number
+  bpi_rank?: number
+  team_id: string
+  name?: string
+  abbr: string
+  bpi: number
+  bpi_champ_pct: number
+  hoopslab_net?: number | null
+  hoopslab_champ_pct?: number | null
+  kalshi_champ_pct?: number | null
+  wins?: number
+  losses?: number
+  color?: string
+}
+
+export interface ArenaResponse {
+  as_of_date: string
+  active_champions: {
+    regseason: string
+    regseason_market?: string
+    playoffs: string
+    live_48m: string
+  }
+  available_versions: {
+    regseason: ArenaVersionOption[]
+    playoffs: ArenaVersionOption[]
+    live_48m: ArenaVersionOption[]
+  }
+  regseason_ladder: ArenaRegSeasonRow[]
+  layer1_families: ArenaLayer1Row[]
+  playoffs_ladder: ArenaPlayoffsRow[]
+  live_48m_ladder: ArenaLiveRow[]
+  decision_tiers: {
+    fundamental_rs: ArenaDecisionTierRow[]
+    market_aware_rs: ArenaDecisionTierRow[]
+    playoff_series: ArenaDecisionTierRow[]
+  }
+  espn_bpi_top10: ArenaEspnBpiRow[]
 }

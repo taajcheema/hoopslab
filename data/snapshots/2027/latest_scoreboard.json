@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-12-20",
-  "updated_at": "2026-12-20T03:26:00.985650Z",
+  "updated_at": "2026-12-20T05:53:23.543202Z",
   "games_count": 4,
   "games": [
     {
@@ -127,23 +127,24 @@
       "event_id": "401910148",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T02:00Z",
-      "state": "in",
-      "completed": false,
-      "status_detail": "11:36 - 3rd",
-      "period": 3,
-      "display_clock": "11:36",
+      "state": "post",
+      "completed": true,
+      "status_detail": "Final",
+      "period": 4,
+      "display_clock": "0.0",
       "neutral_site": false,
       "home": {
         "team_id": "den",
         "espn_id": "7",
         "abbr": "DEN",
         "name": "Denver Nuggets",
-        "score": 60,
-        "record": "14-11",
+        "score": 106,
+        "record": "14-12",
         "linescores": [
           34,
           26,
-          0
+          26,
+          20
         ]
       },
       "away": {
@@ -151,12 +152,13 @@
         "espn_id": "13",
         "abbr": "LAL",
         "name": "Los Angeles Lakers",
-        "score": 61,
-        "record": "21-6",
+        "score": 114,
+        "record": "22-6",
         "linescores": [
           26,
           35,
-          0
+          23,
+          30
         ]
       }
     }

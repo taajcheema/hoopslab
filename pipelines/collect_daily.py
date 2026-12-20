@@ -248,6 +248,16 @@ def compute_ridge_efficiency(
         recent = game_nets[t][-10:]
         last10_net = float(np.mean(recent)) if recent else (adj_ortg - adj_drtg)
 
+        raw_gp = int(d["gp"])
+        pts_for_t, pts_ag_t = float(d["pts"]), float(d["opp_pts"])
+        wins_t = sum(1 for n in game_nets[t] if n > 0.0)
+        raw_wp = wins_t / float(raw_gp) if raw_gp > 0 else 0.5
+        if raw_gp > 0 and pts_for_t > 0.0 and pts_ag_t > 0.0:
+            pyth_wp = 1.0 / (1.0 + float(np.exp(-np.clip(13.91 * np.log(pts_for_t / pts_ag_t), -30.0, 30.0))))
+        else:
+            pyth_wp = 0.5
+        close_win_luck = (float(raw_gp) / (float(raw_gp) + 15.0)) * (raw_wp - pyth_wp)
+
         out[t] = {
             "adj_ortg": round(adj_ortg, 2),
             "adj_drtg": round(adj_drtg, 2),
@@ -257,6 +267,7 @@ def compute_ridge_efficiency(
             "raw_net": round(raw_ortg - raw_drtg, 2),
             "pace": round(poss / gp, 2),
             "last10_net": round(last10_net, 2),
+            "close_win_luck": round(close_win_luck, 5),
             "fg3_pct": round(raw_fg3, 4),
             "pre_3p_pct": round(shrunk_fg3, 4),
             "efg_pct": round((d["fgm"] + 0.5 * d["fg3m"]) / max(1.0, d["fga"]), 4),
@@ -470,6 +481,16 @@ def run_daily_collect(
     st_path = _write_json_atomic(standings_payload, season_snap_dir / "latest_standings.json")
     sb_path = _write_json_atomic(scoreboard_payload, season_snap_dir / "latest_scoreboard.json")
 
+    bpi_path: Optional[Path] = None
+    try:
+        from pipelines.shared.espn_bpi import fetch_espn_bpi
+
+        bpi_payload = fetch_espn_bpi(season=season, session=session)
+        bpi_path = _write_json_atomic(bpi_payload, season_snap_dir / "latest_espn_bpi.json")
+        logger.info("Refreshed ESPN BPI snapshot for %d teams", bpi_payload.get("team_count", 0))
+    except Exception as exc:
+        logger.warning("Skipping live ESPN BPI refresh (preserving existing snapshot if any): %s", exc)
+
     games_s, pbox_s, sched_s = _load_season_frames(season, raw_dir=raw_dir, refresh_sdv=refresh_sdv)
 
     tmap = load_team_map()
@@ -480,25 +501,85 @@ def run_daily_collect(
     rosters_map = compute_player_rosters(pbox_s, injuries_payload["teams"], paces, adj_nets)
     upcoming_map = build_upcoming_schedules(sched_s, max_games=10)
 
-    # Overlay exact v2 PIT team scalars (3P-luck-regressed Ridge + Joint RAPM PAR) when canonical history exists
+    # Overlay exact v2..v6 + Playoffs v3 PIT team scalars when canonical history Parquet exists
     v2_map: Dict[str, Dict[str, Any]] = {}
+    v3_teams: Dict[str, Dict[str, Any]] = {}
+    v4_teams: Dict[str, Dict[str, Any]] = {}
+    v5_teams: Dict[str, Dict[str, Any]] = {}
+    v5b_teams: Dict[str, Dict[str, Any]] = {}
+    league_baselines: Dict[str, float] = {}
+    context_baselines: Dict[str, float] = {}
+    exporters_ok: List[str] = []
+
     canon_games_path = raw_dir / "canonical_games.parquet"
     canon_pbox_path = raw_dir / "canonical_player_box.parquet"
     if canon_games_path.is_file() and canon_pbox_path.is_file():
+        all_games = pd.read_parquet(canon_games_path)
+        all_pbox = pd.read_parquet(canon_pbox_path)
+
         try:
             from ml.features_pit import export_latest_team_v2_snapshot
 
-            all_games = pd.read_parquet(canon_games_path)
-            all_pbox = pd.read_parquet(canon_pbox_path)
             v2_map = export_latest_team_v2_snapshot(
-                all_games,
-                all_pbox,
-                int(season),
-                injuries_by_team=injuries_payload["teams"],
+                all_games, all_pbox, int(season), injuries_by_team=injuries_payload["teams"]
             )
+            exporters_ok.append("v2")
             logger.info("Computed v2 PIT snapshot scalars for %d teams", len(v2_map))
         except Exception as exc:
-            logger.warning("Falling back to v1 daily team stats (v2 export failed: %s)", exc)
+            logger.warning("Skipping v2 PIT exporter: %s", exc)
+
+        try:
+            from ml.shot_quality_pit import export_latest_team_shot_quality
+
+            v3_snap = export_latest_team_shot_quality(
+                int(season), games_df=all_games, cache_path=raw_dir / "pit_shot_quality.parquet"
+            )
+            v3_teams = v3_snap.get("teams") or {}
+            league_baselines = dict(v3_snap.get("league_baselines") or {})
+            exporters_ok.append("v3")
+            logger.info("Computed v3 spatial shot-quality scalars for %d teams", len(v3_teams))
+        except Exception as exc:
+            logger.warning("Skipping v3 shot-quality exporter: %s", exc)
+
+        try:
+            from ml.stint_rapm_pit import export_latest_team_stint_rapm
+
+            v4_teams = export_latest_team_stint_rapm(
+                int(season),
+                games_df=all_games,
+                player_box_df=all_pbox,
+                injuries_by_team=injuries_payload["teams"],
+                raw_dir=raw_dir,
+            )
+            exporters_ok.append("v4")
+            logger.info("Computed v4 5v5 stint-RAPM scalars for %d teams", len(v4_teams))
+        except Exception as exc:
+            logger.warning("Skipping v4 stint-RAPM exporter: %s", exc)
+
+        try:
+            from ml.injury_role_model import export_latest_team_injury_roles
+
+            v5_teams = export_latest_team_injury_roles(
+                int(season),
+                injuries_by_team=injuries_payload["teams"],
+                games_df=all_games,
+                player_box_df=all_pbox,
+            )
+            exporters_ok.append("v5")
+            logger.info("Computed v5 role-aware injury scalars for %d teams", len(v5_teams))
+        except Exception as exc:
+            logger.warning("Skipping v5 injury-role exporter: %s", exc)
+
+        try:
+            from ml.nba_context_pit import export_latest_team_context
+
+            v5b_snap = export_latest_team_context(int(season), games_df=all_games, raw_dir=raw_dir)
+            v5b_teams = v5b_snap.get("teams") or {}
+            context_baselines = dict(v5b_snap.get("league_baselines") or {})
+            exporters_ok.append("v5b")
+            logger.info("Computed v5b schedule/play-style context scalars for %d teams", len(v5b_teams))
+        except Exception as exc:
+            logger.warning("Skipping v5b context exporter: %s", exc)
 
     standings_teams = standings_payload["teams"]
     now_iso = _utc_now_iso()
@@ -510,7 +591,6 @@ def run_daily_collect(
         st = standings_teams.get(tid, {})
         eff = eff_map[tid]
         rost = rosters_map[tid]
-        v2 = v2_map.get(tid, {})
         entry: Dict[str, Any] = {
             "team_id": tid,
             "espn_id": meta["espn_id"],
@@ -535,6 +615,7 @@ def run_daily_collect(
             "roster": rost["roster"],
             "upcoming_schedule": upcoming_map[tid],
         }
+        v2 = v2_map.get(tid, {})
         if v2:
             for k, val in v2.items():
                 if k in ("wins", "losses"):
@@ -542,16 +623,31 @@ def run_daily_collect(
                 if k == "roster" and not val:
                     continue
                 entry[k] = val
+        for k, val in (v3_teams.get(tid) or {}).items():
+            entry[k] = val
+        for k, val in (v4_teams.get(tid) or {}).items():
+            if k in ("roster", "gp"):
+                continue
+            entry[k] = val
+        for k, val in (v5_teams.get(tid) or {}).items():
+            if k == "roster":
+                continue
+            entry[k] = val
+        for k, val in (v5b_teams.get(tid) or {}).items():
+            entry[k] = val
         teams_stats[tid] = entry
 
-    local_payload = {
-        "schema_version": 1,
+    local_payload: Dict[str, Any] = {
+        "schema_version": 2,
         "season": int(season),
         "as_of_date": as_of_date,
         "updated_at": now_iso,
         "source": "sportsdataverse_espn_nba",
+        "exporters_applied": exporters_ok,
         "games_processed": int(len(games_s)),
         "team_count": len(teams_stats),
+        "league_baselines": league_baselines,
+        "context_league_baselines": context_baselines,
         "teams": teams_stats,
     }
     stats_path = _write_json_atomic(local_payload, local_stats_path)
@@ -561,12 +657,14 @@ def run_daily_collect(
         "as_of_date": as_of_date,
         "games_processed": int(len(games_s)),
         "teams_count": len(teams_stats),
+        "exporters_applied": exporters_ok,
         "injuries_total": int(injuries_payload["total_injuries"]),
         "scoreboard_games": int(scoreboard_payload["games_count"]),
         "paths": {
             "injuries": str(inj_path),
             "standings": str(st_path),
             "scoreboard": str(sb_path),
+            "espn_bpi": str(bpi_path) if bpi_path is not None else None,
             "local_team_stats": str(stats_path),
         },
     }

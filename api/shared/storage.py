@@ -36,6 +36,11 @@ from api.shared.contracts import (
     TeamRankingRow,
 )
 
+from api.shared.storage_v6_helpers import (
+    extract_v6_team_fields,
+    resolve_artifact_candidates,
+)
+
 logger = logging.getLogger(__name__)
 
 __all__ = [
@@ -121,8 +126,11 @@ class LocalStorageService:
         self.get_arenas_geo()
         self.get_team_profiles()
         self.load_model_artifact("regseason")
+        self.load_model_artifact("regseason", version="v6_market")
         self.load_model_artifact("playoffs")
         self.load_model_artifact("live_48m")
+        self.load_decision_rules()
+        self.get_espn_bpi_snapshot()
         self.get_scorecard()
 
     def data_fingerprint(self) -> Tuple[Tuple[str, int, int], ...]:
@@ -134,7 +142,12 @@ class LocalStorageService:
                 self.snapshots_dir / "latest_standings.json",
                 self.snapshots_dir / "latest_injuries.json",
                 self.snapshots_dir / "latest_kalshi_futures.json",
+                self.snapshots_dir / "latest_espn_bpi.json",
                 self.models_dir / "manifest.json",
+                self.models_dir / "regseason_v6.json",
+                self.models_dir / "playoffs_v3.json",
+                self.models_dir / "live_48m_v3.json",
+                self.models_dir / "decision_tree_80.json",
                 self.models_dir / "regseason_v1.json",
                 self.models_dir / "playoffs_v1.json",
             ]
@@ -242,6 +255,32 @@ class LocalStorageService:
         raw = self._cache.load(self.data_dir / "local_team_stats.json", _read_json)
         return raw if isinstance(raw, dict) else {}
 
+    def get_league_baselines(self) -> Dict[str, float]:
+        """Return top-level shot-quality league baselines from local_team_stats.json."""
+        defaults: Dict[str, float] = {
+            "lg_xefg": 0.535, "lg_rim_rate": 0.32, "lg_paint_rate": 0.135, "lg_mid_rate": 0.16,
+            "lg_c3_rate": 0.095, "lg_atb3_rate": 0.29, "lg_three_rate": 0.385,
+            "lg_trans_rate": 0.18, "lg_rim_excess": 0.0, "lg_rim_excess_sp": 0.0,
+        }
+        raw_lg = self._load_local_team_stats_raw().get("league_baselines")
+        if isinstance(raw_lg, dict):
+            for k, v in raw_lg.items():
+                try:
+                    defaults[str(k)] = float(v)
+                except (TypeError, ValueError):
+                    continue
+        return defaults
+
+    def get_espn_bpi_snapshot(self) -> Dict[str, Any]:
+        """Load cached live ESPN BPI snapshot JSON if present."""
+        raw = self._cache.load(self.snapshots_dir / "latest_espn_bpi.json", _read_json)
+        return raw if isinstance(raw, dict) else {}
+
+    def load_decision_rules(self) -> Optional[Dict[str, Any]]:
+        """Load pure-JSON decision_tree_80.json via mtime cache."""
+        raw = self._cache.load(self.models_dir / "decision_tree_80.json", _read_json)
+        return raw if isinstance(raw, dict) else None
+
     def get_kalshi_futures_map(self) -> Dict[str, float]:
         raw = self._cache.load(self.snapshots_dir / "latest_kalshi_futures.json", _read_json)
         return parse_kalshi_futures(raw, self.resolve_team_id)
@@ -250,6 +289,7 @@ class LocalStorageService:
         """Return canonical 30-team merged profiles (geo + stats + standings + injuries + Kalshi)."""
         geo = self.get_arenas_geo()
         local_raw = self._load_local_team_stats_raw()
+        lg_base = self.get_league_baselines()
         standings = parse_standings_snapshot(
             self._cache.load(self.snapshots_dir / "latest_standings.json", _read_json),
             self.resolve_team_id,
@@ -411,6 +451,15 @@ class LocalStorageService:
                 "missing_par": round(missing_par, 2),
                 "last10_net": round(last10, 2),
                 "pre_3p_pct": float(loc.get("pre_3p_pct", loc.get("fg3_pct", 0.365))),
+                **extract_v6_team_fields(
+                    loc,
+                    lg_base,
+                    adj_drtg=adj_drtg,
+                    adj_net=adj_net,
+                    top8=top8,
+                    default_top2=default_top2,
+                    missing_par=missing_par,
+                ),
                 "kalshi_champ_pct": kalshi_futures.get(tid),
                 "roster": roster,
                 "upcoming_schedule": loc.get("upcoming_schedule", []),
@@ -480,20 +529,11 @@ class LocalStorageService:
         raw = self._cache.load(self.models_dir / "manifest.json", _read_json)
         return raw if isinstance(raw, dict) else {}
 
-    def load_model_artifact(self, kind: str) -> Optional[ModelArtifact]:
-        """Load and validate a pure-JSON ModelArtifact ('regseason'|'playoffs'|'live_48m')."""
-        fallbacks = {
-            "regseason": ("regseason_v2.json", "regseason_v1.json"),
-            "playoffs": ("playoffs_v2.json", "playoffs_v1.json"),
-            "live_48m": ("live_48m_v2.json", "live_48m_v1.json"),
-        }
-        manifest = self.get_model_manifest()
-        cand = manifest.get("models", {}).get(kind) if isinstance(manifest.get("models"), dict) else None
-        rel = (cand.get("path") or cand.get("file")) if isinstance(cand, dict) else (cand if isinstance(cand, str) else None)
-        candidates: List[str] = [rel] if rel else []
-        for fb in fallbacks.get(kind, ()):
-            if fb not in candidates:
-                candidates.append(fb)
+    def load_model_artifact(
+        self, kind: str, version: Optional[str] = None
+    ) -> Optional[ModelArtifact]:
+        """Load and validate a pure-JSON ModelArtifact ('regseason'|'playoffs'|'live_48m'), with optional version."""
+        candidates = resolve_artifact_candidates(kind, version, self.get_model_manifest())
         for item in candidates:
             path = Path(item)
             if not path.is_absolute():

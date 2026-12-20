@@ -8,9 +8,18 @@ import { cn, fmtPct, fmtSigned, fmtSpread } from '@/lib/utils'
 import {
   InlineError,
   ProbSplitBar,
+  SegmentedControl,
   TeamDot,
   TeamSelect,
 } from '@/components/ui'
+import { DecisionTierBadge } from '@/components/decision-tier-badge'
+
+type PlayoffVersionId = 'playoffs_v3' | 'playoffs_v2' | 'playoffs_v1'
+
+function parsePlayoffVersion(raw: string | null): PlayoffVersionId {
+  if (raw === 'playoffs_v1' || raw === 'playoffs_v2' || raw === 'playoffs_v3') return raw
+  return 'playoffs_v3'
+}
 
 interface LengthBarItem {
   key: string
@@ -98,9 +107,11 @@ export function SeriesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const initialHigh = searchParams.get('high') || 'okc'
   const initialLow = searchParams.get('low') || 'bos'
+  const initialVersion = parsePlayoffVersion(searchParams.get('version'))
 
   const [higherSeed, setHigherSeed] = useState(initialHigh)
   const [lowerSeed, setLowerSeed] = useState(initialLow === initialHigh ? 'bos' : initialLow)
+  const [modelVersion, setModelVersion] = useState<PlayoffVersionId>(initialVersion)
   const [higherWins, setHigherWins] = useState(0)
   const [lowerWins, setLowerWins] = useState(0)
   const [useZigzag, setUseZigzag] = useState(true)
@@ -166,6 +177,7 @@ export function SeriesPage() {
       higher_out_players: Object.keys(higherOverrides).length > 0 ? higherOutPlayers : [],
       lower_out_players: Object.keys(lowerOverrides).length > 0 ? lowerOutPlayers : [],
       use_zigzag: useZigzag,
+      model_version: modelVersion,
     }
   }
 
@@ -174,10 +186,11 @@ export function SeriesPage() {
     const params = new URLSearchParams()
     params.set('high', higherSeed)
     params.set('low', lowerSeed)
+    if (modelVersion !== 'playoffs_v3') params.set('version', modelVersion)
     setSearchParams(params, { replace: true })
     seriesMutation.mutate(buildReq())
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [higherSeed, lowerSeed, higherWins, lowerWins, useZigzag, higherOutPlayers, lowerOutPlayers])
+  }, [higherSeed, lowerSeed, modelVersion, higherWins, lowerWins, useZigzag, higherOutPlayers, lowerOutPlayers])
 
   function handleSwap() {
     setHigherSeed(lowerSeed)
@@ -225,7 +238,7 @@ export function SeriesPage() {
           </h1>
           <span className="font-mono text-[11px] text-fg-muted">
             2-2-1-1-1 Exact DP · Playoff Top-8 Rotation Model
-            {res?.model_version ? ` · ${res.model_version}` : ''}
+            {` · ${res?.model_version ?? modelVersion}`}
           </span>
         </div>
 
@@ -248,7 +261,7 @@ export function SeriesPage() {
 
       {/* Series Controls Panel */}
       <section className="rounded-lg border border-hairline bg-surface p-3.5 surface-inset">
-        <div className="grid grid-cols-1 items-end gap-3 lg:grid-cols-[1fr_auto_1fr_auto_auto]">
+        <div className="grid grid-cols-1 items-end gap-3 lg:grid-cols-[1fr_auto_1fr_auto_auto_auto]">
           <TeamSelect
             label="Higher Seed (Hosts G1, G2, G5, G7)"
             value={higherSeed}
@@ -291,6 +304,22 @@ export function SeriesPage() {
               <span className="font-mono text-[12px] text-fg-muted">–</span>
               <WinCountPicker value={lowerWins} onChange={setLowerWins} label={lowAbbr} />
             </div>
+          </div>
+
+          {/* Playoffs Model Version */}
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-fg-muted">
+              Playoffs Engine
+            </span>
+            <SegmentedControl<PlayoffVersionId>
+              value={modelVersion}
+              onChange={setModelVersion}
+              options={[
+                { value: 'playoffs_v3', label: 'v3' },
+                { value: 'playoffs_v2', label: 'v2' },
+                { value: 'playoffs_v1', label: 'v1' },
+              ]}
+            />
           </div>
 
           {/* Zigzag toggle */}
@@ -410,6 +439,11 @@ export function SeriesPage() {
               />
             </div>
           </section>
+
+          {/* Series Decision-Tree Conviction Tier */}
+          {res.decision_tier && (
+            <DecisionTierBadge decisionTier={res.decision_tier} variant="panel" />
+          )}
 
           {/* 2-2-1-1-1 Per-Game Win-Prob Grid */}
           <section className="overflow-hidden rounded-lg border border-hairline bg-surface surface-inset">

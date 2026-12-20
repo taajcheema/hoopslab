@@ -24,6 +24,7 @@ from api.shared.contracts import (
     SeriesPredictRequest,
     SeriesPredictResponse,
 )
+from api.shared.decision_tier_helpers import evaluate_series_decision_tier
 from api.shared.inference_service import InferenceService, get_inference_service
 from api.shared.storage import LocalStorageService, get_storage
 
@@ -180,6 +181,7 @@ class SeriesService:
                 home_team=higher_id,
                 away_team=lower_id,
                 mode="playoffs",
+                model_version=req.model_version,
                 neutral=False,
                 home_out_players=req.higher_out_players,
                 away_out_players=req.lower_out_players,
@@ -192,6 +194,7 @@ class SeriesService:
                 home_team=lower_id,
                 away_team=higher_id,
                 mode="playoffs",
+                model_version=req.model_version,
                 neutral=False,
                 home_out_players=req.lower_out_players,
                 away_out_players=req.higher_out_players,
@@ -235,6 +238,21 @@ class SeriesService:
             use_zigzag=req.use_zigzag,
         )
 
+        profiles = self.storage.get_team_profiles()
+        po_art = self.storage.load_model_artifact("playoffs", version=req.model_version or "v3")
+        stint_diff = float(profiles[higher_id].get("stint_top7_rapm", profiles[higher_id]["playoff_top8_net"])) - float(
+            profiles[lower_id].get("stint_top7_rapm", profiles[lower_id]["playoff_top8_net"])
+        )
+        decision_tier = evaluate_series_decision_tier(
+            p_higher=p_higher,
+            higher_id=higher_id,
+            lower_id=lower_id,
+            higher_abbr=str(profiles[higher_id]["abbr"]),
+            lower_abbr=str(profiles[lower_id]["abbr"]),
+            stint_top7_rapm_diff=stint_diff,
+            playoffs_metadata=(po_art.metadata if po_art is not None else None),
+        )
+
         return SeriesPredictResponse(
             higher_seed=higher_id,
             lower_seed=lower_id,
@@ -246,6 +264,7 @@ class SeriesService:
             length_probs=length_probs,
             games=games,
             model_version=pred_higher_home.model_version,
+            decision_tier=decision_tier,
         )
 
     def _build_pairwise_matrices(

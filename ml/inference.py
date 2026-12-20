@@ -23,7 +23,7 @@ _DEFAULT_PLAYOFFS_HCA = 3.2
 
 # Venue-only features that must be zeroed on neutral courts
 _NEUTRAL_ZERO_FEATURES = frozenset(
-    {"is_home", "hca", "travel_miles", "tz_delta", "altitude_shock"}
+    {"is_home", "hca", "travel_miles", "tz_delta", "altitude_shock", "nat_tv_hca"}
 )
 
 # Asymmetric indicator pairs that swap roles when (home, away) are swapped
@@ -227,7 +227,7 @@ def score_pure_json_artifact(
       - `neutral=True` forces intercept=0.0, zeroes venue features, and centers odd
         features at 0.0 so |P(A,B,neutral) + P(B,A,neutral) - 1.0| <= 1e-12.
     """
-    is_playoffs = artifact.kind in ("nba_playoffs_v1", "nba_playoffs_v2")
+    is_playoffs = artifact.kind in ("nba_playoffs_v1", "nba_playoffs_v2", "nba_playoffs_v3")
     default_sigma = _DEFAULT_PLAYOFFS_SIGMA if is_playoffs else _DEFAULT_REGSEASON_SIGMA
     default_hca = _DEFAULT_PLAYOFFS_HCA if is_playoffs else _DEFAULT_REGSEASON_HCA
     sigma = float(artifact.sigma_margin or default_sigma)

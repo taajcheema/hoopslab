@@ -1,5 +1,7 @@
 import type {
+  ArenaResponse,
   ConferenceType,
+  DecisionTier,
   LiveCalculateRequest,
   LiveGameDetailResponse,
   LiveGameRow,
@@ -182,6 +184,13 @@ export async function getSlate(): Promise<SlateResponse> {
       away_out_count: awayOut,
       injury_adj_pts: typeof pred.injury_adj_pts === 'number' ? pred.injury_adj_pts : 0,
       steam: (pred.steam ?? g.steam ?? null) as SlateGameRow['steam'],
+      decision_tier: (pred.decision_tier ?? g.decision_tier ?? null) as DecisionTier | null,
+      model_version:
+        typeof pred.model_version === 'string'
+          ? pred.model_version
+          : typeof g.model_version === 'string'
+            ? g.model_version
+            : undefined,
     }
   })
 
@@ -236,4 +245,8 @@ export async function postLiveCalculate(req: LiveCalculateRequest): Promise<Live
 
 export async function getScorecard(): Promise<ScorecardResponse> {
   return fetchJson<ScorecardResponse>('/api/forward/scorecard')
+}
+
+export async function fetchArena(): Promise<ArenaResponse> {
+  return fetchJson<ArenaResponse>('/api/arena')
 }

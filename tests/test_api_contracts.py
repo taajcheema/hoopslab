@@ -580,67 +580,27 @@ def test_kalshi_steam_matching_and_mtime_invalidation(tmp_path: Path) -> None:
     (data_dir / "nba_arenas_geo.json").write_text(geo_src.read_text(encoding="utf-8"), encoding="utf-8")
 
     kalshi_games_path = snap_dir / "latest_kalshi_games.json"
-    kalshi_games_path.write_text(
-        json.dumps(
-            {
-                "games": [
-                    {
-                        "event_ticker": "KXNBAGAME-26DEC20BOSOKC",
-                        "ticker": "KXNBAGAME-26DEC20BOSOKC-OKC",
-                        "home_team": "okc",
-                        "away_team": "bos",
-                        "market_home_prob": 0.68,
-                        "opening_home_prob": 0.56,
-                        "delta_pp": 12.0,
-                        "snapshots_count": 5,
-                        "updated_at": "2026-12-20T01:00:00Z",
-                    }
-                ]
-            }
-        ),
-        encoding="utf-8",
-    )
+    game_row = {
+        "event_ticker": "KXNBAGAME-26DEC20BOSOKC", "ticker": "KXNBAGAME-26DEC20BOSOKC-OKC",
+        "home_team": "okc", "away_team": "bos", "market_home_prob": 0.68, "opening_home_prob": 0.56,
+        "delta_pp": 12.0, "snapshots_count": 5, "updated_at": "2026-12-20T01:00:00Z",
+    }
+    kalshi_games_path.write_text(json.dumps({"games": [game_row]}), encoding="utf-8")
 
     storage = LocalStorageService(root=tmp_path, season=2027)
     steam = storage.get_kalshi_game_steam("okc", "bos")
-    assert steam is not None
-    assert steam.has_alert is True
-    assert steam.severity == "critical"
-    assert steam.delta_pp == 12.0
-    assert steam.market_home_prob == 0.68
+    assert steam is not None and steam.has_alert is True and steam.severity == "critical"
+    assert steam.delta_pp == 12.0 and steam.market_home_prob == 0.68
 
-    # Reversed orientation flips prob and delta_pp sign
     steam_rev = storage.get_kalshi_game_steam("bos", "okc")
-    assert steam_rev is not None
-    assert steam_rev.delta_pp == -12.0
+    assert steam_rev is not None and steam_rev.delta_pp == -12.0
     assert abs((steam_rev.market_home_prob or 0.0) - 0.32) <= 1e-4
 
-    # Update file on disk -> mtime cache must invalidate automatically
-    kalshi_games_path.write_text(
-        json.dumps(
-            {
-                "games": [
-                    {
-                        "event_ticker": "KXNBAGAME-26DEC20BOSOKC",
-                        "ticker": "KXNBAGAME-26DEC20BOSOKC-OKC",
-                        "home_team": "okc",
-                        "away_team": "bos",
-                        "market_home_prob": 0.58,
-                        "opening_home_prob": 0.56,
-                        "delta_pp": 2.0,
-                        "snapshots_count": 6,
-                        "updated_at": "2026-12-20T02:00:00Z",
-                    }
-                ]
-            }
-        ),
-        encoding="utf-8",
-    )
+    game_row.update({"market_home_prob": 0.58, "delta_pp": 2.0, "snapshots_count": 6, "updated_at": "2026-12-20T02:00:00Z"})
+    kalshi_games_path.write_text(json.dumps({"games": [game_row]}), encoding="utf-8")
     steam_updated = storage.get_kalshi_game_steam("okc", "bos")
-    assert steam_updated is not None
-    assert steam_updated.has_alert is False
-    assert steam_updated.severity == "none"
-    assert steam_updated.delta_pp == 2.0
+    assert steam_updated is not None and steam_updated.has_alert is False
+    assert steam_updated.severity == "none" and steam_updated.delta_pp == 2.0
 
 
 def test_live_poller_espn_parsing_and_foul_trouble() -> None:
@@ -649,67 +609,37 @@ def test_live_poller_espn_parsing_and_foul_trouble() -> None:
 
     poller = LivePollerService()
     mock_scoreboard = {
-        "events": [
-            {
-                "id": "401800001",
-                "date": "2026-12-20T00:00Z",
-                "season": {"type": 2},
-                "competitions": [
+        "events": [{
+            "id": "401800001", "date": "2026-12-20T00:00Z", "season": {"type": 2},
+            "competitions": [{
+                "status": {"period": 2, "displayClock": "4:30", "type": {"state": "in", "shortDetail": "4:30 - 2nd"}},
+                "competitors": [
                     {
-                        "status": {
-                            "period": 2,
-                            "displayClock": "4:30",
-                            "type": {"state": "in", "shortDetail": "4:30 - 2nd"},
-                        },
-                        "competitors": [
-                            {
-                                "homeAway": "home",
-                                "score": "54",
-                                "team": {"id": "2", "abbreviation": "BOS"},
-                                "statistics": [
-                                    {"name": "3PT", "displayValue": "11-18"},
-                                    {"name": "offensiveRebounds", "displayValue": "6"},
-                                    {"name": "turnovers", "displayValue": "4"},
-                                    {"name": "FT", "displayValue": "9-10"},
-                                ],
-                            },
-                            {
-                                "homeAway": "away",
-                                "score": "48",
-                                "team": {"id": "18", "abbreviation": "NY"},
-                                "statistics": [
-                                    {"name": "3PT", "displayValue": "5-17"},
-                                    {"name": "offensiveRebounds", "displayValue": "4"},
-                                    {"name": "turnovers", "displayValue": "7"},
-                                    {"name": "FT", "displayValue": "7-9"},
-                                ],
-                            },
+                        "homeAway": "home", "score": "54", "team": {"id": "2", "abbreviation": "BOS"},
+                        "statistics": [
+                            {"name": "3PT", "displayValue": "11-18"}, {"name": "offensiveRebounds", "displayValue": "6"},
+                            {"name": "turnovers", "displayValue": "4"}, {"name": "FT", "displayValue": "9-10"},
                         ],
-                    }
+                    },
+                    {
+                        "homeAway": "away", "score": "48", "team": {"id": "18", "abbreviation": "NY"},
+                        "statistics": [
+                            {"name": "3PT", "displayValue": "5-17"}, {"name": "offensiveRebounds", "displayValue": "4"},
+                            {"name": "turnovers", "displayValue": "7"}, {"name": "FT", "displayValue": "7-9"},
+                        ],
+                    },
                 ],
-            }
-        ]
+            }],
+        }]
     }
     mock_summary = {
-        "boxscore": {
-            "players": [
-                {
-                    "team": {"id": "2", "abbreviation": "BOS"},
-                    "statistics": [
-                        {
-                            "labels": ["MIN", "PTS", "REB", "AST", "3PT", "PF"],
-                            "athletes": [
-                                {
-                                    "starter": True,
-                                    "athlete": {"displayName": "Celtics Lead Creator"},
-                                    "stats": ["18", "16", "4", "5", "3-5", "3"],
-                                }
-                            ],
-                        }
-                    ],
-                }
-            ]
-        }
+        "boxscore": {"players": [{
+            "team": {"id": "2", "abbreviation": "BOS"},
+            "statistics": [{
+                "labels": ["MIN", "PTS", "REB", "AST", "3PT", "PF"],
+                "athletes": [{"starter": True, "athlete": {"displayName": "Celtics Lead Creator"}, "stats": ["18", "16", "4", "5", "3-5", "3"]}],
+            }],
+        }]}
     }
 
     poller.get_raw_scoreboard = lambda force_refresh=False: mock_scoreboard  # type: ignore[method-assign]
@@ -719,15 +649,76 @@ def test_live_poller_espn_parsing_and_foul_trouble() -> None:
     assert len(games) == 1
     g = games[0]
     assert g.event_id == "401800001"
-    assert g.home["team_id"] == "bos"
-    assert g.away["team_id"] == "nyk"
+    assert g.home["team_id"] == "bos" and g.away["team_id"] == "nyk"
     assert g.home["fg3m"] == 11 and g.home["fg3a"] == 18
-    assert g.live.shooting_regression_pts < 0.0  # BOS shooting unsustainably hot from 3
+    assert g.live.shooting_regression_pts < 0.0
 
     detail = poller.get_game_detail("401800001")
     assert detail is not None
-    assert detail["foul_trouble_par"]["home"] > 0.0  # 3 PF in Q2 triggers foul trouble
+    assert detail["foul_trouble_par"]["home"] > 0.0
     assert detail["game"].live.foul_trouble_pts < 0.0
+
+
+def test_arena_version_switching_and_decision_tiers(client: TestClient) -> None:
+    """Verify GET /api/arena, v1..v6/playoffs_v3/live_v3 version switching, nat_tv_hca, and decision_tier."""
+    arena_r = client.get("/api/arena")
+    assert arena_r.status_code == 200
+    arena = arena_r.json()
+    for key in (
+        "as_of_date", "active_champions", "available_versions", "regseason_ladder",
+        "layer1_families", "playoffs_ladder", "live_48m_ladder", "decision_tiers", "espn_bpi_top10",
+    ):
+        assert key in arena
+    assert arena["active_champions"]["regseason"] == "regseason_v6"
+    assert arena["active_champions"]["playoffs"] == "playoffs_v3"
+    assert arena["active_champions"]["live_48m"] == "live_48m_v3"
+    assert [r["key"] for r in arena["regseason_ladder"]] == [
+        "v6_market", "v6", "v5", "v4", "v3", "v2", "v1", "vegas_closing", "net_rtg", "elo",
+    ]
+    assert len(arena["layer1_families"]) == 8
+    assert [r["key"] for r in arena["playoffs_ladder"]] == [
+        "playoffs_v3", "playoffs_v2", "playoffs_v1", "vegas_closing", "regseason_net", "elo",
+    ]
+    assert [r["key"] for r in arena["live_48m_ladder"]] == [
+        "live_48m_v3", "live_48m_v2", "live_48m_v1", "brownian_tuned", "brownian_pure",
+    ]
+    assert all(len(arena["decision_tiers"][k]) >= 4 for k in ("fundamental_rs", "market_aware_rs", "playoff_series"))
+    assert len(arena["espn_bpi_top10"]) == 10
+
+    # Default regseason -> v6 + decision_tier, plus explicit v1..v6 + v6_market switching & neutral symmetry
+    default_p = client.post("/api/predictions", json={"home_team": "bos", "away_team": "was", "mode": "regseason"}).json()
+    assert default_p["model_version"].startswith("nba_regseason_v6:")
+    dt = default_p["decision_tier"]
+    assert isinstance(dt, dict) and dt["tier"] in {"LOCK_85", "TRUST_80", "STRONG_74", "LEAN_66", "PASS"}
+    assert dt["pick_team"] in {"BOS", "WAS"} and dt["expected_oot_acc_pct"] > 50.0
+
+    for ver in ("v1", "v2", "v3", "v4", "v5", "v6", "v6_market"):
+        p_ab = client.post("/api/predictions", json={"home_team": "bos", "away_team": "nyk", "mode": "regseason", "model_version": ver, "neutral": True, "is_national_tv": True}).json()
+        p_ba = client.post("/api/predictions", json={"home_team": "nyk", "away_team": "bos", "mode": "regseason", "model_version": ver, "neutral": True, "is_national_tv": True}).json()
+        assert abs(p_ab["win_prob_home"] + p_ba["win_prob_home"] - 1.0) <= 1e-12
+        if ver != "v6_market":
+            assert p_ab["model_version"].startswith(f"nba_regseason_{ver}:")
+        else:
+            assert p_ab["model_version"].startswith(("nba_regseason_v6_market:", "nba_regseason_v6:"))
+
+    p_no_tv = client.post("/api/predictions", json={"home_team": "bos", "away_team": "nyk", "mode": "regseason", "is_national_tv": False}).json()
+    p_nat_tv = client.post("/api/predictions", json={"home_team": "bos", "away_team": "nyk", "mode": "regseason", "is_national_tv": True}).json()
+    assert p_nat_tv["win_prob_home"] != p_no_tv["win_prob_home"]
+
+    # Series default -> playoffs_v3 + decision_tier, plus explicit playoffs_v2/v1 switching
+    s_def = client.post("/api/series/predict", json={"higher_seed": "bos", "lower_seed": "was"}).json()
+    assert s_def["model_version"].startswith("nba_playoffs_v3:")
+    assert isinstance(s_def["decision_tier"], dict) and s_def["decision_tier"]["track"] == "playoff_series"
+    s_v2 = client.post("/api/series/predict", json={"higher_seed": "bos", "lower_seed": "was", "model_version": "playoffs_v2"}).json()
+    assert s_v2["model_version"].startswith("nba_playoffs_v2:")
+
+    # Live 48m v3 new fields: antisymmetry + pre-tip invariance
+    lv_a = client.post("/api/live/calculate", json={"pregame_spread_home": 3.5, "score_diff_home": 4.0, "period": 4, "seconds_left_in_period": 180.0, "oncourt_bpm_vs_exp": 3.2, "live_xefg_qual_diff": 0.04, "run_4m_diff": 6.0}).json()
+    lv_b = client.post("/api/live/calculate", json={"pregame_spread_home": -3.5, "score_diff_home": -4.0, "period": 4, "seconds_left_in_period": 180.0, "oncourt_bpm_vs_exp": -3.2, "live_xefg_qual_diff": -0.04, "run_4m_diff": -6.0}).json()
+    assert lv_a["model_tag"].startswith("nba_live_48m_v3:")
+    assert abs(lv_a["win_prob_home"] + lv_b["win_prob_home"] - 1.0) <= 1e-12
+    lv_pre = client.post("/api/live/calculate", json={"pregame_spread_home": 4.0, "score_diff_home": 0.0, "period": 1, "seconds_left_in_period": 720.0, "oncourt_bpm_vs_exp": 5.0, "live_xefg_qual_diff": 0.08, "run_4m_diff": 8.0}).json()
+    assert abs(lv_pre["win_prob_home"] - lv_pre["brownian_win_prob"]) <= 1e-12
 
 
 def test_private_access_token_and_serve_ui(tmp_path: Path) -> None:
@@ -763,10 +754,5 @@ def test_private_access_token_and_serve_ui(tmp_path: Path) -> None:
             assert "HoopsLab SPA" in spa.text
             assert tc.get("/api/does-not-exist", headers={"X-Access-Token": "secret-token-42"}).status_code == 404
     finally:
-        (
-            settings.private_access_token,
-            settings.serve_ui,
-            settings.hoopslab_root,
-            settings.live_offline_mode,
-        ) = orig_vals
+        settings.private_access_token, settings.serve_ui, settings.hoopslab_root, settings.live_offline_mode = orig_vals
 

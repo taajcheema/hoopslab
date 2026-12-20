@@ -127,6 +127,8 @@ class PredictionRequest(BaseModel):
     series_away_wins: int = 0
     prev_winner_home: float = 0.0
     prior_round_games_diff: float = 0.0
+    model_version: Optional[str] = None
+    is_national_tv: bool = False
 
 
 class SteamSignal(BaseModel):
@@ -157,6 +159,7 @@ class PredictionResponse(BaseModel):
     home_injuries: List[PlayerImpactRow] = Field(default_factory=list)
     away_injuries: List[PlayerImpactRow] = Field(default_factory=list)
     steam: Optional[SteamSignal] = None
+    decision_tier: Optional[Dict[str, Any]] = None
 
 
 class SeriesPredictRequest(BaseModel):
@@ -167,6 +170,7 @@ class SeriesPredictRequest(BaseModel):
     higher_out_players: List[str] = Field(default_factory=list)
     lower_out_players: List[str] = Field(default_factory=list)
     use_zigzag: bool = True
+    model_version: Optional[str] = None
 
 
 class SeriesGameSlot(BaseModel):
@@ -189,6 +193,7 @@ class SeriesPredictResponse(BaseModel):
     length_probs: Dict[str, float]
     games: List[SeriesGameSlot]
     model_version: str
+    decision_tier: Optional[Dict[str, Any]] = None
 
 
 class PlayoffTeamOdds(BaseModel):
@@ -248,6 +253,10 @@ class LiveCalculateRequest(BaseModel):
     live_ftm_diff: float = 0.0
     live_pf_diff: float = 0.0
     is_playoffs: bool = False
+    oncourt_bpm_vs_exp: float = 0.0
+    live_xefg_qual_diff: float = 0.0
+    run_4m_diff: float = 0.0
+    model_version: Optional[str] = None
 
 
 class LiveProbOutput(BaseModel):

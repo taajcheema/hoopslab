@@ -21,19 +21,52 @@ import {
   TeamSelect,
 } from '@/components/ui'
 import { InjuryChecklistPanel } from '@/components/injury-checklist'
+import { DecisionTierBadge } from '@/components/decision-tier-badge'
 
 type SiteType = 'home' | 'neutral'
+
+const REGSEASON_VERSION_OPTIONS = [
+  { id: 'v6', label: 'v6 Frontier' },
+  { id: 'v6_market', label: 'v6 Market' },
+  { id: 'v5', label: 'v5 Inj' },
+  { id: 'v4', label: 'v4 RAPM' },
+  { id: 'v3', label: 'v3 xEFG' },
+  { id: 'v2', label: 'v2' },
+  { id: 'v1', label: 'v1' },
+] as const
+
+const PLAYOFF_VERSION_OPTIONS = [
+  { id: 'playoffs_v3', label: 'Playoffs v3' },
+  { id: 'playoffs_v2', label: 'Playoffs v2' },
+  { id: 'playoffs_v1', label: 'Playoffs v1' },
+] as const
+
+function defaultVersionForMode(m: ModeType): string {
+  return m === 'playoffs' ? 'playoffs_v3' : 'v6'
+}
+
+function resolveInitialVersion(raw: string | null, m: ModeType): string {
+  const valid =
+    m === 'playoffs'
+      ? PLAYOFF_VERSION_OPTIONS.map((o) => o.id as string)
+      : REGSEASON_VERSION_OPTIONS.map((o) => o.id as string)
+  if (raw && valid.includes(raw)) return raw
+  return defaultVersionForMode(m)
+}
 
 export function PredictPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const initialAway = searchParams.get('away') || 'bos'
   const initialHome = searchParams.get('home') || 'okc'
   const initialMode = (searchParams.get('mode') === 'playoffs' ? 'playoffs' : 'regseason') as ModeType
+  const initialVersion = resolveInitialVersion(searchParams.get('version'), initialMode)
 
   const [awayTeam, setAwayTeam] = useState(initialAway)
   const [homeTeam, setHomeTeam] = useState(initialHome === initialAway ? 'okc' : initialHome)
   const [mode, setMode] = useState<ModeType>(initialMode)
+  const [modelVersion, setModelVersion] = useState<string>(initialVersion)
   const [site, setSite] = useState<SiteType>('home')
+  const [isNationalTv, setIsNationalTv] = useState(false)
   const [awayRestDays, setAwayRestDays] = useState<string>('')
   const [homeRestDays, setHomeRestDays] = useState<string>('')
   const [awayB2b, setAwayB2b] = useState(false)
@@ -108,7 +141,9 @@ export function PredictPage() {
       home_team: homeTeam,
       away_team: awayTeam,
       mode,
+      model_version: modelVersion,
       neutral: site === 'neutral',
+      is_national_tv: isNationalTv,
       away_rest_days: awayRestDays !== '' ? Number(awayRestDays) : null,
       home_rest_days: homeRestDays !== '' ? Number(homeRestDays) : null,
       away_b2b: awayB2b ? true : null,
@@ -118,6 +153,11 @@ export function PredictPage() {
     }
   }
 
+  function handleModeChange(nextMode: ModeType) {
+    setMode(nextMode)
+    setModelVersion(defaultVersionForMode(nextMode))
+  }
+
   // Trigger live re-scoring whenever matchup inputs or injury toggles change
   useEffect(() => {
     if (!homeTeam || !awayTeam || homeTeam === awayTeam) return
@@ -125,6 +165,7 @@ export function PredictPage() {
     nextParams.set('away', awayTeam)
     nextParams.set('home', homeTeam)
     if (mode !== 'regseason') nextParams.set('mode', mode)
+    if (modelVersion !== defaultVersionForMode(mode)) nextParams.set('version', modelVersion)
     setSearchParams(nextParams, { replace: true })
 
     predictionMutation.mutate(buildRequest())
@@ -133,7 +174,9 @@ export function PredictPage() {
     homeTeam,
     awayTeam,
     mode,
+    modelVersion,
     site,
+    isNationalTv,
     awayRestDays,
     homeRestDays,
     awayB2b,
@@ -208,7 +251,10 @@ export function PredictPage() {
     awayRestDays !== '' ||
     homeRestDays !== '' ||
     awayB2b ||
-    homeB2b
+    homeB2b ||
+    isNationalTv
+
+  const versionOptions = mode === 'playoffs' ? PLAYOFF_VERSION_OPTIONS : REGSEASON_VERSION_OPTIONS
 
   const awayAbbr = awayMeta?.abbr ?? awayTeam.toUpperCase()
   const homeAbbr = homeMeta?.abbr ?? homeTeam.toUpperCase()
@@ -222,7 +268,7 @@ export function PredictPage() {
             Matchup &amp; Injury Lab
           </h1>
           <span className="font-mono text-[11px] text-fg-muted">
-            {pred?.model_version ?? `${mode === 'playoffs' ? 'nba_playoffs_v2' : 'nba_regseason_v2'}`}
+            {pred?.model_version ?? `${mode === 'playoffs' ? 'nba_playoffs_v3' : 'nba_regseason_v6'}`}
             {' · '}Dynamic PAR Overrides
           </span>
         </div>
@@ -237,6 +283,7 @@ export function PredictPage() {
               setHomeRestDays('')
               setAwayB2b(false)
               setHomeB2b(false)
+              setIsNationalTv(false)
             }}
             className="inline-flex h-7 items-center gap-1.5 rounded-md border border-hairline bg-surface px-2.5 text-[12px] text-fg-secondary transition-[color,background-color] duration-150 hover:bg-hover hover:text-fg"
           >
@@ -281,7 +328,7 @@ export function PredictPage() {
             </span>
             <SegmentedControl<ModeType>
               value={mode}
-              onChange={setMode}
+              onChange={handleModeChange}
               options={[
                 { value: 'regseason', label: 'Reg Season' },
                 { value: 'playoffs', label: 'Playoffs' },
@@ -313,8 +360,40 @@ export function PredictPage() {
           </button>
         </div>
 
-        {/* Folded Rest / B2B Strip */}
+        {/* Folded Engine Version + Rest / B2B / Nat'l TV Strip */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3 text-[12px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-fg-muted">
+              Engine
+            </span>
+            <div
+              className="inline-flex flex-wrap items-center rounded-md border border-hairline bg-elevated p-0.5"
+              role="tablist"
+              aria-label="Model version"
+            >
+              {versionOptions.map((opt) => {
+                const active = opt.id === modelVersion
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setModelVersion(opt.id)}
+                    className={cn(
+                      'rounded-sm px-2 py-0.5 font-mono text-[11px] font-medium transition-[color,background-color] duration-150',
+                      active
+                        ? 'bg-surface text-fg ring-1 ring-hairline dark:bg-hover'
+                        : 'text-fg-secondary hover:text-fg',
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">
               {awayAbbr} Rest
@@ -340,9 +419,9 @@ export function PredictPage() {
               />
               <span className="font-mono text-[11px]">B2B</span>
             </label>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-hairline">|</span>
+
             <span className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">
               {homeAbbr} Rest
             </span>
@@ -367,6 +446,21 @@ export function PredictPage() {
               />
               <span className="font-mono text-[11px]">B2B</span>
             </label>
+
+            {mode === 'regseason' && (
+              <>
+                <span className="text-hairline">|</span>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-fg-secondary">
+                  <input
+                    type="checkbox"
+                    checked={isNationalTv}
+                    onChange={(e) => setIsNationalTv(e.target.checked)}
+                    className="accent-accent"
+                  />
+                  <span className="font-mono text-[11px]">Nat&apos;l TV</span>
+                </label>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -492,6 +586,11 @@ export function PredictPage() {
             </div>
           </div>
         </section>
+      )}
+
+      {/* Decision-Tree Conviction Tier Card */}
+      {pred?.decision_tier && (
+        <DecisionTierBadge decisionTier={pred.decision_tier} variant="panel" />
       )}
 
       {/* Kalshi Steam Alert Panel (when market data or genuine alert exists) */}

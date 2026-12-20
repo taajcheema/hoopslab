@@ -82,6 +82,7 @@ class SlateGameRow(BaseModel):
     away_injury_count: int = 0
     steam: Optional[SteamSignal] = None
     model_version: str
+    decision_tier: Optional[Dict[str, Any]] = None
 
 
 class SlateResponse(BaseModel):

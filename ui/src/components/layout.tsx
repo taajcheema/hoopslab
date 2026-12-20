@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router'
 import {
   BarChart3,
   GitBranch,
+  Layers,
   LayoutGrid,
   Moon,
   Radio,
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { to: '/series', label: 'Series', end: false, icon: GitBranch },
   { to: '/live', label: 'Live', end: false, icon: Radio },
   { to: '/playoffs', label: 'Playoffs', end: false, icon: Trophy },
+  { to: '/arena', label: 'Arena', end: false, icon: Layers },
   { to: '/scorecard', label: 'Scorecard', end: false, icon: BarChart3 },
 ] as const
 
@@ -37,7 +39,7 @@ export function Layout({ children }: { children: ReactNode }) {
               className="inline-flex items-baseline gap-1.5 text-[14px] font-semibold tracking-tight text-fg transition-opacity duration-150 hover:opacity-85"
             >
               <span>HoopsLab</span>
-              <span className="font-mono text-[11px] font-normal text-fg-muted">v2</span>
+              <span className="font-mono text-[11px] font-normal text-fg-muted">v6</span>
             </Link>
 
             {/* Text-only desktop navigation with straight border-b-2 */}
@@ -95,7 +97,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Quiet Desktop Footer */}
       <footer className="hidden border-t border-hairline bg-shell/60 py-3 md:block">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between px-6 font-mono text-[11px] text-fg-muted">
-          <span>HoopsLab v2 · Quantitative NBA Engine</span>
+          <span>HoopsLab v6 · Quantitative NBA Engine</span>
           <span>Pure-JSON Inference · Zero-Leakage Walk-Forward Validation</span>
         </div>
       </footer>
@@ -103,7 +105,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Mobile Bottom Navigation Bar (icons on mobile only) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-6 border-t border-hairline bg-shell/95 backdrop-blur-sm md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-7 border-t border-hairline bg-shell/95 backdrop-blur-sm md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon
@@ -124,7 +126,7 @@ export function Layout({ children }: { children: ReactNode }) {
               }
             >
               <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
+              <span className="max-w-full truncate px-0.5">{item.label}</span>
             </NavLink>
           )
         })}

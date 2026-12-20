@@ -38,12 +38,15 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 RAW_DATA_DIR = REPO_ROOT / "data" / "raw"
 DEFAULT_LIVE_V1_ARTIFACT_PATH = REPO_ROOT / "data" / "models" / "live_48m_v1.json"
 DEFAULT_LIVE_V2_ARTIFACT_PATH = REPO_ROOT / "data" / "models" / "live_48m_v2.json"
-DEFAULT_LIVE_ARTIFACT_PATH = DEFAULT_LIVE_V2_ARTIFACT_PATH
+DEFAULT_LIVE_V3_ARTIFACT_PATH = REPO_ROOT / "data" / "models" / "live_48m_v3.json"
+DEFAULT_LIVE_ARTIFACT_PATH = DEFAULT_LIVE_V3_ARTIFACT_PATH
 
 REGULATION_SECONDS = 2880.0
 QUARTER_SECONDS = 720.0
 OT_SECONDS = 300.0
 _SQRT_2 = math.sqrt(2.0)
+_STARTED_TAU_SCALE = 0.015
+_RUN4M_DECAY_TAU = 180.0 / REGULATION_SECONDS
 
 # Promoted Tier-2 PowOU v2 pure-JSON parameter order (11 params)
 LIVE_48M_V2_PARAMS: Tuple[str, ...] = (
@@ -60,6 +63,13 @@ LIVE_48M_V2_PARAMS: Tuple[str, ...] = (
     "w_po",
 )
 
+# Promoted PowOU v3 pure-JSON parameter order (14 params: 11 v2 + 3 orthogonal v3 pillars)
+LIVE_48M_V3_PARAMS: Tuple[str, ...] = LIVE_48M_V2_PARAMS + (
+    "w_oncourt",
+    "w_xefg_qual",
+    "w_run4m",
+)
+
 # Fallback PowOU v2 parameters (used only if live_48m_v2.json is absent)
 _FALLBACK_V2_PARAMS: Dict[str, float] = {
     "sig_pre": 12.217848,
@@ -73,6 +83,27 @@ _FALLBACK_V2_PARAMS: Dict[str, float] = {
     "w_ft": 0.083717,
     "w_pf": 0.104709,
     "w_po": 0.165565,
+    "w_oncourt": 0.0,
+    "w_xefg_qual": 0.0,
+    "w_run4m": 0.0,
+}
+
+# Fallback PowOU v3 parameters (used only if live_48m_v3.json is absent)
+_FALLBACK_V3_PARAMS: Dict[str, float] = {
+    "sig_pre": 12.392333,
+    "alpha": 0.416685,
+    "gamma": 0.826516,
+    "k_sc": 0.780761,
+    "p_sc": 0.433507,
+    "w_se": 0.360609,
+    "w_poss": 0.36428,
+    "w_qbrk": 0.254766,
+    "w_ft": 0.09209,
+    "w_pf": 0.109909,
+    "w_po": 0.171207,
+    "w_oncourt": 0.084204,
+    "w_xefg_qual": 0.787108,
+    "w_run4m": 0.096648,
 }
 
 # Legacy v1 feature names & fallback coefficients (preserved for backward compatibility)
@@ -175,7 +206,11 @@ class _LiveArtifactCache:
     def get(self, path: Optional[Path] = None) -> Optional[ModelArtifact]:
         if path is not None:
             return self._load_one(path)
-        for cand in (DEFAULT_LIVE_V2_ARTIFACT_PATH, DEFAULT_LIVE_V1_ARTIFACT_PATH):
+        for cand in (
+            DEFAULT_LIVE_V3_ARTIFACT_PATH,
+            DEFAULT_LIVE_V2_ARTIFACT_PATH,
+            DEFAULT_LIVE_V1_ARTIFACT_PATH,
+        ):
             art = self._load_one(cand)
             if art is not None:
                 return art
@@ -184,10 +219,33 @@ class _LiveArtifactCache:
 
 _ARTIFACT_CACHE = _LiveArtifactCache()
 
+_VERSION_PATH_MAP: Dict[str, Path] = {
+    "v3": DEFAULT_LIVE_V3_ARTIFACT_PATH,
+    "live_48m_v3": DEFAULT_LIVE_V3_ARTIFACT_PATH,
+    "nba_live_48m_v3": DEFAULT_LIVE_V3_ARTIFACT_PATH,
+    "v2": DEFAULT_LIVE_V2_ARTIFACT_PATH,
+    "live_48m_v2": DEFAULT_LIVE_V2_ARTIFACT_PATH,
+    "nba_live_48m_v2": DEFAULT_LIVE_V2_ARTIFACT_PATH,
+    "v1": DEFAULT_LIVE_V1_ARTIFACT_PATH,
+    "live_48m_v1": DEFAULT_LIVE_V1_ARTIFACT_PATH,
+    "nba_live_48m_v1": DEFAULT_LIVE_V1_ARTIFACT_PATH,
+}
 
-def load_live_artifact(path: Optional[Path] = None) -> Optional[ModelArtifact]:
-    """Load frozen pure-JSON live artifact (defaults to `live_48m_v2.json`, fallback `live_48m_v1.json`)."""
-    return _ARTIFACT_CACHE.get(path)
+
+def load_live_artifact(
+    path: Optional[Path] = None, *, version: Optional[str] = None
+) -> Optional[ModelArtifact]:
+    """Load frozen pure-JSON live artifact (defaults to `live_48m_v3.json` -> `v2` -> `v1`)."""
+    if path is not None:
+        return _ARTIFACT_CACHE.get(path)
+    if version:
+        v_key = str(version).strip().lower().split(":", 1)[0]
+        target = _VERSION_PATH_MAP.get(v_key)
+        if target is not None:
+            art = _ARTIFACT_CACHE.get(target)
+            if art is not None:
+                return art
+    return _ARTIFACT_CACHE.get(None)
 
 
 def save_live_artifact(
@@ -206,17 +264,23 @@ def save_live_artifact(
 
 def _extract_v2_params(artifact: Optional[ModelArtifact]) -> Tuple[Dict[str, float], str]:
     if artifact is None:
-        return dict(_FALLBACK_V2_PARAMS), "nba_live_48m_v2:fallback"
-    params = dict(_FALLBACK_V2_PARAMS)
+        return dict(_FALLBACK_V3_PARAMS), "nba_live_48m_v3:fallback"
+    is_v3 = artifact.kind == "nba_live_48m_v3"
+    params = dict(_FALLBACK_V3_PARAMS if is_v3 else _FALLBACK_V2_PARAMS)
+    param_keys = LIVE_48M_V3_PARAMS if is_v3 else LIVE_48M_V2_PARAMS
     meta_p = (artifact.metadata or {}).get("params") if isinstance(artifact.metadata, dict) else None
     if isinstance(meta_p, dict):
-        for k in LIVE_48M_V2_PARAMS:
+        for k in param_keys:
             if k in meta_p:
                 params[k] = float(meta_p[k])
     for fname, c, std in zip(artifact.linear.features, artifact.linear.coef, artifact.linear.std):
         if fname in params:
             denom = float(std) if abs(float(std)) > 1e-12 else 1.0
             params[fname] = float(c) / denom
+    if not is_v3:
+        params["w_oncourt"] = 0.0
+        params["w_xefg_qual"] = 0.0
+        params["w_run4m"] = 0.0
     return params, f"{artifact.kind}:{artifact.version}"
 
 
@@ -318,18 +382,31 @@ def _calculate_live_v2(
     ft_pts = params["w_ft"] * excft * sqrt_tau
     pf_pts = params["w_pf"] * pf_diff * tau_eff
 
+    # Optional v3 orthogonal pillars (vanish identically at pre-tip and when fields == 0.0)
+    started = 1.0 - math.exp(-elap / _STARTED_TAU_SCALE)
+    in_play = 1.0 if secs_in_period > 0.0 else 0.0
+    oncourt_vs_exp = max(-25.0, min(25.0, float(req.oncourt_bpm_vs_exp)))
+    xefg_qual_diff = max(-4.0, min(4.0, float(req.live_xefg_qual_diff)))
+    run4m_diff = max(-20.0, min(20.0, float(req.run_4m_diff)))
+
+    oncourt_pts = params["w_oncourt"] * oncourt_vs_exp * in_play * started * (tau_eff ** 0.25)
+    xefg_pts = params["w_xefg_qual"] * xefg_qual_diff * started * sqrt_tau
+    run4m_pts = params["w_run4m"] * run4m_diff * started * math.exp(-tau_eff / _RUN4M_DECAY_TAU)
+    v3_pts = oncourt_pts + xefg_pts + run4m_pts
+
     expected_final_margin = (
         score_diff * sc_scale
         + spread * (tau_eff ** params["gamma"])
         + poss_pts
         + ft_pts
         + pf_pts
+        + v3_pts
     )
     win_prob_home = _norm_cdf(expected_final_margin / sigma_remaining)
     win_prob_away = 1.0 - win_prob_home
 
     shooting_regression_pts, repeatable_edge_pts, foul_trouble_pts = _diagnostic_telemetry(
-        req, secs_in_period, tau_eff, sqrt_tau, poss_pts + ft_pts
+        req, secs_in_period, tau_eff, sqrt_tau, poss_pts + ft_pts + v3_pts
     )
 
     if seconds_remaining >= REGULATION_SECONDS and score_diff == 0.0:
@@ -433,7 +510,7 @@ def calculate_live_win_prob(
     artifact_path: Optional[Path] = None,
 ) -> LiveProbOutput:
     """Evaluate exact antisymmetric 48-minute NBA live win probability (pure JSON, zero ML deps)."""
-    art = artifact if artifact is not None else load_live_artifact(artifact_path)
+    art = artifact if artifact is not None else load_live_artifact(artifact_path, version=req.model_version)
     if req.period <= 4:
         secs_in_period = max(0.0, min(QUARTER_SECONDS, float(req.seconds_left_in_period)))
         seconds_remaining = float(4 - req.period) * QUARTER_SECONDS + secs_in_period
