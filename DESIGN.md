@@ -1,0 +1,22 @@
+# HoopsLab Design Contract (`DESIGN.md`)
+
+- **Reference:** Overseer (`#0b0c0e` charcoal technical density) + Linear (quiet chrome, crisp hairlines) + Command Center (flat `divide-x` stat strips).
+- **Default Mode & 4-Step Surfaces:**
+  - **Dark (default):** canvas `#0b0c0e` → shell `#0f1115` → surface `#111317` → elevated/popover `#16191f` → hover `#1d2129`. **Never** use pure `#000000`.
+  - **Light (toggle):** canvas `#f8f9fb` → shell `#ffffff` → surface `#ffffff` → muted `#f1f3f6` → hover `#ebeef3`.
+- **Palette:** Neutral monochrome foundation + **1 primary accent** (`#3b82f6` blue) reserved for interactive/active focus and top-tier visual anchors. Semantic colors (`emerald`, `amber`, `rose`) strictly for actual data deltas and genuine alerts (`SOS/Steam`, `Out` injury). Never use purple/indigo gradients.
+- **Borders & Elevation:** `1px` hairlines (`rgba(255,255,255,0.08)` dark / `rgba(15,23,42,0.09)` light) + subtle `inset 0 1px 0 rgba(255,255,255,0.04)` in dark mode. Zero heavy drop shadows or glow halos in dark mode.
+- **Radius Scale (Concentric):** `sm=4px`, `md=6px`, `lg=8px` (`inner = outer - padding`). No `rounded-2xl`/`rounded-3xl` card soup.
+- **Active Nav & Callouts (Anti-Slop Rule #1):** Straight `border-b-2` on top tabs or tinted fill (`bg-white/[0.08]`) on rows. **FORBIDDEN:** combining `border-l-[2-8]` (or `border-r-[2-8]`) with `rounded-*`.
+- **Layout Hierarchy:**
+  - Compact `48px` header: plain muted `v1` text (no pill border), text-only desktop nav links (icons only on mobile bottom bar).
+  - Compact `~52px` operational command header on Home — **no** 220px marketing hero banner or `.bg-hero-grid` glow.
+  - Single flat hairline-divided stat strip (`divide-x`) — **no** 4-box KPI card bento with pill badges stamped on every card.
+  - Max 2 border-nesting levels. Fold quick controls into section toolbars.
+  - Hover-reveal subtle `→` row action instead of repeating 30 bordered buttons down a table.
+- **Typography & Numbers:** `Geist` UI sans + `Geist Mono` for numbers, spreads, clocks, and micro-labels. Apply `tabular-nums` on **all** numbers, spreads, win probabilities, and tables. Right-align every numeric column.
+- **Data Viz & Signals:**
+  - Overseer-style 8-tick segmented monochrome power bars (accent blue for top 4 seeds) in rankings.
+  - Static `6px` emerald dot for `LIVE` status. No `animate-pulse` on static headers, no `animate-bounce`, no decorative `Sparkles` icons.
+  - Invariant facts (`Zero Leakage`, `Antisymmetric`) rendered as quiet inline mono metadata, not stacked pill badges.
+- **Motion:** Explicit CSS properties (`transition-[color,background-color,border-color,width,opacity] duration-150`). **Zero** `transition-all`.

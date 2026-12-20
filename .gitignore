@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Bulky raw historical parquet & local runtime DB/logs
+data/raw/
+data/hoopslab.db
+data/hoopslab.db-shm
+data/hoopslab.db-wal
+data/logs/*.log
+
+# Node / UI
+ui/node_modules/
+ui/dist/
+ui/.env.local
+
+# OS / Editor
+.DS_Store
+.env

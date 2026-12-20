@@ -1,0 +1,27 @@
+# =============================================================================
+# HoopsLab — Runtime & Training Python Dependencies
+# =============================================================================
+
+# --- Web framework & rate limiting ---
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.5.0,<3.0.0
+slowapi>=0.1.9,<1.0.0
+python-dotenv>=1.0.1,<2.0.0
+
+# --- Quantitative ML & Scientific stack ---
+numpy>=2.0.0,<3.0.0
+pandas>=2.2.0,<4.0.0
+pyarrow>=17.0.0
+scikit-learn>=1.6.0,<2.0.0
+scipy>=1.14.0,<2.0.0
+lightgbm>=4.6.0,<5.0.0
+xgboost>=3.0.0,<4.0.0
+
+# --- HTTP & Data pipelines ---
+httpx>=0.27.0,<1.0.0
+requests>=2.32.0,<3.0.0
+
+# --- Testing ---
+pytest>=8.0.0,<10.0.0
