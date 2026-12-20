@@ -1,0 +1,1241 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-20T04:53:48.939252Z",
+  "elapsed_seconds": 70.64,
+  "artifact": {
+    "path": "data/models/playoffs_v3.json",
+    "kind": "nba_playoffs_v3",
+    "version": "3.0.0",
+    "link": "logit",
+    "sigma_margin": 14.027,
+    "sha256": "8b36f211bede84b1dbbcd2cf43f9ef63df0fd4e84b8c56c101dfe4b92ab9d387",
+    "n_features": 21
+  },
+  "integrity": {
+    "zero_leakage_check": {
+      "season": 2025,
+      "cutoff_date": "2025-05-11",
+      "checked_rows_le_cut": 983,
+      "mutated_games_ge_cut": 29,
+      "max_abs_diff_le_cut": 0.0,
+      "future_mutation_effect": 92.5356,
+      "passed": true
+    },
+    "max_neutral_symmetry_err": 1.1102230246251565e-16,
+    "max_inference_parity_err": 1.3877787807814457e-16,
+    "pure_json_parity_err_2026": 9.999807315530518e-09,
+    "sha256_verified": true
+  },
+  "locked_spec_from_2019_2025_cv": {
+    "rs_prior_features": [
+      "adj_net_diff",
+      "active_par_diff",
+      "injury_adj_pts",
+      "last10_net_diff",
+      "win_pct_diff",
+      "rest_diff",
+      "altitude_shock",
+      "pace_diff",
+      "def_zreg_luck_diff",
+      "stint_top7_rapm_diff",
+      "prior_cont_played_diff",
+      "is_home"
+    ],
+    "playoff_delta_features": [
+      "top2_par_diff",
+      "best_par_diff",
+      "pace_diff",
+      "prev_winner_home",
+      "prior_round_games_g12_diff",
+      "def_mid_luck_diff",
+      "three_vol_collision_diff",
+      "zone_val_collision_diff",
+      "trans_net_pts_rate_diff",
+      "halfcourt_drtg_3adj_diff"
+    ],
+    "decay": 0.85,
+    "rs_l2": 80.0,
+    "alpha_l2": 250.0,
+    "hca_l2": 250.0,
+    "delta_l2": 100.0,
+    "sigma_series": 0.2,
+    "zigzag_logit_shift_prod": 0.18,
+    "oot_temperature_gate": {
+      "cv_2019_2025_raw": {
+        "n_games": 612,
+        "accuracy_pct": 66.18,
+        "log_loss": 0.623748,
+        "brier": 0.216193
+      },
+      "cv_2019_2025_expanding_oot_temp": {
+        "n_games": 612,
+        "accuracy_pct": 66.18,
+        "log_loss": 0.623992,
+        "brier": 0.216312
+      },
+      "t_oof_1925": 1.019553,
+      "expanding_temps_by_season": {
+        "2019": 1.0,
+        "2020": 1.0,
+        "2021": 1.0544,
+        "2022": 1.0141,
+        "2023": 1.0349,
+        "2024": 1.0249,
+        "2025": 1.0
+      },
+      "adopted_on_cv": false,
+      "selected_temp": 1.0
+    }
+  },
+  "ablation_ladder_2019_2025": [
+    {
+      "step": "0_playoffs_v2_base",
+      "n_games": 612,
+      "accuracy_pct": 66.01,
+      "log_loss": 0.632495,
+      "brier": 0.219969,
+      "delta_ll_bps_vs_v2": 0.0,
+      "seasons_won_vs_v2": "0/7"
+    },
+    {
+      "step": "1_v2+v3_shot_quality",
+      "n_games": 612,
+      "accuracy_pct": 66.18,
+      "log_loss": 0.627606,
+      "brier": 0.217858,
+      "delta_ll_bps_vs_v2": -48.89,
+      "seasons_won_vs_v2": "5/7"
+    },
+    {
+      "step": "2_v2+v4_stint_rapm",
+      "n_games": 612,
+      "accuracy_pct": 65.85,
+      "log_loss": 0.630855,
+      "brier": 0.219167,
+      "delta_ll_bps_vs_v2": -16.4,
+      "seasons_won_vs_v2": "4/7"
+    },
+    {
+      "step": "3_v2+v5b_halfcourt_trans",
+      "n_games": 612,
+      "accuracy_pct": 66.5,
+      "log_loss": 0.630479,
+      "brier": 0.219099,
+      "delta_ll_bps_vs_v2": -20.16,
+      "seasons_won_vs_v2": "5/7"
+    },
+    {
+      "step": "4_v2+v3+v4",
+      "n_games": 612,
+      "accuracy_pct": 65.85,
+      "log_loss": 0.626111,
+      "brier": 0.217134,
+      "delta_ll_bps_vs_v2": -63.84,
+      "seasons_won_vs_v2": "6/7"
+    },
+    {
+      "step": "5_v2+v3+v5b",
+      "n_games": 612,
+      "accuracy_pct": 66.5,
+      "log_loss": 0.626676,
+      "brier": 0.217495,
+      "delta_ll_bps_vs_v2": -58.19,
+      "seasons_won_vs_v2": "6/7"
+    },
+    {
+      "step": "6_v2+v3+v4+v5b_core",
+      "n_games": 612,
+      "accuracy_pct": 66.18,
+      "log_loss": 0.625431,
+      "brier": 0.216893,
+      "delta_ll_bps_vs_v2": -70.64,
+      "seasons_won_vs_v2": "7/7"
+    },
+    {
+      "step": "7_playoffs_v3_locked_L2_80_100",
+      "n_games": 612,
+      "accuracy_pct": 66.18,
+      "log_loss": 0.623748,
+      "brier": 0.216193,
+      "delta_ll_bps_vs_v2": -87.47,
+      "seasons_won_vs_v2": "7/7"
+    }
+  ],
+  "loo_wave_a_components_2019_2025": [
+    {
+      "stage": "rs_prior",
+      "feature": "def_zreg_luck_diff",
+      "ll_without": 0.625303,
+      "delta_ll_bps_if_removed": 15.55
+    },
+    {
+      "stage": "rs_prior",
+      "feature": "stint_top7_rapm_diff",
+      "ll_without": 0.624777,
+      "delta_ll_bps_if_removed": 10.29
+    },
+    {
+      "stage": "rs_prior",
+      "feature": "prior_cont_played_diff",
+      "ll_without": 0.624163,
+      "delta_ll_bps_if_removed": 4.15
+    },
+    {
+      "stage": "playoff_delta",
+      "feature": "def_mid_luck_diff",
+      "ll_without": 0.624902,
+      "delta_ll_bps_if_removed": 11.54
+    },
+    {
+      "stage": "playoff_delta",
+      "feature": "three_vol_collision_diff",
+      "ll_without": 0.624372,
+      "delta_ll_bps_if_removed": 6.24
+    },
+    {
+      "stage": "playoff_delta",
+      "feature": "zone_val_collision_diff",
+      "ll_without": 0.625783,
+      "delta_ll_bps_if_removed": 20.35
+    },
+    {
+      "stage": "playoff_delta",
+      "feature": "trans_net_pts_rate_diff",
+      "ll_without": 0.624682,
+      "delta_ll_bps_if_removed": 9.34
+    },
+    {
+      "stage": "playoff_delta",
+      "feature": "halfcourt_drtg_3adj_diff",
+      "ll_without": 0.623887,
+      "delta_ll_bps_if_removed": 1.39
+    }
+  ],
+  "multi_model_reference_2019_2025": {
+    "bayesian_transfer_logit_pure_json": {
+      "n_games": 612,
+      "accuracy_pct": 66.18,
+      "log_loss": 0.623748,
+      "brier": 0.216193
+    },
+    "bayesian_transfer_probit_pure_json": {
+      "n_games": 612,
+      "accuracy_pct": 66.34,
+      "log_loss": 0.625052,
+      "brier": 0.216488
+    },
+    "bayesian_transfer_t20_pure_json": {
+      "n_games": 612,
+      "accuracy_pct": 66.34,
+      "log_loss": 0.624793,
+      "brier": 0.21644
+    },
+    "ridge_margin_transfer_ref": {
+      "n_games": 612,
+      "accuracy_pct": 66.18,
+      "log_loss": 0.632763,
+      "brier": 0.218859
+    },
+    "huber_margin_transfer_ref": {
+      "n_games": 612,
+      "accuracy_pct": 64.54,
+      "log_loss": 0.634653,
+      "brier": 0.221482
+    },
+    "shallow_lgbm_sym_ref": {
+      "n_games": 612,
+      "accuracy_pct": 64.22,
+      "log_loss": 0.634846,
+      "brier": 0.221771
+    },
+    "shallow_xgboost_sym_ref": {
+      "n_games": 612,
+      "accuracy_pct": 64.22,
+      "log_loss": 0.634925,
+      "brier": 0.221762
+    },
+    "shallow_random_forest_sym_ref": {
+      "n_games": 612,
+      "accuracy_pct": 64.54,
+      "log_loss": 0.637675,
+      "brier": 0.223101
+    },
+    "blend_85_linear_15_lgbm_ref": {
+      "n_games": 612,
+      "accuracy_pct": 66.34,
+      "log_loss": 0.62438,
+      "brier": 0.216601
+    },
+    "blend_80_linear_10_lgbm_10_rf_ref": {
+      "n_games": 612,
+      "accuracy_pct": 66.5,
+      "log_loss": 0.624597,
+      "brier": 0.216751
+    },
+    "winner_note": "Collapsed pure-JSON Bayesian Transfer logit beats all tree, Huber, Ridge-margin & linear+tree blends on 2019-2025 CV."
+  },
+  "locked_single_game_eval": {
+    "cv_oot_2019_2025": {
+      "playoffs_v3": {
+        "n_games": 612,
+        "accuracy_pct": 66.18,
+        "log_loss": 0.623748,
+        "brier": 0.216193,
+        "delta_ll_vs_v2": -0.008747,
+        "delta_ll_vs_bench": -0.025973,
+        "delta_ll_vs_elo": -0.031037,
+        "delta_ll_vs_seed": -0.025736,
+        "delta_ll_vs_vegas": -0.014206,
+        "delta_ll_vs_v1": -0.014352
+      },
+      "playoffs_v2": {
+        "n_games": 612,
+        "accuracy_pct": 66.01,
+        "log_loss": 0.632495,
+        "brier": 0.219969
+      },
+      "baseline_regseason_net": {
+        "n_games": 612,
+        "accuracy_pct": 65.36,
+        "log_loss": 0.649721,
+        "brier": 0.228627
+      },
+      "baseline_elo": {
+        "n_games": 612,
+        "accuracy_pct": 62.25,
+        "log_loss": 0.654785,
+        "brier": 0.231074
+      },
+      "baseline_seed_winpct": {
+        "n_games": 612,
+        "accuracy_pct": 63.4,
+        "log_loss": 0.649484,
+        "brier": 0.228786
+      },
+      "baseline_vegas_oot": {
+        "n_games": 612,
+        "accuracy_pct": 64.71,
+        "log_loss": 0.637954,
+        "brier": 0.223105
+      },
+      "playoffs_v1": {
+        "n_games": 612,
+        "accuracy_pct": 63.56,
+        "log_loss": 0.6381,
+        "brier": 0.2225
+      }
+    },
+    "holdout_2026": {
+      "playoffs_v3": {
+        "n_games": 91,
+        "accuracy_pct": 59.34,
+        "log_loss": 0.667178,
+        "brier": 0.236491,
+        "delta_ll_vs_v2": -0.001108,
+        "delta_ll_vs_bench": 0.019598,
+        "delta_ll_vs_elo": 0.011229,
+        "delta_ll_vs_seed": 0.012443,
+        "delta_ll_vs_vegas": 0.006846,
+        "delta_ll_vs_v1": 0.026478
+      },
+      "playoffs_v2": {
+        "n_games": 91,
+        "accuracy_pct": 59.34,
+        "log_loss": 0.668286,
+        "brier": 0.237792
+      },
+      "baseline_regseason_net": {
+        "n_games": 91,
+        "accuracy_pct": 62.64,
+        "log_loss": 0.64758,
+        "brier": 0.227103
+      },
+      "baseline_elo": {
+        "n_games": 91,
+        "accuracy_pct": 62.64,
+        "log_loss": 0.655949,
+        "brier": 0.229703
+      },
+      "baseline_seed_winpct": {
+        "n_games": 91,
+        "accuracy_pct": 60.44,
+        "log_loss": 0.654735,
+        "brier": 0.230875
+      },
+      "baseline_vegas_oot": {
+        "n_games": 91,
+        "accuracy_pct": 58.24,
+        "log_loss": 0.660332,
+        "brier": 0.235389
+      },
+      "playoffs_v1": {
+        "n_games": 91.0,
+        "accuracy_pct": 61.54,
+        "log_loss": 0.6407,
+        "brier": 0.224,
+        "delta_ll_vs_bench": -0.002,
+        "delta_ll_vs_elo": -0.0118
+      }
+    },
+    "pooled_oot_2024_2026": {
+      "playoffs_v3": {
+        "n_games": 269,
+        "accuracy_pct": 64.68,
+        "log_loss": 0.630645,
+        "brier": 0.219833,
+        "delta_ll_vs_v2": -0.008409,
+        "delta_ll_vs_bench": -0.01304,
+        "delta_ll_vs_elo": -0.019094,
+        "delta_ll_vs_seed": -0.013884,
+        "delta_ll_vs_vegas": -0.010062,
+        "delta_ll_vs_v1": -0.010055
+      },
+      "playoffs_v2": {
+        "n_games": 269,
+        "accuracy_pct": 63.2,
+        "log_loss": 0.639054,
+        "brier": 0.223563
+      },
+      "baseline_regseason_net": {
+        "n_games": 269,
+        "accuracy_pct": 65.8,
+        "log_loss": 0.643685,
+        "brier": 0.225807
+      },
+      "baseline_elo": {
+        "n_games": 269,
+        "accuracy_pct": 62.45,
+        "log_loss": 0.649739,
+        "brier": 0.227875
+      },
+      "baseline_seed_winpct": {
+        "n_games": 269,
+        "accuracy_pct": 63.94,
+        "log_loss": 0.644529,
+        "brier": 0.226779
+      },
+      "baseline_vegas_oot": {
+        "n_games": 269,
+        "accuracy_pct": 61.71,
+        "log_loss": 0.640707,
+        "brier": 0.225534
+      },
+      "playoffs_v1": {
+        "n_games": 269.0,
+        "accuracy_pct": 63.94,
+        "log_loss": 0.6407,
+        "brier": 0.2234,
+        "delta_ll_vs_bench": -0.005,
+        "delta_ll_vs_elo": -0.0071
+      }
+    },
+    "pooled_oot_2019_2026": {
+      "playoffs_v3": {
+        "n_games": 703,
+        "accuracy_pct": 65.29,
+        "log_loss": 0.62937,
+        "brier": 0.21882,
+        "delta_ll_vs_v2": -0.007758,
+        "delta_ll_vs_bench": -0.020074,
+        "delta_ll_vs_elo": -0.025566,
+        "delta_ll_vs_seed": -0.020794,
+        "delta_ll_vs_vegas": -0.01148,
+        "delta_ll_vs_v1": -0.00903
+      },
+      "playoffs_v2": {
+        "n_games": 703,
+        "accuracy_pct": 65.15,
+        "log_loss": 0.637128,
+        "brier": 0.222276
+      },
+      "baseline_regseason_net": {
+        "n_games": 703,
+        "accuracy_pct": 65.01,
+        "log_loss": 0.649444,
+        "brier": 0.22843
+      },
+      "baseline_elo": {
+        "n_games": 703,
+        "accuracy_pct": 62.3,
+        "log_loss": 0.654936,
+        "brier": 0.230897
+      },
+      "baseline_seed_winpct": {
+        "n_games": 703,
+        "accuracy_pct": 63.02,
+        "log_loss": 0.650164,
+        "brier": 0.229056
+      },
+      "baseline_vegas_oot": {
+        "n_games": 703,
+        "accuracy_pct": 63.87,
+        "log_loss": 0.64085,
+        "brier": 0.224695
+      },
+      "playoffs_v1": {
+        "n_games": 703,
+        "accuracy_pct": 63.3,
+        "log_loss": 0.6384,
+        "brier": 0.2227
+      }
+    },
+    "by_season_2019_2026": {
+      "2019": {
+        "playoffs_v3": {
+          "n_games": 82,
+          "accuracy_pct": 69.51,
+          "log_loss": 0.611003,
+          "brier": 0.206234
+        },
+        "playoffs_v2": {
+          "n_games": 82,
+          "accuracy_pct": 69.51,
+          "log_loss": 0.617722,
+          "brier": 0.209325
+        },
+        "baseline_regseason_net": {
+          "n_games": 82,
+          "accuracy_pct": 69.51,
+          "log_loss": 0.630601,
+          "brier": 0.218989
+        },
+        "baseline_elo": {
+          "n_games": 82,
+          "accuracy_pct": 59.76,
+          "log_loss": 0.647211,
+          "brier": 0.227808
+        },
+        "baseline_seed_winpct": {
+          "n_games": 82,
+          "accuracy_pct": 67.07,
+          "log_loss": 0.63469,
+          "brier": 0.221384
+        },
+        "baseline_vegas_oot": {
+          "n_games": 82,
+          "accuracy_pct": 65.85,
+          "log_loss": 0.621692,
+          "brier": 0.214919
+        }
+      },
+      "2020": {
+        "playoffs_v3": {
+          "n_games": 84,
+          "accuracy_pct": 61.9,
+          "log_loss": 0.624664,
+          "brier": 0.218315
+        },
+        "playoffs_v2": {
+          "n_games": 84,
+          "accuracy_pct": 63.1,
+          "log_loss": 0.635533,
+          "brier": 0.22325
+        },
+        "baseline_regseason_net": {
+          "n_games": 84,
+          "accuracy_pct": 60.71,
+          "log_loss": 0.66541,
+          "brier": 0.236794
+        },
+        "baseline_elo": {
+          "n_games": 84,
+          "accuracy_pct": 57.14,
+          "log_loss": 0.661229,
+          "brier": 0.235324
+        },
+        "baseline_seed_winpct": {
+          "n_games": 84,
+          "accuracy_pct": 60.71,
+          "log_loss": 0.643917,
+          "brier": 0.22713
+        },
+        "baseline_vegas_oot": {
+          "n_games": 84,
+          "accuracy_pct": 63.1,
+          "log_loss": 0.63339,
+          "brier": 0.221529
+        }
+      },
+      "2021": {
+        "playoffs_v3": {
+          "n_games": 85,
+          "accuracy_pct": 67.06,
+          "log_loss": 0.619368,
+          "brier": 0.214428
+        },
+        "playoffs_v2": {
+          "n_games": 85,
+          "accuracy_pct": 67.06,
+          "log_loss": 0.626807,
+          "brier": 0.21763
+        },
+        "baseline_regseason_net": {
+          "n_games": 85,
+          "accuracy_pct": 68.24,
+          "log_loss": 0.648403,
+          "brier": 0.227693
+        },
+        "baseline_elo": {
+          "n_games": 85,
+          "accuracy_pct": 62.35,
+          "log_loss": 0.661062,
+          "brier": 0.234824
+        },
+        "baseline_seed_winpct": {
+          "n_games": 85,
+          "accuracy_pct": 61.18,
+          "log_loss": 0.654144,
+          "brier": 0.231264
+        },
+        "baseline_vegas_oot": {
+          "n_games": 85,
+          "accuracy_pct": 64.71,
+          "log_loss": 0.650838,
+          "brier": 0.229017
+        }
+      },
+      "2022": {
+        "playoffs_v3": {
+          "n_games": 93,
+          "accuracy_pct": 64.52,
+          "log_loss": 0.649683,
+          "brier": 0.227977
+        },
+        "playoffs_v2": {
+          "n_games": 93,
+          "accuracy_pct": 63.44,
+          "log_loss": 0.658124,
+          "brier": 0.232207
+        },
+        "baseline_regseason_net": {
+          "n_games": 93,
+          "accuracy_pct": 64.52,
+          "log_loss": 0.642555,
+          "brier": 0.224994
+        },
+        "baseline_elo": {
+          "n_games": 93,
+          "accuracy_pct": 68.82,
+          "log_loss": 0.64532,
+          "brier": 0.225525
+        },
+        "baseline_seed_winpct": {
+          "n_games": 93,
+          "accuracy_pct": 60.22,
+          "log_loss": 0.654947,
+          "brier": 0.23004
+        },
+        "baseline_vegas_oot": {
+          "n_games": 93,
+          "accuracy_pct": 66.67,
+          "log_loss": 0.632471,
+          "brier": 0.220516
+        }
+      },
+      "2023": {
+        "playoffs_v3": {
+          "n_games": 90,
+          "accuracy_pct": 65.56,
+          "log_loss": 0.635141,
+          "brier": 0.222419
+        },
+        "playoffs_v2": {
+          "n_games": 90,
+          "accuracy_pct": 68.89,
+          "log_loss": 0.638592,
+          "brier": 0.223447
+        },
+        "baseline_regseason_net": {
+          "n_games": 90,
+          "accuracy_pct": 60.0,
+          "log_loss": 0.677022,
+          "brier": 0.241313
+        },
+        "baseline_elo": {
+          "n_games": 90,
+          "accuracy_pct": 62.22,
+          "log_loss": 0.675784,
+          "brier": 0.240451
+        },
+        "baseline_seed_winpct": {
+          "n_games": 90,
+          "accuracy_pct": 63.33,
+          "log_loss": 0.678233,
+          "brier": 0.241551
+        },
+        "baseline_vegas_oot": {
+          "n_games": 90,
+          "accuracy_pct": 65.56,
+          "log_loss": 0.664923,
+          "brier": 0.234288
+        }
+      },
+      "2024": {
+        "playoffs_v3": {
+          "n_games": 88,
+          "accuracy_pct": 72.73,
+          "log_loss": 0.577426,
+          "brier": 0.195201
+        },
+        "playoffs_v2": {
+          "n_games": 88,
+          "accuracy_pct": 64.77,
+          "log_loss": 0.5947,
+          "brier": 0.203746
+        },
+        "baseline_regseason_net": {
+          "n_games": 88,
+          "accuracy_pct": 70.45,
+          "log_loss": 0.625284,
+          "brier": 0.216737
+        },
+        "baseline_elo": {
+          "n_games": 88,
+          "accuracy_pct": 68.18,
+          "log_loss": 0.631059,
+          "brier": 0.217955
+        },
+        "baseline_seed_winpct": {
+          "n_games": 88,
+          "accuracy_pct": 70.45,
+          "log_loss": 0.616546,
+          "brier": 0.213109
+        },
+        "baseline_vegas_oot": {
+          "n_games": 88,
+          "accuracy_pct": 63.64,
+          "log_loss": 0.621704,
+          "brier": 0.21571
+        }
+      },
+      "2025": {
+        "playoffs_v3": {
+          "n_games": 90,
+          "accuracy_pct": 62.22,
+          "log_loss": 0.645742,
+          "brier": 0.227075
+        },
+        "playoffs_v2": {
+          "n_games": 90,
+          "accuracy_pct": 65.56,
+          "log_loss": 0.652866,
+          "brier": 0.228552
+        },
+        "baseline_regseason_net": {
+          "n_games": 90,
+          "accuracy_pct": 64.44,
+          "log_loss": 0.657739,
+          "brier": 0.233364
+        },
+        "baseline_elo": {
+          "n_games": 90,
+          "accuracy_pct": 56.67,
+          "log_loss": 0.661725,
+          "brier": 0.235726
+        },
+        "baseline_seed_winpct": {
+          "n_games": 90,
+          "accuracy_pct": 61.11,
+          "log_loss": 0.661571,
+          "brier": 0.236003
+        },
+        "baseline_vegas_oot": {
+          "n_games": 90,
+          "accuracy_pct": 63.33,
+          "log_loss": 0.639444,
+          "brier": 0.225175
+        }
+      },
+      "2026": {
+        "playoffs_v3": {
+          "n_games": 91,
+          "accuracy_pct": 59.34,
+          "log_loss": 0.667178,
+          "brier": 0.236491
+        },
+        "playoffs_v2": {
+          "n_games": 91,
+          "accuracy_pct": 59.34,
+          "log_loss": 0.668286,
+          "brier": 0.237792
+        },
+        "baseline_regseason_net": {
+          "n_games": 91,
+          "accuracy_pct": 62.64,
+          "log_loss": 0.64758,
+          "brier": 0.227103
+        },
+        "baseline_elo": {
+          "n_games": 91,
+          "accuracy_pct": 62.64,
+          "log_loss": 0.655949,
+          "brier": 0.229703
+        },
+        "baseline_seed_winpct": {
+          "n_games": 91,
+          "accuracy_pct": 60.44,
+          "log_loss": 0.654735,
+          "brier": 0.230875
+        },
+        "baseline_vegas_oot": {
+          "n_games": 91,
+          "accuracy_pct": 58.24,
+          "log_loss": 0.660332,
+          "brier": 0.235389
+        }
+      }
+    },
+    "calibration_buckets_2019_2026": [
+      {
+        "bucket": "[0.50,0.60)",
+        "n": 247,
+        "pred_mean": 0.549,
+        "actual_acc": 0.5587
+      },
+      {
+        "bucket": "[0.60,0.70)",
+        "n": 236,
+        "pred_mean": 0.6506,
+        "actual_acc": 0.6356
+      },
+      {
+        "bucket": "[0.70,0.80)",
+        "n": 134,
+        "pred_mean": 0.7481,
+        "actual_acc": 0.7836
+      },
+      {
+        "bucket": "[0.80,1.00)",
+        "n": 86,
+        "pred_mean": 0.8461,
+        "actual_acc": 0.7674
+      }
+    ]
+  },
+  "best_of_7_series_backtest": {
+    "oot_2019_2025_105_series": {
+      "v3_dp_zigzag_corr": {
+        "n_series": 105,
+        "winner_log_loss": 0.4902,
+        "winner_brier": 0.1653,
+        "winner_accuracy_pct": 72.38,
+        "length_nll": 1.2929,
+        "length_brier": 0.7105,
+        "expected_games_mae": 0.779,
+        "delta_win_ll_vs_v1": -0.0967,
+        "delta_win_ll_vs_v2": -0.0397,
+        "delta_win_ll_vs_vegas": -0.0655
+      },
+      "v3_dp_iid": {
+        "n_series": 105,
+        "winner_log_loss": 0.4942,
+        "winner_brier": 0.1672,
+        "winner_accuracy_pct": 71.43,
+        "length_nll": 1.2952,
+        "length_brier": 0.712,
+        "expected_games_mae": 0.78
+      },
+      "v2_dp_zigzag_corr": {
+        "n_series": 105,
+        "winner_log_loss": 0.5299,
+        "winner_brier": 0.1814,
+        "winner_accuracy_pct": 70.48,
+        "length_nll": 1.3128,
+        "length_brier": 0.7159,
+        "expected_games_mae": 0.787
+      },
+      "regseason_net_iid": {
+        "n_series": 105,
+        "winner_log_loss": 0.5838,
+        "winner_brier": 0.2018,
+        "winner_accuracy_pct": 68.57,
+        "length_nll": 1.3195,
+        "length_brier": 0.7188,
+        "expected_games_mae": 0.8
+      },
+      "elo_iid": {
+        "n_series": 105,
+        "winner_log_loss": 0.5789,
+        "winner_brier": 0.1995,
+        "winner_accuracy_pct": 69.52,
+        "length_nll": 1.3188,
+        "length_brier": 0.7189,
+        "expected_games_mae": 0.81
+      },
+      "vegas_g1_implied": {
+        "n_series": 105,
+        "winner_log_loss": 0.5557,
+        "winner_brier": 0.1878,
+        "winner_accuracy_pct": 68.57,
+        "length_nll": 1.3104,
+        "length_brier": 0.7146,
+        "expected_games_mae": 0.81
+      },
+      "v1_dp_zigzag": {
+        "n_series": 105,
+        "winner_log_loss": 0.5869,
+        "winner_brier": 0.1965,
+        "winner_accuracy_pct": 72.38,
+        "length_nll": 1.3285,
+        "length_brier": 0.7231,
+        "expected_games_mae": 0.795
+      }
+    },
+    "holdout_2026_15_series": {
+      "v3_dp_zigzag_corr": {
+        "n_series": 15,
+        "winner_log_loss": 0.8284,
+        "winner_brier": 0.2597,
+        "winner_accuracy_pct": 73.33,
+        "length_nll": 1.4218,
+        "length_brier": 0.7568,
+        "expected_games_mae": 1.052,
+        "delta_win_ll_vs_v1": 0.1019,
+        "delta_win_ll_vs_v2": -0.0025,
+        "delta_win_ll_vs_vegas": 0.1383
+      },
+      "v3_dp_iid": {
+        "n_series": 15,
+        "winner_log_loss": 0.849,
+        "winner_brier": 0.2648,
+        "winner_accuracy_pct": 66.67,
+        "length_nll": 1.427,
+        "length_brier": 0.7571,
+        "expected_games_mae": 1.07
+      },
+      "v2_dp_zigzag_corr": {
+        "n_series": 15,
+        "winner_log_loss": 0.8309,
+        "winner_brier": 0.2706,
+        "winner_accuracy_pct": 66.67,
+        "length_nll": 1.4287,
+        "length_brier": 0.7578,
+        "expected_games_mae": 1.066
+      },
+      "regseason_net_iid": {
+        "n_series": 15,
+        "winner_log_loss": 0.6681,
+        "winner_brier": 0.2274,
+        "winner_accuracy_pct": 60.0,
+        "length_nll": 1.3482,
+        "length_brier": 0.731,
+        "expected_games_mae": 0.982
+      },
+      "elo_iid": {
+        "n_series": 15,
+        "winner_log_loss": 0.6575,
+        "winner_brier": 0.2182,
+        "winner_accuracy_pct": 73.33,
+        "length_nll": 1.4264,
+        "length_brier": 0.7751,
+        "expected_games_mae": 1.045
+      },
+      "vegas_g1_implied": {
+        "n_series": 15,
+        "winner_log_loss": 0.6901,
+        "winner_brier": 0.2418,
+        "winner_accuracy_pct": 60.0,
+        "length_nll": 1.3519,
+        "length_brier": 0.731,
+        "expected_games_mae": 0.999
+      },
+      "v1_dp_zigzag": {
+        "n_series": 15,
+        "winner_log_loss": 0.7265,
+        "winner_brier": 0.2622,
+        "winner_accuracy_pct": 60.0,
+        "length_nll": 1.4087,
+        "length_brier": 0.7581,
+        "expected_games_mae": 1.039
+      }
+    },
+    "pooled_2019_2026_120_series": {
+      "v3_dp_zigzag_corr": {
+        "n_series": 120,
+        "winner_log_loss": 0.5325,
+        "winner_brier": 0.1771,
+        "winner_accuracy_pct": 72.5,
+        "length_nll": 1.309,
+        "length_brier": 0.7163,
+        "expected_games_mae": 0.813,
+        "delta_win_ll_vs_v1": -0.0718,
+        "delta_win_ll_vs_v2": -0.035,
+        "delta_win_ll_vs_vegas": -0.04
+      },
+      "v3_dp_iid": {
+        "n_series": 120,
+        "winner_log_loss": 0.5385,
+        "winner_brier": 0.1794,
+        "winner_accuracy_pct": 70.83,
+        "length_nll": 1.3117,
+        "length_brier": 0.7176,
+        "expected_games_mae": 0.816
+      },
+      "v2_dp_zigzag_corr": {
+        "n_series": 120,
+        "winner_log_loss": 0.5675,
+        "winner_brier": 0.1926,
+        "winner_accuracy_pct": 70.0,
+        "length_nll": 1.3273,
+        "length_brier": 0.7211,
+        "expected_games_mae": 0.822
+      },
+      "regseason_net_iid": {
+        "n_series": 120,
+        "winner_log_loss": 0.5944,
+        "winner_brier": 0.205,
+        "winner_accuracy_pct": 67.5,
+        "length_nll": 1.3231,
+        "length_brier": 0.7203,
+        "expected_games_mae": 0.822
+      },
+      "elo_iid": {
+        "n_series": 120,
+        "winner_log_loss": 0.5887,
+        "winner_brier": 0.2019,
+        "winner_accuracy_pct": 70.0,
+        "length_nll": 1.3323,
+        "length_brier": 0.7259,
+        "expected_games_mae": 0.84
+      },
+      "vegas_g1_implied": {
+        "n_series": 120,
+        "winner_log_loss": 0.5725,
+        "winner_brier": 0.1946,
+        "winner_accuracy_pct": 67.5,
+        "length_nll": 1.3156,
+        "length_brier": 0.7166,
+        "expected_games_mae": 0.833
+      },
+      "v1_dp_zigzag": {
+        "n_series": 120,
+        "winner_log_loss": 0.6043,
+        "winner_brier": 0.2047,
+        "winner_accuracy_pct": 70.83,
+        "length_nll": 1.3385,
+        "length_brier": 0.7275,
+        "expected_games_mae": 0.826
+      }
+    }
+  },
+  "series_decision_tiers_eval": {
+    "oot_2019_2025_105_series": {
+      "elite_lock_90": {
+        "n_series": 52,
+        "total_series": 105,
+        "coverage_pct": 49.52,
+        "wins": 47,
+        "accuracy_pct": 90.38,
+        "winner_log_loss": 0.2885,
+        "winner_brier": 0.0822,
+        "min_series_prob": 0.75,
+        "require_stint_top7_agree": true
+      },
+      "lock_85": {
+        "n_series": 62,
+        "total_series": 105,
+        "coverage_pct": 59.05,
+        "wins": 53,
+        "accuracy_pct": 85.48,
+        "winner_log_loss": 0.3548,
+        "winner_brier": 0.1095,
+        "min_series_prob": 0.7,
+        "require_stint_top7_agree": true
+      },
+      "high_conviction_80": {
+        "n_series": 67,
+        "total_series": 105,
+        "coverage_pct": 63.81,
+        "wins": 56,
+        "accuracy_pct": 83.58,
+        "winner_log_loss": 0.3792,
+        "winner_brier": 0.1196,
+        "min_series_prob": 0.65,
+        "require_stint_top7_agree": true
+      },
+      "prob_only_65": {
+        "n_series": 73,
+        "total_series": 105,
+        "coverage_pct": 69.52,
+        "wins": 59,
+        "accuracy_pct": 80.82,
+        "winner_log_loss": 0.4116,
+        "winner_brier": 0.1333,
+        "min_series_prob": 0.65,
+        "require_stint_top7_agree": false
+      }
+    },
+    "holdout_2026_15_series": {
+      "elite_lock_90": {
+        "n_series": 11,
+        "total_series": 15,
+        "coverage_pct": 73.33,
+        "wins": 8,
+        "accuracy_pct": 72.73,
+        "winner_log_loss": 0.8302,
+        "winner_brier": 0.2438,
+        "min_series_prob": 0.75,
+        "require_stint_top7_agree": true
+      },
+      "lock_85": {
+        "n_series": 11,
+        "total_series": 15,
+        "coverage_pct": 73.33,
+        "wins": 8,
+        "accuracy_pct": 72.73,
+        "winner_log_loss": 0.8302,
+        "winner_brier": 0.2438,
+        "min_series_prob": 0.7,
+        "require_stint_top7_agree": true
+      },
+      "high_conviction_80": {
+        "n_series": 11,
+        "total_series": 15,
+        "coverage_pct": 73.33,
+        "wins": 8,
+        "accuracy_pct": 72.73,
+        "winner_log_loss": 0.8302,
+        "winner_brier": 0.2438,
+        "min_series_prob": 0.65,
+        "require_stint_top7_agree": true
+      },
+      "prob_only_65": {
+        "n_series": 12,
+        "total_series": 15,
+        "coverage_pct": 80.0,
+        "wins": 8,
+        "accuracy_pct": 66.67,
+        "winner_log_loss": 0.8849,
+        "winner_brier": 0.2734,
+        "min_series_prob": 0.65,
+        "require_stint_top7_agree": false
+      }
+    },
+    "pooled_2019_2026_120_series": {
+      "elite_lock_90": {
+        "n_series": 63,
+        "total_series": 120,
+        "coverage_pct": 52.5,
+        "wins": 55,
+        "accuracy_pct": 87.3,
+        "winner_log_loss": 0.3831,
+        "winner_brier": 0.1104,
+        "min_series_prob": 0.75,
+        "require_stint_top7_agree": true
+      },
+      "lock_85": {
+        "n_series": 73,
+        "total_series": 120,
+        "coverage_pct": 60.83,
+        "wins": 61,
+        "accuracy_pct": 83.56,
+        "winner_log_loss": 0.4264,
+        "winner_brier": 0.1297,
+        "min_series_prob": 0.7,
+        "require_stint_top7_agree": true
+      },
+      "high_conviction_80": {
+        "n_series": 78,
+        "total_series": 120,
+        "coverage_pct": 65.0,
+        "wins": 64,
+        "accuracy_pct": 82.05,
+        "winner_log_loss": 0.4428,
+        "winner_brier": 0.1371,
+        "min_series_prob": 0.65,
+        "require_stint_top7_agree": true
+      },
+      "prob_only_65": {
+        "n_series": 85,
+        "total_series": 120,
+        "coverage_pct": 70.83,
+        "wins": 67,
+        "accuracy_pct": 78.82,
+        "winner_log_loss": 0.4784,
+        "winner_brier": 0.1531,
+        "min_series_prob": 0.65,
+        "require_stint_top7_agree": false
+      }
+    }
+  },
+  "feature_weights_prod_2015_2025": {
+    "adj_net_diff": 0.0785085391,
+    "active_par_diff": 0.2820391006,
+    "injury_adj_pts": 0.0481126972,
+    "last10_net_diff": 0.0774008181,
+    "win_pct_diff": 0.0990621242,
+    "rest_diff": 0.1096445788,
+    "altitude_shock": 0.122563931,
+    "pace_diff": -0.1088513717,
+    "def_zreg_luck_diff": 0.0395356105,
+    "stint_top7_rapm_diff": 0.1000882009,
+    "prior_cont_played_diff": 0.0644680239,
+    "is_home": 0.2969896588,
+    "top2_par_diff": 0.1436604984,
+    "best_par_diff": 0.0783516533,
+    "prev_winner_home": -0.1341125823,
+    "prior_round_games_g12_diff": -0.0506475137,
+    "def_mid_luck_diff": 0.0999740851,
+    "three_vol_collision_diff": -0.0716044359,
+    "zone_val_collision_diff": 0.0929755978,
+    "trans_net_pts_rate_diff": 0.0792333519,
+    "halfcourt_drtg_3adj_diff": 0.0531511477
+  },
+  "live_new_team_feature_keys": {
+    "shot_quality_pit": {
+      "exporter": "ml.shot_quality_pit.export_latest_team_shot_quality",
+      "team_keys": [
+        "def_zreg_luck",
+        "opp_mid_fg_vs_exp",
+        "three_rate",
+        "opp_three_rate",
+        "rim_rate",
+        "opp_rim_rate",
+        "c3_rate",
+        "opp_c3_rate",
+        "paint_rate",
+        "opp_paint_rate",
+        "mid_rate",
+        "opp_mid_rate"
+      ],
+      "league_baseline_keys": [
+        "lg_three_rate",
+        "lg_rim_rate",
+        "lg_c3_rate",
+        "lg_paint_rate",
+        "lg_mid_rate"
+      ],
+      "produces_matchup_features": [
+        "def_zreg_luck_diff",
+        "def_mid_luck_diff",
+        "three_vol_collision_diff",
+        "zone_val_collision_diff"
+      ]
+    },
+    "stint_rapm_pit": {
+      "exporter": "ml.stint_rapm_pit.export_latest_team_stint_rapm",
+      "team_keys": [
+        "stint_top7_rapm",
+        "prior_cont_played"
+      ],
+      "league_baseline_keys": [],
+      "produces_matchup_features": [
+        "stint_top7_rapm_diff",
+        "prior_cont_played_diff"
+      ]
+    },
+    "nba_context_pit": {
+      "exporter": "ml.nba_context_pit.export_latest_team_context",
+      "team_keys": [
+        "trans_pts_rate",
+        "opp_trans_pts_rate",
+        "halfcourt_drtg_3adj"
+      ],
+      "league_baseline_keys": [],
+      "produces_matchup_features": [
+        "trans_net_pts_rate_diff",
+        "halfcourt_drtg_3adj_diff"
+      ]
+    }
+  }
+}
