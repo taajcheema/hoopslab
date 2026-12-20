@@ -15,8 +15,12 @@ import {
   EspnBpiCheckTable,
   fmtArenaChampionShort,
 } from '@/components/arena-panels'
+import {
+  BacktestMatrixSection,
+  DecisionTreeLeafAuditTable,
+} from '@/components/arena/backtest-matrix'
 
-type ArenaView = 'all' | 'locks' | 'regseason' | 'postseason' | 'bpi'
+type ArenaView = 'all' | 'locks' | 'backtest' | 'regseason' | 'postseason' | 'bpi'
 
 function fmtAccShort(val: number | null | undefined): string {
   if (val === null || val === undefined || Number.isNaN(val)) return '—'
@@ -36,25 +40,54 @@ export function ArenaPage() {
 
   const regChampRow = useMemo(() => {
     const rows = data?.regseason_ladder ?? []
-    return rows.find((r) => r.key === 'v6' || r.key === 'regseason_v6' || r.key === data?.active_champions?.regseason) ?? rows[0]
+    return (
+      rows.find(
+        (r) =>
+          r.key === data?.active_champions?.regseason ||
+          r.key === 'v7' ||
+          r.key === 'regseason_v7' ||
+          r.key === 'v6' ||
+          r.key === 'regseason_v6',
+      ) ?? rows[0]
+    )
   }, [data])
 
   const marketChampRow = useMemo(() => {
     const rows = data?.regseason_ladder ?? []
-    return rows.find((r) => r.key === 'v6_market' || r.key === 'regseason_v6_market' || r.key === data?.active_champions?.regseason_market)
+    return rows.find(
+      (r) =>
+        r.key === data?.active_champions?.regseason_market ||
+        r.key === 'v7_market' ||
+        r.key === 'regseason_v7_market' ||
+        r.key === 'v6_market' ||
+        r.key === 'regseason_v6_market',
+    )
   }, [data])
 
   const poChampRow = useMemo(() => {
     const rows = data?.playoffs_ladder ?? []
-    return rows.find((r) => r.key === 'playoffs_v3' || r.key === data?.active_champions?.playoffs) ?? rows[0]
+    return (
+      rows.find(
+        (r) =>
+          r.key === data?.active_champions?.playoffs ||
+          r.key === 'playoffs_v4' ||
+          r.key === 'v4' ||
+          r.key === 'playoffs_v3',
+      ) ?? rows[0]
+    )
   }, [data])
 
   const liveChampRow = useMemo(() => {
     const rows = data?.live_48m_ladder ?? []
-    return rows.find((r) => r.key === 'live_48m_v3' || r.key === data?.active_champions?.live_48m) ?? rows[0]
+    return (
+      rows.find(
+        (r) => r.key === data?.active_champions?.live_48m || r.key === 'live_48m_v3',
+      ) ?? rows[0]
+    )
   }, [data])
 
   const showLocks = view === 'all' || view === 'locks'
+  const showBacktest = view === 'all' || view === 'backtest'
   const showReg = view === 'all' || view === 'regseason'
   const showPost = view === 'all' || view === 'postseason'
   const showBpi = view === 'all' || view === 'bpi'
@@ -70,7 +103,7 @@ export function ArenaPage() {
             </h1>
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-fg-secondary">
               <StatusDot tone="emerald" />
-              <span>v6 Frontier Live</span>
+              <span>v7 Frontier Live</span>
             </span>
           </div>
           <p className="font-mono text-[11px] text-fg-muted">
@@ -85,7 +118,8 @@ export function ArenaPage() {
           size="xs"
           options={[
             { value: 'all', label: 'All' },
-            { value: 'locks', label: '80%+ Locks' },
+            { value: 'locks', label: 'ULTRA / Locks' },
+            { value: 'backtest', label: '25–27 Matrix' },
             { value: 'regseason', label: 'Reg Season' },
             { value: 'postseason', label: 'Playoffs & Live' },
             { value: 'bpi', label: 'BPI Check' },
@@ -108,60 +142,86 @@ export function ArenaPage() {
       >
         <ChampionCell
           kicker="RegSeason Champion"
-          name={fmtArenaChampionShort(data?.active_champions?.regseason, 'RegSeason v6')}
-          metric={regChampRow?.pooled_ll !== undefined ? `LL ${fmtLogLoss(regChampRow.pooled_ll)}` : '32f Ridge+Huber'}
+          name={fmtArenaChampionShort(data?.active_champions?.regseason, 'RegSeason v7')}
+          metric={
+            regChampRow?.pooled_ll !== undefined
+              ? `LL ${fmtLogLoss(regChampRow.pooled_ll)}`
+              : 'v7 Frontier'
+          }
           sub={
             regChampRow?.oos27_acc !== undefined && regChampRow?.oos27_acc !== null
               ? `2027 OOS ${fmtAccShort(regChampRow.oos27_acc)} · Pure Fundamental`
-              : 'Zero odds · Pure Fundamental'
+              : 'Zero odds · DARKO + 4F + σ_i'
           }
           delta={regChampRow?.delta_vs_v1}
-          to="/predict?version=v6"
+          to="/predict?version=v7"
         />
         <ChampionCell
           kicker="Market Hybrid"
-          name={fmtArenaChampionShort(data?.active_champions?.regseason_market, 'v6 Market Hybrid')}
-          metric={marketChampRow?.pooled_ll !== undefined ? `LL ${fmtLogLoss(marketChampRow.pooled_ll)}` : 'GP-Gated Blend'}
+          name={fmtArenaChampionShort(data?.active_champions?.regseason_market, 'v7 Market Hybrid')}
+          metric={
+            marketChampRow?.pooled_ll !== undefined
+              ? `LL ${fmtLogLoss(marketChampRow.pooled_ll)}`
+              : 'GP-Gated Blend'
+          }
           sub={
             marketChampRow?.oos27_acc !== undefined && marketChampRow?.oos27_acc !== null
-              ? `2027 OOS ${fmtAccShort(marketChampRow.oos27_acc)} · v6 + Market`
-              : 'GP-gated v6 + Market'
+              ? `2027 OOS ${fmtAccShort(marketChampRow.oos27_acc)} · v7 + Market`
+              : 'GP-gated v7 + Market'
           }
           delta={marketChampRow?.delta_vs_v1}
-          to="/predict?version=v6_market"
+          to="/predict?version=v7_market"
         />
         <ChampionCell
           kicker="Playoffs & Series"
-          name={fmtArenaChampionShort(data?.active_champions?.playoffs, 'Playoffs v3')}
-          metric={poChampRow?.series_acc !== undefined ? `${fmtAccShort(poChampRow.series_acc)} Series` : '21f Exact DP'}
+          name={fmtArenaChampionShort(data?.active_champions?.playoffs, 'Playoffs v4')}
+          metric={
+            poChampRow?.series_acc !== undefined
+              ? `${fmtAccShort(poChampRow.series_acc)} Series`
+              : '75.0% Bo7'
+          }
           sub={
             poChampRow?.pooled_ll !== undefined && poChampRow?.pooled_ll !== null
-              ? `Pooled LL ${fmtLogLoss(poChampRow.pooled_ll)} · Stint Top-7`
-              : '2-2-1-1-1 DP + Stint Top-7'
+              ? `Pooled LL ${fmtLogLoss(poChampRow.pooled_ll)} · -424 bps vs G1`
+              : '26f Exact DP · 90/120 Bo7'
           }
-          to="/series?version=playoffs_v3"
+          to="/series?version=playoffs_v4"
         />
         <ChampionCell
           kicker="Live 48m Engine"
           name={fmtArenaChampionShort(data?.active_champions?.live_48m, 'Live 48m v3')}
-          metric={liveChampRow?.ho26_std5 !== undefined ? `LL ${fmtLogLoss(liveChampRow.ho26_std5)}` : '14p PowOU'}
+          metric={
+            liveChampRow?.ho26_std5 !== undefined
+              ? `LL ${fmtLogLoss(liveChampRow.ho26_std5)}`
+              : '14p PowOU'
+          }
           sub={
             liveChampRow?.ho26_acc !== undefined && liveChampRow?.ho26_acc !== null
-              ? `HO26 ${fmtAccShort(liveChampRow.ho26_acc)} · xEFG + 4m Run`
-              : 'PowOU + Spatial xEFG + 4m Run'
+              ? `HO26 ${fmtAccShort(liveChampRow.ho26_acc)} · v4 Held`
+              : 'PowOU + xEFG + 4m Run (v4 Held)'
           }
           to="/live"
         />
       </section>
 
-      {/* 80%+ Decision-Tree Lock Engine */}
+      {/* Decision-Tree v2 Lock Engine */}
       {showLocks && (
-        <DecisionTiersPanel
-          fundamental={data?.decision_tiers?.fundamental_rs ?? []}
-          marketAware={data?.decision_tiers?.market_aware_rs ?? []}
-          playoffSeries={data?.decision_tiers?.playoff_series ?? []}
-          isLoading={arenaQuery.isLoading}
-        />
+        <div className="space-y-5">
+          <DecisionTiersPanel
+            fundamental={data?.decision_tiers?.fundamental_rs ?? []}
+            marketAware={data?.decision_tiers?.market_aware_rs ?? []}
+            playoffSeries={data?.decision_tiers?.playoff_series ?? []}
+            isLoading={arenaQuery.isLoading}
+          />
+          {data?.backtest_2025_2027 && (
+            <DecisionTreeLeafAuditTable backtest={data.backtest_2025_2027} />
+          )}
+        </div>
+      )}
+
+      {/* 2025-2027 Every-Game Walk-Forward Backtest Matrix */}
+      {showBacktest && data?.backtest_2025_2027 && (
+        <BacktestMatrixSection backtest={data.backtest_2025_2027} />
       )}
 
       {/* Regular Season Progression + Collapsible Layer-1 Families */}
@@ -186,6 +246,7 @@ export function ArenaPage() {
           <Live48mLadderTable
             rows={data?.live_48m_ladder ?? []}
             activeLive={data?.active_champions?.live_48m}
+            holdNote={data?.live_48m_hold_note}
             isLoading={arenaQuery.isLoading}
           />
         </div>

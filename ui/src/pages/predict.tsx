@@ -6,8 +6,8 @@ import { getRankings, getTeamDetail, postPrediction } from '@/lib/api'
 import type { ModeType, PlayerImpactRow, PredictionRequest } from '@/lib/types'
 import {
   cn,
-  fmtFeatureLabel,
   fmtPct,
+  fmtSigmaRegime,
   fmtSigned,
   fmtSpread,
 } from '@/lib/utils'
@@ -15,42 +15,53 @@ import {
   InlineError,
   ProbSplitBar,
   SegmentedControl,
-  StatusDot,
   SteamBadge,
   TeamDot,
   TeamSelect,
 } from '@/components/ui'
 import { InjuryChecklistPanel } from '@/components/injury-checklist'
 import { DecisionTierBadge } from '@/components/decision-tier-badge'
+import {
+  FeatureContributionsPanel,
+  FourFactorsMovCard,
+  KalshiSteamPanel,
+} from '@/components/predict-v7-panels'
 
 type SiteType = 'home' | 'neutral'
 
 const REGSEASON_VERSION_OPTIONS = [
-  { id: 'v6', label: 'v6 Frontier' },
+  { id: 'v7', label: 'v7 Frontier' },
+  { id: 'v7_market', label: 'v7 Market' },
+  { id: 'v6', label: 'v6' },
   { id: 'v6_market', label: 'v6 Market' },
-  { id: 'v5', label: 'v5 Inj' },
-  { id: 'v4', label: 'v4 RAPM' },
-  { id: 'v3', label: 'v3 xEFG' },
+  { id: 'v5', label: 'v5' },
+  { id: 'v4', label: 'v4' },
+  { id: 'v3', label: 'v3' },
   { id: 'v2', label: 'v2' },
   { id: 'v1', label: 'v1' },
 ] as const
 
 const PLAYOFF_VERSION_OPTIONS = [
+  { id: 'playoffs_v4', label: 'Playoffs v4' },
   { id: 'playoffs_v3', label: 'Playoffs v3' },
   { id: 'playoffs_v2', label: 'Playoffs v2' },
   { id: 'playoffs_v1', label: 'Playoffs v1' },
 ] as const
 
 function defaultVersionForMode(m: ModeType): string {
-  return m === 'playoffs' ? 'playoffs_v3' : 'v6'
+  return m === 'playoffs' ? 'playoffs_v4' : 'v7'
 }
 
 function resolveInitialVersion(raw: string | null, m: ModeType): string {
+  const normalized =
+    raw && m === 'playoffs' && /^v[1-4]$/.test(raw.toLowerCase())
+      ? `playoffs_${raw.toLowerCase()}`
+      : raw
   const valid =
     m === 'playoffs'
       ? PLAYOFF_VERSION_OPTIONS.map((o) => o.id as string)
       : REGSEASON_VERSION_OPTIONS.map((o) => o.id as string)
-  if (raw && valid.includes(raw)) return raw
+  if (normalized && valid.includes(normalized)) return normalized
   return defaultVersionForMode(m)
 }
 
@@ -268,8 +279,8 @@ export function PredictPage() {
             Matchup &amp; Injury Lab
           </h1>
           <span className="font-mono text-[11px] text-fg-muted">
-            {pred?.model_version ?? `${mode === 'playoffs' ? 'nba_playoffs_v3' : 'nba_regseason_v6'}`}
-            {' · '}Dynamic PAR Overrides
+            {pred?.model_version ?? `${mode === 'playoffs' ? 'nba_playoffs_v4' : 'nba_regseason_v7'}`}
+            {' · '}Dynamic PAR &amp; DARKO 240m
           </span>
         </div>
 
@@ -497,14 +508,39 @@ export function PredictPage() {
 
               <div className="text-center">
                 <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">
-                  Fair Spread
+                  Fair Margin ± σ_i
                 </div>
                 <div className="mt-0.5 tabular-mono text-[16px] font-semibold text-fg">
                   {fmtSpread(pred.fair_spread_home, homeAbbr, awayAbbr)}
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] tabular-nums text-fg-muted">
-                  σ = {pred.sigma_margin.toFixed(1)} pts
-                </div>
+                {(() => {
+                  const regime = fmtSigmaRegime(pred.sigma_margin, pred.sigma_ratio)
+                  const band =
+                    Array.isArray(pred.sigma_band_68) && pred.sigma_band_68.length >= 2
+                      ? [pred.sigma_band_68[0], pred.sigma_band_68[1]]
+                      : [pred.fair_spread_home - pred.sigma_margin, pred.fair_spread_home + pred.sigma_margin]
+                  return (
+                    <>
+                      <div className="mt-0.5 font-mono text-[11px] tabular-nums text-fg-secondary">
+                        <span>±{pred.sigma_margin.toFixed(1)} pts · </span>
+                        <span
+                          className={cn(
+                            regime.tone === 'low'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : regime.tone === 'high'
+                                ? 'text-amber-700 dark:text-amber-400'
+                                : 'text-fg-muted',
+                          )}
+                        >
+                          {regime.label}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 font-mono text-[10px] tabular-nums text-fg-muted">
+                        68% Band ({homeAbbr}): {fmtSigned(band[0], 1)} to {fmtSigned(band[1], 1)}
+                      </div>
+                    </>
+                  )
+                })()}
               </div>
 
               <div className="text-right">
@@ -590,80 +626,35 @@ export function PredictPage() {
 
       {/* Decision-Tree Conviction Tier Card */}
       {pred?.decision_tier && (
-        <DecisionTierBadge decisionTier={pred.decision_tier} variant="panel" />
+        <DecisionTierBadge
+          decisionTier={pred.decision_tier}
+          variant="panel"
+          sigmaMargin={pred.sigma_margin}
+          sigmaRatio={pred.sigma_ratio}
+        />
+      )}
+
+      {/* Four-Factors Skill-MOV Breakdown Card */}
+      {pred?.four_factors_mov && (
+        <FourFactorsMovCard
+          data={pred.four_factors_mov}
+          awayAbbr={awayAbbr}
+          homeAbbr={homeAbbr}
+        />
       )}
 
       {/* Kalshi Steam Alert Panel (when market data or genuine alert exists) */}
       {pred?.steam &&
         (pred.steam.has_alert ||
           (pred.steam.market_home_prob !== null && pred.steam.market_home_prob !== undefined)) && (
-          <section className="rounded-lg border border-hairline bg-surface px-4 py-3 surface-inset">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <StatusDot
-                  tone={
-                    pred.steam.severity === 'critical'
-                      ? 'rose'
-                      : pred.steam.severity === 'high'
-                        ? 'amber'
-                        : 'muted'
-                  }
-                />
-                <span className="text-[13px] font-semibold text-fg">
-                  Kalshi Pre-Tip Steam Monitor
-                </span>
-                {pred.steam.ticker && (
-                  <span className="font-mono text-[11px] text-fg-muted">
-                    {pred.steam.ticker}
-                  </span>
-                )}
-              </div>
-              <SteamBadge steam={pred.steam} />
-            </div>
-
-            <div className="mt-2.5 grid grid-cols-2 gap-3 font-mono text-[12px] tabular-nums sm:grid-cols-4">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-fg-muted">Open ({homeAbbr})</div>
-                <div className="mt-0.5 text-fg">
-                  {pred.steam.opening_home_prob !== null && pred.steam.opening_home_prob !== undefined
-                    ? fmtPct(pred.steam.opening_home_prob, 1)
-                    : '—'}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-fg-muted">Current ({homeAbbr})</div>
-                <div className="mt-0.5 text-fg">
-                  {pred.steam.market_home_prob !== null && pred.steam.market_home_prob !== undefined
-                    ? fmtPct(pred.steam.market_home_prob, 1)
-                    : '—'}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-fg-muted">Model Edge</div>
-                <div
-                  className={cn(
-                    'mt-0.5 font-medium',
-                    pred.steam.market_home_prob !== null &&
-                      pred.steam.market_home_prob !== undefined &&
-                      Math.abs(pred.win_prob_home - pred.steam.market_home_prob) >= 0.04
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-fg',
-                  )}
-                >
-                  {pred.steam.market_home_prob !== null && pred.steam.market_home_prob !== undefined
-                    ? fmtSigned((pred.win_prob_home - pred.steam.market_home_prob) * 100, 1, ' pp')
-                    : '—'}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-fg-muted">Snapshots</div>
-                <div className="mt-0.5 text-fg-secondary">{pred.steam.snapshots_count}</div>
-              </div>
-            </div>
-          </section>
+          <KalshiSteamPanel
+            steam={pred.steam}
+            winProbHome={pred.win_prob_home}
+            homeAbbr={homeAbbr}
+          />
         )}
 
-      {/* Interactive Injury Checklists + Feature Contributions */}
+      {/* Interactive Injury Checklists + DARKO 240-Min Bench Replacement */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <InjuryChecklistPanel
           title={`${awayMeta?.name ?? awayAbbr} Roster & Injuries`}
@@ -672,6 +663,16 @@ export function PredictPage() {
           overrides={awayOverrides}
           onToggle={(p) => togglePlayer('away', p)}
           isLoading={awayDetailQuery.isLoading}
+          darkoInfo={
+            pred?.darko_replacement
+              ? {
+                  teamReplBpm: pred.darko_replacement.away_team_repl_bpm,
+                  replSavingsPts: pred.darko_replacement.away_repl_savings_pts,
+                  b2bQProb: pred.darko_replacement.b2b_q_prob_away,
+                  teamAbbr: awayAbbr,
+                }
+              : null
+          }
         />
 
         <InjuryChecklistPanel
@@ -681,63 +682,26 @@ export function PredictPage() {
           overrides={homeOverrides}
           onToggle={(p) => togglePlayer('home', p)}
           isLoading={homeDetailQuery.isLoading}
+          darkoInfo={
+            pred?.darko_replacement
+              ? {
+                  teamReplBpm: pred.darko_replacement.home_team_repl_bpm,
+                  replSavingsPts: pred.darko_replacement.home_repl_savings_pts,
+                  b2bQProb: pred.darko_replacement.b2b_q_prob_home,
+                  teamAbbr: homeAbbr,
+                }
+              : null
+          }
         />
       </div>
 
       {/* Feature Contribution Breakdown */}
-      {featureEntries.length > 0 && (
-        <section className="overflow-hidden rounded-lg border border-hairline bg-surface surface-inset">
-          <div className="flex items-center justify-between border-b border-hairline px-3.5 py-2.5">
-            <h2 className="text-[13px] font-semibold text-fg">Feature Contribution Breakdown</h2>
-            <span className="font-mono text-[11px] text-fg-muted">
-              + favors {homeAbbr} · − favors {awayAbbr}
-            </span>
-          </div>
-
-          <div className="divide-y divide-hairline">
-            {featureEntries.map(([key, value]) => {
-              const widthPct = Math.min(100, (Math.abs(value) / maxFeatureAbs) * 100)
-              const favorsHome = value >= 0
-              return (
-                <div
-                  key={key}
-                  className="grid grid-cols-[160px_1fr_76px] items-center gap-3 px-3.5 py-2 text-[12px] sm:grid-cols-[200px_1fr_84px]"
-                >
-                  <span className="truncate text-fg-secondary">{fmtFeatureLabel(key)}</span>
-                  <div className="grid grid-cols-2 items-center gap-1">
-                    <div className="flex justify-end">
-                      {!favorsHome && (
-                        <div
-                          className="h-2 rounded-sm bg-fg/45 transition-[width] duration-200"
-                          style={{ width: `${widthPct}%` }}
-                        />
-                      )}
-                    </div>
-                    <div className="flex justify-start">
-                      {favorsHome && (
-                        <div
-                          className="h-2 rounded-sm bg-accent transition-[width] duration-200"
-                          style={{ width: `${widthPct}%` }}
-                        />
-                      )}
-                    </div>
-                  </div>
-                  <span
-                    className={cn(
-                      'text-right tabular-mono font-medium',
-                      favorsHome
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-rose-600 dark:text-rose-400',
-                    )}
-                  >
-                    {fmtSigned(value, 2)}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-        </section>
-      )}
+      <FeatureContributionsPanel
+        entries={featureEntries}
+        maxAbs={maxFeatureAbs}
+        awayAbbr={awayAbbr}
+        homeAbbr={homeAbbr}
+      />
     </div>
   )
 }

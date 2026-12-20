@@ -7,6 +7,12 @@ from typing import Any, Dict, List, Optional, Tuple
 
 MODEL_VERSION_MAP: Dict[str, Dict[str, str]] = {
     "regseason": {
+        "v7": "regseason_v7.json",
+        "regseason_v7": "regseason_v7.json",
+        "nba_regseason_v7": "regseason_v7.json",
+        "v7_market": "regseason_v7_market.json",
+        "regseason_v7_market": "regseason_v7_market.json",
+        "nba_regseason_v7_market": "regseason_v7_market.json",
         "v6": "regseason_v6.json",
         "regseason_v6": "regseason_v6.json",
         "nba_regseason_v6": "regseason_v6.json",
@@ -30,6 +36,9 @@ MODEL_VERSION_MAP: Dict[str, Dict[str, str]] = {
         "nba_regseason_v1": "regseason_v1.json",
     },
     "playoffs": {
+        "v4": "playoffs_v4.json",
+        "playoffs_v4": "playoffs_v4.json",
+        "nba_playoffs_v4": "playoffs_v4.json",
         "v3": "playoffs_v3.json",
         "playoffs_v3": "playoffs_v3.json",
         "nba_playoffs_v3": "playoffs_v3.json",
@@ -54,8 +63,8 @@ MODEL_VERSION_MAP: Dict[str, Dict[str, str]] = {
 }
 
 DEFAULT_MODEL_FALLBACKS: Dict[str, Tuple[str, ...]] = {
-    "regseason": ("regseason_v6.json", "regseason_v2.json", "regseason_v1.json"),
-    "playoffs": ("playoffs_v3.json", "playoffs_v2.json", "playoffs_v1.json"),
+    "regseason": ("regseason_v7.json", "regseason_v6.json", "regseason_v2.json", "regseason_v1.json"),
+    "playoffs": ("playoffs_v4.json", "playoffs_v3.json", "playoffs_v2.json", "playoffs_v1.json"),
     "live_48m": ("live_48m_v3.json", "live_48m_v2.json", "live_48m_v1.json"),
 }
 

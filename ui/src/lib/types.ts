@@ -61,6 +61,7 @@ export interface SteamSignal {
 
 export interface DecisionTier {
   tier:
+    | 'ULTRA_90'
     | 'LOCK_85'
     | 'TRUST_80'
     | 'STRONG_74'
@@ -81,8 +82,42 @@ export interface DecisionTier {
   tree_p_correct?: number | null
   trap_flags?: string[]
   downgrade_reasons?: string[]
+  guards?: Record<string, boolean>
+  sigma_i?: number | null
+  sigma_ratio?: number | null
+  volatility_label?: string | null
+  leaf_id?: number | null
+  rule_path?: string | null
   agreement?: string
   description?: string
+}
+
+export interface FourFactorsMov {
+  home_ff_skill_mov: number
+  away_ff_skill_mov: number
+  ff_skill_mov_diff: number
+  home_non_gt_ortg: number
+  away_non_gt_ortg: number
+  home_luck_resid: number
+  away_luck_resid: number
+  thesis_weights_pct: {
+    efg: number
+    tov: number
+    orb: number
+    ftf: number
+  }
+  home_factors?: Record<string, number> | null
+  away_factors?: Record<string, number> | null
+}
+
+export interface DarkoReplacement {
+  home_team_repl_bpm: number
+  away_team_repl_bpm: number
+  home_repl_savings_pts: number
+  away_repl_savings_pts: number
+  repl_savings_diff: number
+  b2b_q_prob_home: number
+  b2b_q_prob_away: number
 }
 
 export interface PredictionRequest {
@@ -112,6 +147,8 @@ export interface PredictionResponse {
   win_prob_away: number
   fair_spread_home: number
   sigma_margin: number
+  sigma_band_68?: [number, number] | number[] | null
+  sigma_ratio?: number | null
   injury_adj_pts: number
   rest_travel_adj_pts: number
   hca_pts: number
@@ -120,11 +157,15 @@ export interface PredictionResponse {
   away_injuries: PlayerImpactRow[]
   steam?: SteamSignal | null
   decision_tier?: DecisionTier | null
+  four_factors_mov?: FourFactorsMov | null
+  darko_replacement?: DarkoReplacement | null
 }
 
 export interface SlateGameRow {
   game_id?: string
   game_date?: string
+  state?: 'pre' | 'in' | 'post'
+  status_detail?: string
   start_time?: string | null
   home_team: string
   away_team: string
@@ -137,8 +178,19 @@ export interface SlateGameRow {
   win_prob_home: number
   win_prob_away: number
   fair_spread_home: number
+  sigma_margin?: number | null
   home_b2b?: boolean
   away_b2b?: boolean
+  home_rest_days?: number | null
+  away_rest_days?: number | null
+  is_national_tv?: boolean
+  dk_open_spread?: number | null
+  dk_close_spread?: number | null
+  dk_implied_home_prob?: number | null
+  pretip_locked?: boolean
+  officials?: string[]
+  confirmed_starters_home?: string[]
+  confirmed_starters_away?: string[]
   home_out_count?: number
   away_out_count?: number
   injury_adj_pts?: number
@@ -257,6 +309,7 @@ export interface LiveCalculateRequest {
   oncourt_bpm_vs_exp?: number
   live_xefg_qual_diff?: number
   run_4m_diff?: number
+  model_version?: string
 }
 
 export interface LiveProbOutput {
@@ -312,6 +365,11 @@ export interface LiveGameRow {
   pregame_prob_home: number
   live: LiveProbOutput
   steam?: SteamSignal | null
+  pretip_locked?: boolean
+  pretip_source?: string | null
+  dk_open_spread?: number | null
+  dk_close_spread?: number | null
+  decision_tier?: DecisionTier | null
 }
 
 export interface LiveGamesResponse {
@@ -331,6 +389,83 @@ export interface ScorecardRow {
   delta_ll_vs_bench?: number | null
 }
 
+export interface LivePretipModelStats {
+  n_games: number
+  su_wins: number
+  su_losses: number
+  su_accuracy_pct?: number | null
+  ats_wins?: number
+  ats_losses?: number
+  ats_pushes?: number
+  ats_win_pct?: number | null
+  log_loss?: number | null
+  brier?: number | null
+  margin_mae?: number | null
+}
+
+export interface LivePretipTierBucket {
+  n_games: number
+  wins: number
+  losses: number
+  accuracy_pct?: number | null
+}
+
+export interface LivePretipSummary {
+  schema_version?: number
+  season?: number
+  updated_at?: string
+  n_games_graded: number
+  dates_covered?: string[]
+  models?: Record<string, LivePretipModelStats>
+  decision_tiers?: Record<
+    string,
+    {
+      exclusive?: Record<string, LivePretipTierBucket>
+      cumulative?: Record<string, LivePretipTierBucket>
+    }
+  >
+}
+
+export interface LivePretipGradeModelEntry {
+  win_prob_home?: number | null
+  fair_spread_home?: number | null
+  su_pick?: string | null
+  su_correct?: boolean | null
+  log_loss?: number | null
+  brier?: number | null
+  margin_abs_error?: number | null
+  ats_pick?: string | null
+  ats_result?: string | null
+}
+
+export interface LivePretipGradeTierEntry {
+  tier?: string
+  pick_side?: string
+  pick_team?: string
+  confidence?: number | null
+  correct?: boolean | null
+}
+
+export interface LivePretipGradeRow {
+  event_id: string
+  season?: number
+  game_date: string
+  home_team: string
+  away_team: string
+  home_abbr?: string
+  away_abbr?: string
+  home_score: number
+  away_score: number
+  actual_margin_home?: number
+  actual_home_win?: number
+  dk_close_spread?: number | null
+  pretip_locked?: boolean
+  frozen_at?: string | null
+  graded_at?: string | null
+  models?: Record<string, LivePretipGradeModelEntry | null | undefined>
+  decision_tiers?: Record<string, LivePretipGradeTierEntry | null | undefined>
+}
+
 export interface ScorecardResponse {
   status: string
   as_of_date: string
@@ -340,6 +475,9 @@ export interface ScorecardResponse {
   playoffs_pooled: ScorecardRow[]
   forward_2027_oos: ScorecardRow[]
   live_48m_holdout_2026: ScorecardRow[]
+  live_pretip_summary?: LivePretipSummary | null
+  recent_pretip_grades?: LivePretipGradeRow[] | null
+  latest_pretip_slate?: Record<string, unknown> | null
 }
 
 export interface TeamScheduleGame {
@@ -374,154 +512,4 @@ export interface LiveGameDetailResponse {
   foul_trouble_par: Record<string, number>
 }
 
-export interface ArenaVersionOption {
-  id: string
-  label: string
-  is_default?: boolean
-  description?: string
-}
-
-export interface ArenaRegSeasonRow {
-  key: string
-  label: string
-  is_benchmark?: boolean
-  cv_ll?: number | null
-  cv_acc?: number | null
-  cv_auc?: number | null
-  val25_ll?: number | null
-  ho26_ll?: number | null
-  ho26_acc?: number | null
-  oos27_ll?: number | null
-  oos27_acc?: number | null
-  pooled_ll?: number | null
-  pooled_acc?: number | null
-  delta_vs_v1?: number | null
-}
-
-export interface ArenaLayer1Row {
-  key: string
-  label: string
-  cv_ll?: number | null
-  cv_acc?: number | null
-  cv_auc?: number | null
-  val25_ll?: number | null
-  ho26_ll?: number | null
-  ho26_acc?: number | null
-  oos27_ll?: number | null
-  oos27_acc?: number | null
-  pooled_ll?: number | null
-  pooled_acc?: number | null
-}
-
-export interface ArenaPlayoffsRow {
-  key: string
-  label: string
-  is_benchmark?: boolean
-  cv_ll?: number | null
-  cv_acc?: number | null
-  ho26_ll?: number | null
-  ho26_acc?: number | null
-  pooled_ll?: number | null
-  pooled_acc?: number | null
-  series_ll?: number | null
-  series_acc?: number | null
-  series_len_nll?: number | null
-}
-
-export interface ArenaLiveRow {
-  key: string
-  label: string
-  is_benchmark?: boolean
-  val25_std5?: number | null
-  ho26_std5?: number | null
-  ho26_acc?: number | null
-  ho26_d23?: number | null
-  oos27_std5?: number | null
-  oos27_acc?: number | null
-}
-
-export interface ArenaDecisionTierSplit {
-  acc_pct?: number | null
-  accuracy_pct?: number | null
-  cov_pct?: number | null
-  coverage_pct?: number | null
-  n?: number | null
-  n_games?: number | null
-  n_series?: number | null
-}
-
-export interface ArenaDecisionTierRow {
-  tier: string
-  label?: string
-  description?: string
-  rule?: string
-  cv_acc?: number | null
-  cv_acc_pct?: number | null
-  cv_cov?: number | null
-  cv_cov_pct?: number | null
-  cv_n?: number | null
-  ho26_acc?: number | null
-  ho26_acc_pct?: number | null
-  ho26_cov?: number | null
-  ho26_cov_pct?: number | null
-  ho26_n?: number | null
-  oos27_acc?: number | null
-  oos27_acc_pct?: number | null
-  oos27_cov?: number | null
-  oos27_cov_pct?: number | null
-  oos27_n?: number | null
-  pooled_acc?: number | null
-  pooled_acc_pct?: number | null
-  pooled_cov?: number | null
-  pooled_cov_pct?: number | null
-  pooled_n?: number | null
-  cv?: ArenaDecisionTierSplit | null
-  oot_cv?: ArenaDecisionTierSplit | null
-  holdout_2026?: ArenaDecisionTierSplit | null
-  ho26?: ArenaDecisionTierSplit | null
-  oos_2027?: ArenaDecisionTierSplit | null
-  oos27?: ArenaDecisionTierSplit | null
-  pooled?: ArenaDecisionTierSplit | null
-  [key: string]: unknown
-}
-
-export interface ArenaEspnBpiRow {
-  rank?: number
-  bpi_rank?: number
-  team_id: string
-  name?: string
-  abbr: string
-  bpi: number
-  bpi_champ_pct: number
-  hoopslab_net?: number | null
-  hoopslab_champ_pct?: number | null
-  kalshi_champ_pct?: number | null
-  wins?: number
-  losses?: number
-  color?: string
-}
-
-export interface ArenaResponse {
-  as_of_date: string
-  active_champions: {
-    regseason: string
-    regseason_market?: string
-    playoffs: string
-    live_48m: string
-  }
-  available_versions: {
-    regseason: ArenaVersionOption[]
-    playoffs: ArenaVersionOption[]
-    live_48m: ArenaVersionOption[]
-  }
-  regseason_ladder: ArenaRegSeasonRow[]
-  layer1_families: ArenaLayer1Row[]
-  playoffs_ladder: ArenaPlayoffsRow[]
-  live_48m_ladder: ArenaLiveRow[]
-  decision_tiers: {
-    fundamental_rs: ArenaDecisionTierRow[]
-    market_aware_rs: ArenaDecisionTierRow[]
-    playoff_series: ArenaDecisionTierRow[]
-  }
-  espn_bpi_top10: ArenaEspnBpiRow[]
-}
+export * from './arena-types'

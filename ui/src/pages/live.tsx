@@ -19,8 +19,32 @@ import {
   StatusDot,
 } from '@/components/ui'
 import { LiveGameCard } from '@/components/live-game-card'
+import type { WinProbSample } from '@/components/win-prob-sparkline'
 
 type GameFilter = 'all' | 'in' | 'pre' | 'post'
+type LiveVersionId = 'live_48m_v3' | 'live_48m_v2' | 'live_48m_v1'
+
+const TRAJ_STORAGE_KEY = 'hoopslab_live_wp_traj_v1'
+const MAX_TRAJ_POINTS = 96
+
+function loadSessionTrajectories(): Record<string, WinProbSample[]> {
+  try {
+    const raw = sessionStorage.getItem(TRAJ_STORAGE_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw)
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, WinProbSample[]>) : {}
+  } catch {
+    return {}
+  }
+}
+
+function saveSessionTrajectories(map: Record<string, WinProbSample[]>) {
+  try {
+    sessionStorage.setItem(TRAJ_STORAGE_KEY, JSON.stringify(map))
+  } catch {
+    // ignore storage quota / private browsing errors
+  }
+}
 
 const DEFAULT_CALC: LiveCalculateRequest = {
   pregame_spread_home: 3.5,
@@ -41,12 +65,17 @@ const DEFAULT_CALC: LiveCalculateRequest = {
   away_foul_trouble_par: 3.2,
   home_in_bonus: false,
   away_in_bonus: true,
+  model_version: 'live_48m_v3',
 }
 
 export function LivePage() {
   const [filter, setFilter] = useState<GameFilter>('all')
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [liveVersion, setLiveVersion] = useState<LiveVersionId>('live_48m_v3')
   const [calcInput, setCalcInput] = useState<LiveCalculateRequest>(DEFAULT_CALC)
+  const [trajectories, setTrajectories] = useState<Record<string, WinProbSample[]>>(() =>
+    loadSessionTrajectories(),
+  )
 
   const liveQuery = useQuery({
     queryKey: ['live-games'],
@@ -59,9 +88,50 @@ export function LivePage() {
   })
 
   useEffect(() => {
-    calcMutation.mutate(calcInput)
+    calcMutation.mutate({ ...calcInput, model_version: liveVersion })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [calcInput])
+  }, [calcInput, liveVersion])
+
+  // Record live polled win-% samples in session state for trajectory sparklines
+  useEffect(() => {
+    const polledGames = liveQuery.data?.games
+    if (!polledGames || polledGames.length === 0) return
+
+    setTrajectories((prev) => {
+      let changed = false
+      const next: Record<string, WinProbSample[]> = { ...prev }
+      const now = Date.now()
+
+      for (const g of polledGames) {
+        const prob = g.live?.win_prob_home
+        if (typeof prob !== 'number' || Number.isNaN(prob)) continue
+        const existing = next[g.event_id] ?? []
+        const last = existing[existing.length - 1]
+        const sample: WinProbSample = {
+          probHome: prob,
+          clock: g.display_clock || '',
+          period: g.period || 0,
+          ts: now,
+        }
+        const shouldAppend =
+          !last ||
+          Math.abs(last.probHome - sample.probHome) >= 0.0015 ||
+          (g.state === 'in' && (last.clock !== sample.clock || last.period !== sample.period))
+
+        if (shouldAppend) {
+          const updated = [...existing, sample].slice(-MAX_TRAJ_POINTS)
+          next[g.event_id] = updated
+          changed = true
+        }
+      }
+
+      if (changed) {
+        saveSessionTrajectories(next)
+        return next
+      }
+      return prev
+    })
+  }, [liveQuery.data])
 
   const games = liveQuery.data?.games ?? []
   const liveCount = useMemo(() => games.filter((g) => g.state === 'in').length, [games])
@@ -211,6 +281,7 @@ export function LivePage() {
             <LiveGameCard
               key={g.event_id}
               game={g}
+              trajectory={trajectories[g.event_id]}
               expanded={expandedId === g.event_id}
               onToggleExpand={() =>
                 setExpandedId((prev) => (prev === g.event_id ? null : g.event_id))
@@ -233,9 +304,21 @@ export function LivePage() {
               48-Minute Live Win Probability Calculator
             </h2>
           </div>
-          <span className="font-mono text-[11px] text-fg-muted">
-            {calc?.model_tag ?? 'nba_live_48m_v3'} · PowOU + Spatial xEFG + 4m Clutch Run + 6-Foul PAR
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="hidden font-mono text-[11px] text-fg-muted sm:inline">
+              {calc?.model_tag ?? liveVersion} · PowOU + xEFG + 4m Run
+            </span>
+            <SegmentedControl<LiveVersionId>
+              value={liveVersion}
+              onChange={setLiveVersion}
+              size="xs"
+              options={[
+                { value: 'live_48m_v3', label: 'v3' },
+                { value: 'live_48m_v2', label: 'v2' },
+                { value: 'live_48m_v1', label: 'v1' },
+              ]}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 divide-y divide-hairline lg:grid-cols-[1.25fr_1fr] lg:divide-x lg:divide-y-0">

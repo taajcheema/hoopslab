@@ -660,54 +660,58 @@ def test_live_poller_espn_parsing_and_foul_trouble() -> None:
 
 
 def test_arena_version_switching_and_decision_tiers(client: TestClient) -> None:
-    """Verify GET /api/arena, v1..v6/playoffs_v3/live_v3 version switching, nat_tv_hca, and decision_tier."""
+    """Verify GET /api/arena, v1..v7/playoffs_v4/live_v3 version switching, nat_tv_hca, and decision_tier."""
     arena_r = client.get("/api/arena")
     assert arena_r.status_code == 200
     arena = arena_r.json()
     for key in (
         "as_of_date", "active_champions", "available_versions", "regseason_ladder",
-        "layer1_families", "playoffs_ladder", "live_48m_ladder", "decision_tiers", "espn_bpi_top10",
+        "layer1_families", "playoffs_ladder", "live_48m_ladder", "decision_tiers",
+        "backtest_2025_2027", "espn_bpi_top10",
     ):
         assert key in arena
-    assert arena["active_champions"]["regseason"] == "regseason_v6"
-    assert arena["active_champions"]["playoffs"] == "playoffs_v3"
+    assert arena["active_champions"]["regseason"] == "regseason_v7"
+    assert arena["active_champions"]["regseason_market"] == "regseason_v7_market"
+    assert arena["active_champions"]["playoffs"] == "playoffs_v4"
     assert arena["active_champions"]["live_48m"] == "live_48m_v3"
     assert [r["key"] for r in arena["regseason_ladder"]] == [
-        "v6_market", "v6", "v5", "v4", "v3", "v2", "v1", "vegas_closing", "net_rtg", "elo",
+        "v7_market", "v7", "v6_market", "v6", "v5", "v4", "v3", "v2", "v1", "vegas_closing", "net_rtg", "elo",
     ]
     assert len(arena["layer1_families"]) == 8
     assert [r["key"] for r in arena["playoffs_ladder"]] == [
-        "playoffs_v3", "playoffs_v2", "playoffs_v1", "vegas_closing", "regseason_net", "elo",
+        "playoffs_v4", "playoffs_v3", "playoffs_v2", "playoffs_v1", "vegas_closing", "regseason_net", "elo",
     ]
     assert [r["key"] for r in arena["live_48m_ladder"]] == [
-        "live_48m_v3", "live_48m_v2", "live_48m_v1", "brownian_tuned", "brownian_pure",
+        "live_48m_v3", "live_48m_v4_held", "live_48m_v2", "live_48m_v1", "brownian_tuned", "brownian_pure",
     ]
     assert all(len(arena["decision_tiers"][k]) >= 4 for k in ("fundamental_rs", "market_aware_rs", "playoff_series"))
     assert len(arena["espn_bpi_top10"]) == 10
 
-    # Default regseason -> v6 + decision_tier, plus explicit v1..v6 + v6_market switching & neutral symmetry
+    # Default regseason -> v7 + decision_tier (ULTRA_90 capable), plus explicit v1..v7 + market switching & neutral symmetry
     default_p = client.post("/api/predictions", json={"home_team": "bos", "away_team": "was", "mode": "regseason"}).json()
-    assert default_p["model_version"].startswith("nba_regseason_v6:")
+    assert default_p["model_version"].startswith("nba_regseason_v7:")
     dt = default_p["decision_tier"]
-    assert isinstance(dt, dict) and dt["tier"] in {"LOCK_85", "TRUST_80", "STRONG_74", "LEAN_66", "PASS"}
+    assert isinstance(dt, dict) and dt["tier"] in {"ULTRA_90", "LOCK_85", "TRUST_80", "STRONG_74", "LEAN_66", "PASS"}
     assert dt["pick_team"] in {"BOS", "WAS"} and dt["expected_oot_acc_pct"] > 50.0
 
-    for ver in ("v1", "v2", "v3", "v4", "v5", "v6", "v6_market"):
+    for ver in ("v1", "v2", "v3", "v4", "v5", "v6", "v6_market", "v7", "v7_market"):
         p_ab = client.post("/api/predictions", json={"home_team": "bos", "away_team": "nyk", "mode": "regseason", "model_version": ver, "neutral": True, "is_national_tv": True}).json()
         p_ba = client.post("/api/predictions", json={"home_team": "nyk", "away_team": "bos", "mode": "regseason", "model_version": ver, "neutral": True, "is_national_tv": True}).json()
         assert abs(p_ab["win_prob_home"] + p_ba["win_prob_home"] - 1.0) <= 1e-12
-        if ver != "v6_market":
-            assert p_ab["model_version"].startswith(f"nba_regseason_{ver}:")
-        else:
+        if ver == "v6_market":
             assert p_ab["model_version"].startswith(("nba_regseason_v6_market:", "nba_regseason_v6:"))
+        elif ver == "v7_market":
+            assert p_ab["model_version"].startswith(("nba_regseason_v7_market:", "nba_regseason_v7:"))
+        else:
+            assert p_ab["model_version"].startswith(f"nba_regseason_{ver}:")
 
     p_no_tv = client.post("/api/predictions", json={"home_team": "bos", "away_team": "nyk", "mode": "regseason", "is_national_tv": False}).json()
     p_nat_tv = client.post("/api/predictions", json={"home_team": "bos", "away_team": "nyk", "mode": "regseason", "is_national_tv": True}).json()
     assert p_nat_tv["win_prob_home"] != p_no_tv["win_prob_home"]
 
-    # Series default -> playoffs_v3 + decision_tier, plus explicit playoffs_v2/v1 switching
+    # Series default -> playoffs_v4 + decision_tier, plus explicit playoffs_v3/v2/v1 switching
     s_def = client.post("/api/series/predict", json={"higher_seed": "bos", "lower_seed": "was"}).json()
-    assert s_def["model_version"].startswith("nba_playoffs_v3:")
+    assert s_def["model_version"].startswith("nba_playoffs_v4:")
     assert isinstance(s_def["decision_tier"], dict) and s_def["decision_tier"]["track"] == "playoff_series"
     s_v2 = client.post("/api/series/predict", json={"higher_seed": "bos", "lower_seed": "was", "model_version": "playoffs_v2"}).json()
     assert s_v2["model_version"].startswith("nba_playoffs_v2:")

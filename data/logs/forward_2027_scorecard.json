@@ -8,9 +8,30 @@
     "models_loaded": true,
     "separate_playoff_model": true,
     "v2_hillclimb_promoted": true,
-    "v6_frontier_promoted": true
+    "v6_frontier_promoted": true,
+    "v7_frontier_promoted": true
   },
   "regseason_holdout_2026": [
+    {
+      "key": "regseason_v7_market",
+      "label": "HoopsLab RegSeason v7 Market Hybrid",
+      "is_benchmark": false,
+      "n_games": 1230,
+      "accuracy_pct": 69.19,
+      "log_loss": 0.5721,
+      "brier": 0.1954,
+      "delta_ll_vs_bench": -0.0277
+    },
+    {
+      "key": "regseason_v7",
+      "label": "HoopsLab RegSeason v7 Frontier (33f, Zero Odds)",
+      "is_benchmark": false,
+      "n_games": 1231,
+      "accuracy_pct": 69.21,
+      "log_loss": 0.5847,
+      "brier": 0.201,
+      "delta_ll_vs_bench": -0.0151
+    },
     {
       "key": "regseason_v6_market",
       "label": "HoopsLab RegSeason v6 Market Hybrid",
@@ -84,6 +105,16 @@
   ],
   "playoffs_holdout_2026": [
     {
+      "key": "playoffs_v4",
+      "label": "HoopsLab Playoffs v4 (26f Collisions + xNet + MS RAPM)",
+      "is_benchmark": false,
+      "n_games": 91,
+      "accuracy_pct": 60.44,
+      "log_loss": 0.6753,
+      "brier": 0.2391,
+      "delta_ll_vs_bench": 0.0277
+    },
+    {
       "key": "playoffs_v3",
       "label": "HoopsLab Playoffs v3 (21f Wave A + Stint Top-7)",
       "is_benchmark": false,
@@ -146,6 +177,16 @@
   ],
   "playoffs_pooled": [
     {
+      "key": "playoffs_v4_pooled",
+      "label": "HoopsLab Playoffs v4 (2019-2026 OOT, n=703)",
+      "is_benchmark": false,
+      "n_games": 703,
+      "accuracy_pct": 66.15,
+      "log_loss": 0.6267,
+      "brier": 0.2173,
+      "delta_ll_vs_bench": -0.0227
+    },
+    {
       "key": "playoffs_v3_pooled",
       "label": "HoopsLab Playoffs v3 (2019-2026 OOT, n=703)",
       "is_benchmark": false,
@@ -207,6 +248,26 @@
     }
   ],
   "forward_2027_oos": [
+    {
+      "key": "regseason_v7_market",
+      "label": "HoopsLab RegSeason v7 Market Hybrid",
+      "is_benchmark": false,
+      "n_games": 411,
+      "accuracy_pct": 67.15,
+      "log_loss": 0.6053,
+      "brier": 0.2095,
+      "delta_ll_vs_bench": -0.0461
+    },
+    {
+      "key": "regseason_v7",
+      "label": "HoopsLab RegSeason v7 Frontier (33f, Zero Odds)",
+      "is_benchmark": false,
+      "n_games": 411,
+      "accuracy_pct": 67.88,
+      "log_loss": 0.6131,
+      "brier": 0.2123,
+      "delta_ll_vs_bench": -0.0383
+    },
     {
       "key": "regseason_v6_market",
       "label": "HoopsLab RegSeason v6 Market Hybrid",
@@ -329,5 +390,8 @@
       "brier": 0.1252,
       "delta_ll_vs_bench": null
     }
-  ]
+  ],
+  "live_pretip_summary": null,
+  "recent_pretip_grades": [],
+  "latest_pretip_slate": null
 }

@@ -56,6 +56,7 @@ function extractTierSplit(
 
 function accToneClass(acc: number): string {
   const pct = acc > 0 && acc <= 1 ? acc * 100 : acc
+  if (pct >= 90) return 'text-teal-700 dark:text-teal-300'
   if (pct >= 85) return 'text-emerald-600 dark:text-emerald-400'
   if (pct >= 80) return 'text-accent'
   return 'text-fg'
@@ -83,11 +84,11 @@ export function DecisionTiersPanel({
 
   const trackMeta: Record<TierTrackTab, string> = {
     fundamental_rs:
-      'Track A · Zero Odds · Pruned depth-3 OOT tree + Stint-RAPM, B2B & injury-chaos guards',
+      'Track A · Zero Odds · RegSeason v7 + Heteroscedastic σ_i + DARKO/Four-Factors & B2B guards',
     market_aware_rs:
-      'Track B · RegSeason v6 + Market Agreement · GP-gated hybrid conviction bands',
+      'Track B · RegSeason v7 Market Hybrid + σ_i · GP-gated ULTRA 90%+ / LOCK 85%+ conviction bands',
     playoff_series:
-      'Playoffs v3 · Exact 2-2-1-1-1 DP series odds + 5v5 Stint Top-7 RAPM agreement gate',
+      'Playoffs v4 · Exact 2-2-1-1-1 DP series odds (75.0% Bo7) + Multi-Season Stint Top-7 O-RAPM gate',
   }
 
   return (
@@ -95,7 +96,7 @@ export function DecisionTiersPanel({
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline px-3.5 py-2.5">
         <div>
           <h2 className="text-[13px] font-semibold text-fg">
-            80%+ Decision-Tree Lock Engine
+            Decision-Tree v2 Conviction Engine (ULTRA 90%+ · LOCK 85%+ · TRUST 80%+)
           </h2>
           <p className="mt-0.5 font-mono text-[11px] text-fg-muted">{trackMeta[track]}</p>
         </div>

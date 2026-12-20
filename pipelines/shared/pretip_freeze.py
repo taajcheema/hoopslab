@@ -285,7 +285,7 @@ def freeze_pretip_slate(
             home_team=home_id,
             away_team=away_id,
             mode="regseason",
-            model_version="v6",
+            model_version="v7",
             neutral=neutral,
             home_rest_days=h_rest,
             away_rest_days=a_rest,
@@ -296,14 +296,32 @@ def freeze_pretip_slate(
             is_national_tv=is_nat_tv,
         )
 
-        # Track A: Pure fundamental v6 (strictly market-free)
-        pred_v6 = inf.predict_matchup(
+        # Track A: Pure fundamental v7 (strictly market-free) + v6 compatibility record
+        pred_v7 = inf.predict_matchup(
             base_req,
             home_active_players=h_active_ov,
             away_active_players=a_active_ov,
             disable_market=True,
         )
-        # Track B: Market-aware v6_market using ONLY clean pre-tip market prob
+        # Track B: Market-aware v7_market using ONLY clean pre-tip market prob
+        pred_v7_mkt = (
+            inf.predict_matchup(
+                base_req.model_copy(update={"model_version": "v7_market"}),
+                home_active_players=h_active_ov,
+                away_active_players=a_active_ov,
+                market_prob_override=mkt_prob_home,
+                steam_override=pretip_steam,
+                game_date=g_date,
+            )
+            if mkt_prob_home is not None
+            else None
+        )
+        pred_v6 = inf.predict_matchup(
+            base_req.model_copy(update={"model_version": "v6"}),
+            home_active_players=h_active_ov,
+            away_active_players=a_active_ov,
+            disable_market=True,
+        )
         pred_v6_mkt = (
             inf.predict_matchup(
                 base_req.model_copy(update={"model_version": "v6_market"}),
@@ -330,8 +348,8 @@ def freeze_pretip_slate(
             ],
         }
         effective_injuries = {
-            home_id: [p.model_dump() for p in pred_v6.home_injuries],
-            away_id: [p.model_dump() for p in pred_v6.away_injuries],
+            home_id: [p.model_dump() for p in pred_v7.home_injuries],
+            away_id: [p.model_dump() for p in pred_v7.away_injuries],
             "active_overrides": {
                 home_id: h_active_ov,
                 away_id: a_active_ov,
@@ -343,11 +361,37 @@ def freeze_pretip_slate(
         }
 
         predictions_block: Dict[str, Any] = {
+            "v7": {
+                "model_version": pred_v7.model_version,
+                "win_prob_home": round(pred_v7.win_prob_home, 6),
+                "win_prob_away": round(pred_v7.win_prob_away, 6),
+                "fair_spread_home": round(pred_v7.fair_spread_home, 2),
+                "sigma_margin": round(pred_v7.sigma_margin, 3),
+                "sigma_ratio": pred_v7.sigma_ratio,
+                "injury_adj_pts": round(pred_v7.injury_adj_pts, 2),
+                "rest_travel_adj_pts": round(pred_v7.rest_travel_adj_pts, 2),
+                "hca_pts": round(pred_v7.hca_pts, 2),
+            },
+            "v7_market": (
+                {
+                    "model_version": pred_v7_mkt.model_version,
+                    "win_prob_home": round(pred_v7_mkt.win_prob_home, 6),
+                    "win_prob_away": round(pred_v7_mkt.win_prob_away, 6),
+                    "fair_spread_home": round(pred_v7_mkt.fair_spread_home, 2),
+                    "sigma_margin": round(pred_v7_mkt.sigma_margin, 3),
+                    "sigma_ratio": pred_v7_mkt.sigma_ratio,
+                    "market_home_prob_used": round(mkt_prob_home, 6) if mkt_prob_home is not None else None,
+                    "market_prob_source": mkt_source,
+                }
+                if pred_v7_mkt is not None
+                else None
+            ),
             "v6": {
                 "model_version": pred_v6.model_version,
                 "win_prob_home": round(pred_v6.win_prob_home, 6),
                 "win_prob_away": round(pred_v6.win_prob_away, 6),
                 "fair_spread_home": round(pred_v6.fair_spread_home, 2),
+                "sigma_margin": round(pred_v6.sigma_margin, 3),
                 "injury_adj_pts": round(pred_v6.injury_adj_pts, 2),
                 "rest_travel_adj_pts": round(pred_v6.rest_travel_adj_pts, 2),
                 "hca_pts": round(pred_v6.hca_pts, 2),
@@ -358,15 +402,17 @@ def freeze_pretip_slate(
                     "win_prob_home": round(pred_v6_mkt.win_prob_home, 6),
                     "win_prob_away": round(pred_v6_mkt.win_prob_away, 6),
                     "fair_spread_home": round(pred_v6_mkt.fair_spread_home, 2),
+                    "sigma_margin": round(pred_v6_mkt.sigma_margin, 3),
                     "market_home_prob_used": round(mkt_prob_home, 6) if mkt_prob_home is not None else None,
                     "market_prob_source": mkt_source,
                 }
                 if pred_v6_mkt is not None
                 else None
             ),
-            "decision_tier_track_a": pred_v6.decision_tier,
-            "decision_tier_track_b": pred_v6_mkt.decision_tier if pred_v6_mkt is not None else None,
-            "decision_tier": (pred_v6_mkt.decision_tier if pred_v6_mkt is not None else pred_v6.decision_tier),
+            "sigma_margin": round(pred_v7.sigma_margin, 3),
+            "decision_tier_track_a": pred_v7.decision_tier,
+            "decision_tier_track_b": pred_v7_mkt.decision_tier if pred_v7_mkt is not None else None,
+            "decision_tier": (pred_v7_mkt.decision_tier if pred_v7_mkt is not None else pred_v7.decision_tier),
         }
 
         frozen_games[eid] = {

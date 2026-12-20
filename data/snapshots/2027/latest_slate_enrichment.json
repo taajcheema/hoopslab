@@ -2,7 +2,7 @@
   "schema_version": 2,
   "season": 2027,
   "date": "2026-12-20",
-  "updated_at": "2026-12-20T07:15:31.372776Z",
+  "updated_at": "2026-12-20T08:27:17.059772Z",
   "source": "espn_nba_summary_batch",
   "games_count": 10,
   "ok_count": 10,
@@ -11,7 +11,7 @@
       "schema_version": 2,
       "ok": true,
       "event_id": "401910149",
-      "fetched_at": "2026-12-20T07:15:30.712890Z",
+      "fetched_at": "2026-12-20T08:27:16.136745Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T20:00Z",
@@ -47,15 +47,15 @@
         "open_over_under": 224.5,
         "over_odds": -115.0,
         "under_odds": -105.0,
-        "home_moneyline": -153,
-        "away_moneyline": 129,
+        "home_moneyline": -148,
+        "away_moneyline": 125,
         "open_home_moneyline": -154,
         "open_away_moneyline": 130,
-        "raw_home_prob": 0.604743,
-        "raw_away_prob": 0.436681,
-        "implied_home_prob": 0.580688,
-        "implied_away_prob": 0.419312,
-        "vig_pct": 4.142,
+        "raw_home_prob": 0.596774,
+        "raw_away_prob": 0.444444,
+        "implied_home_prob": 0.57315,
+        "implied_away_prob": 0.42685,
+        "vig_pct": 4.122,
         "open_implied_home_prob": 0.582374,
         "open_implied_away_prob": 0.417626
       },
@@ -286,15 +286,15 @@
         "open_over_under": 224.5,
         "over_odds": -115.0,
         "under_odds": -105.0,
-        "home_moneyline": -153,
-        "away_moneyline": 129,
+        "home_moneyline": -148,
+        "away_moneyline": 125,
         "open_home_moneyline": -154,
         "open_away_moneyline": 130,
-        "raw_home_prob": 0.604743,
-        "raw_away_prob": 0.436681,
-        "implied_home_prob": 0.580688,
-        "implied_away_prob": 0.419312,
-        "vig_pct": 4.142,
+        "raw_home_prob": 0.596774,
+        "raw_away_prob": 0.444444,
+        "implied_home_prob": 0.57315,
+        "implied_away_prob": 0.42685,
+        "vig_pct": 4.122,
         "open_implied_home_prob": 0.582374,
         "open_implied_away_prob": 0.417626
       },
@@ -377,13 +377,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.712890Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.136745Z"
     },
     "401910150": {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910150",
-      "fetched_at": "2026-12-20T07:15:30.773614Z",
+      "fetched_at": "2026-12-20T08:27:16.319798Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T20:30Z",
@@ -767,13 +767,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.773614Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.319798Z"
     },
     "401910151": {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910151",
-      "fetched_at": "2026-12-20T07:15:30.802215Z",
+      "fetched_at": "2026-12-20T08:27:16.401153Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T21:00Z",
@@ -806,10 +806,10 @@
         "open_spread_espn_home_line": -4.5,
         "home_team_spread": 4.5,
         "open_home_team_spread": 4.5,
-        "over_under": 221.5,
+        "over_under": 222.5,
         "open_over_under": 222.5,
-        "over_odds": -115.0,
-        "under_odds": -105.0,
+        "over_odds": -105.0,
+        "under_odds": -115.0,
         "home_moneyline": -184,
         "away_moneyline": 154,
         "open_home_moneyline": -177,
@@ -898,7 +898,7 @@
             "injury_note": "Back Sprain",
             "body_part": "Back Sprain",
             "return_date": "2026-12-20",
-            "updated_at": "2026-12-20T06:01Z"
+            "updated_at": "2026-12-20T08:01Z"
           },
           {
             "player_id": "5041953",
@@ -1095,7 +1095,7 @@
               "injury_status": "Out",
               "injury_note": "Back Sprain",
               "source": "espn_game_summary",
-              "updated_at": "2026-12-20T06:01Z"
+              "updated_at": "2026-12-20T08:01Z"
             },
             {
               "player_id": "5041953",
@@ -1159,10 +1159,10 @@
         "open_spread_espn_home_line": -4.5,
         "home_team_spread": 4.5,
         "open_home_team_spread": 4.5,
-        "over_under": 221.5,
+        "over_under": 222.5,
         "open_over_under": 222.5,
-        "over_odds": -115.0,
-        "under_odds": -105.0,
+        "over_odds": -105.0,
+        "under_odds": -115.0,
         "home_moneyline": -184,
         "away_moneyline": 154,
         "open_home_moneyline": -177,
@@ -1250,7 +1250,7 @@
             "injury_note": "Back Sprain",
             "body_part": "Back Sprain",
             "return_date": "2026-12-20",
-            "updated_at": "2026-12-20T06:01Z"
+            "updated_at": "2026-12-20T08:01Z"
           },
           {
             "player_id": "5041953",
@@ -1302,13 +1302,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.802215Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.401153Z"
     },
     "401910152": {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910152",
-      "fetched_at": "2026-12-20T07:15:30.866949Z",
+      "fetched_at": "2026-12-20T08:27:16.465160Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T23:00Z",
@@ -1572,13 +1572,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.866949Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.465160Z"
     },
     "401910153": {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910153",
-      "fetched_at": "2026-12-20T07:15:30.934766Z",
+      "fetched_at": "2026-12-20T08:27:16.528957Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T23:00Z",
@@ -1871,13 +1871,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.934766Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.528957Z"
     },
     "401910154": {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910154",
-      "fetched_at": "2026-12-20T07:15:30.970675Z",
+      "fetched_at": "2026-12-20T08:27:16.593756Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-21T00:00Z",
@@ -2417,13 +2417,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.970675Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.593756Z"
     },
     "401910155": {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910155",
-      "fetched_at": "2026-12-20T07:15:31.031605Z",
+      "fetched_at": "2026-12-20T08:27:16.660635Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-21T00:00Z",
@@ -2895,13 +2895,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:31.031605Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.660635Z"
     },
     "401910156": {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910156",
-      "fetched_at": "2026-12-20T07:15:31.092217Z",
+      "fetched_at": "2026-12-20T08:27:16.728709Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-21T01:00Z",
@@ -2926,10 +2926,10 @@
         "available": true,
         "provider": "DraftKings",
         "provider_id": "100",
-        "details": "BOS -7.5",
-        "spread_espn_home_line": -7.5,
+        "details": "BOS -6.5",
+        "spread_espn_home_line": -6.5,
         "open_spread_espn_home_line": -6.5,
-        "home_team_spread": 7.5,
+        "home_team_spread": 6.5,
         "open_home_team_spread": 6.5,
         "over_under": 212.5,
         "open_over_under": 211.5,
@@ -3164,10 +3164,10 @@
         "available": true,
         "provider": "DraftKings",
         "provider_id": "100",
-        "details": "BOS -7.5",
-        "spread_espn_home_line": -7.5,
+        "details": "BOS -6.5",
+        "spread_espn_home_line": -6.5,
         "open_spread_espn_home_line": -6.5,
-        "home_team_spread": 7.5,
+        "home_team_spread": 6.5,
         "open_home_team_spread": 6.5,
         "over_under": 212.5,
         "open_over_under": 211.5,
@@ -3264,13 +3264,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:31.092217Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.728709Z"
     },
     "401910157": {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910157",
-      "fetched_at": "2026-12-20T07:15:31.246681Z",
+      "fetched_at": "2026-12-20T08:27:16.822617Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-21T01:00Z",
@@ -3759,13 +3759,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:31.246681Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.822617Z"
     },
     "401910158": {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910158",
-      "fetched_at": "2026-12-20T07:15:31.372534Z",
+      "fetched_at": "2026-12-20T08:27:17.059117Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-21T03:00Z",
@@ -4281,7 +4281,7 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:31.372534Z"
+      "pretip_captured_at": "2026-12-20T08:27:17.059117Z"
     }
   },
   "games_list": [
@@ -4289,7 +4289,7 @@
       "schema_version": 2,
       "ok": true,
       "event_id": "401910149",
-      "fetched_at": "2026-12-20T07:15:30.712890Z",
+      "fetched_at": "2026-12-20T08:27:16.136745Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T20:00Z",
@@ -4325,15 +4325,15 @@
         "open_over_under": 224.5,
         "over_odds": -115.0,
         "under_odds": -105.0,
-        "home_moneyline": -153,
-        "away_moneyline": 129,
+        "home_moneyline": -148,
+        "away_moneyline": 125,
         "open_home_moneyline": -154,
         "open_away_moneyline": 130,
-        "raw_home_prob": 0.604743,
-        "raw_away_prob": 0.436681,
-        "implied_home_prob": 0.580688,
-        "implied_away_prob": 0.419312,
-        "vig_pct": 4.142,
+        "raw_home_prob": 0.596774,
+        "raw_away_prob": 0.444444,
+        "implied_home_prob": 0.57315,
+        "implied_away_prob": 0.42685,
+        "vig_pct": 4.122,
         "open_implied_home_prob": 0.582374,
         "open_implied_away_prob": 0.417626
       },
@@ -4564,15 +4564,15 @@
         "open_over_under": 224.5,
         "over_odds": -115.0,
         "under_odds": -105.0,
-        "home_moneyline": -153,
-        "away_moneyline": 129,
+        "home_moneyline": -148,
+        "away_moneyline": 125,
         "open_home_moneyline": -154,
         "open_away_moneyline": 130,
-        "raw_home_prob": 0.604743,
-        "raw_away_prob": 0.436681,
-        "implied_home_prob": 0.580688,
-        "implied_away_prob": 0.419312,
-        "vig_pct": 4.142,
+        "raw_home_prob": 0.596774,
+        "raw_away_prob": 0.444444,
+        "implied_home_prob": 0.57315,
+        "implied_away_prob": 0.42685,
+        "vig_pct": 4.122,
         "open_implied_home_prob": 0.582374,
         "open_implied_away_prob": 0.417626
       },
@@ -4655,13 +4655,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.712890Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.136745Z"
     },
     {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910150",
-      "fetched_at": "2026-12-20T07:15:30.773614Z",
+      "fetched_at": "2026-12-20T08:27:16.319798Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T20:30Z",
@@ -5045,13 +5045,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.773614Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.319798Z"
     },
     {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910151",
-      "fetched_at": "2026-12-20T07:15:30.802215Z",
+      "fetched_at": "2026-12-20T08:27:16.401153Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T21:00Z",
@@ -5084,10 +5084,10 @@
         "open_spread_espn_home_line": -4.5,
         "home_team_spread": 4.5,
         "open_home_team_spread": 4.5,
-        "over_under": 221.5,
+        "over_under": 222.5,
         "open_over_under": 222.5,
-        "over_odds": -115.0,
-        "under_odds": -105.0,
+        "over_odds": -105.0,
+        "under_odds": -115.0,
         "home_moneyline": -184,
         "away_moneyline": 154,
         "open_home_moneyline": -177,
@@ -5176,7 +5176,7 @@
             "injury_note": "Back Sprain",
             "body_part": "Back Sprain",
             "return_date": "2026-12-20",
-            "updated_at": "2026-12-20T06:01Z"
+            "updated_at": "2026-12-20T08:01Z"
           },
           {
             "player_id": "5041953",
@@ -5373,7 +5373,7 @@
               "injury_status": "Out",
               "injury_note": "Back Sprain",
               "source": "espn_game_summary",
-              "updated_at": "2026-12-20T06:01Z"
+              "updated_at": "2026-12-20T08:01Z"
             },
             {
               "player_id": "5041953",
@@ -5437,10 +5437,10 @@
         "open_spread_espn_home_line": -4.5,
         "home_team_spread": 4.5,
         "open_home_team_spread": 4.5,
-        "over_under": 221.5,
+        "over_under": 222.5,
         "open_over_under": 222.5,
-        "over_odds": -115.0,
-        "under_odds": -105.0,
+        "over_odds": -105.0,
+        "under_odds": -115.0,
         "home_moneyline": -184,
         "away_moneyline": 154,
         "open_home_moneyline": -177,
@@ -5528,7 +5528,7 @@
             "injury_note": "Back Sprain",
             "body_part": "Back Sprain",
             "return_date": "2026-12-20",
-            "updated_at": "2026-12-20T06:01Z"
+            "updated_at": "2026-12-20T08:01Z"
           },
           {
             "player_id": "5041953",
@@ -5580,13 +5580,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.802215Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.401153Z"
     },
     {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910152",
-      "fetched_at": "2026-12-20T07:15:30.866949Z",
+      "fetched_at": "2026-12-20T08:27:16.465160Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T23:00Z",
@@ -5850,13 +5850,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.866949Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.465160Z"
     },
     {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910153",
-      "fetched_at": "2026-12-20T07:15:30.934766Z",
+      "fetched_at": "2026-12-20T08:27:16.528957Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T23:00Z",
@@ -6149,13 +6149,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.934766Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.528957Z"
     },
     {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910154",
-      "fetched_at": "2026-12-20T07:15:30.970675Z",
+      "fetched_at": "2026-12-20T08:27:16.593756Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-21T00:00Z",
@@ -6695,13 +6695,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:30.970675Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.593756Z"
     },
     {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910155",
-      "fetched_at": "2026-12-20T07:15:31.031605Z",
+      "fetched_at": "2026-12-20T08:27:16.660635Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-21T00:00Z",
@@ -7173,13 +7173,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:31.031605Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.660635Z"
     },
     {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910156",
-      "fetched_at": "2026-12-20T07:15:31.092217Z",
+      "fetched_at": "2026-12-20T08:27:16.728709Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-21T01:00Z",
@@ -7204,10 +7204,10 @@
         "available": true,
         "provider": "DraftKings",
         "provider_id": "100",
-        "details": "BOS -7.5",
-        "spread_espn_home_line": -7.5,
+        "details": "BOS -6.5",
+        "spread_espn_home_line": -6.5,
         "open_spread_espn_home_line": -6.5,
-        "home_team_spread": 7.5,
+        "home_team_spread": 6.5,
         "open_home_team_spread": 6.5,
         "over_under": 212.5,
         "open_over_under": 211.5,
@@ -7442,10 +7442,10 @@
         "available": true,
         "provider": "DraftKings",
         "provider_id": "100",
-        "details": "BOS -7.5",
-        "spread_espn_home_line": -7.5,
+        "details": "BOS -6.5",
+        "spread_espn_home_line": -6.5,
         "open_spread_espn_home_line": -6.5,
-        "home_team_spread": 7.5,
+        "home_team_spread": 6.5,
         "open_home_team_spread": 6.5,
         "over_under": 212.5,
         "open_over_under": 211.5,
@@ -7542,13 +7542,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:31.092217Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.728709Z"
     },
     {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910157",
-      "fetched_at": "2026-12-20T07:15:31.246681Z",
+      "fetched_at": "2026-12-20T08:27:16.822617Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-21T01:00Z",
@@ -8037,13 +8037,13 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:31.246681Z"
+      "pretip_captured_at": "2026-12-20T08:27:16.822617Z"
     },
     {
       "schema_version": 2,
       "ok": true,
       "event_id": "401910158",
-      "fetched_at": "2026-12-20T07:15:31.372534Z",
+      "fetched_at": "2026-12-20T08:27:17.059117Z",
       "source": "espn_nba_summary",
       "game_date": "2026-12-20",
       "start_time": "2026-12-21T03:00Z",
@@ -8559,7 +8559,7 @@
           }
         ]
       },
-      "pretip_captured_at": "2026-12-20T07:15:31.372534Z"
+      "pretip_captured_at": "2026-12-20T08:27:17.059117Z"
     }
   ]
 }

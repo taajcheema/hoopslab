@@ -229,7 +229,7 @@ def test_predict_series_response_hosts_and_injury_override() -> None:
         SeriesPredictRequest(higher_seed="bos", lower_seed="nyk", use_zigzag=True)
     )
     assert isinstance(base, SeriesPredictResponse)
-    assert base.model_version.startswith(("nba_playoffs_v3:", "nba_playoffs_v2:"))
+    assert base.model_version.startswith(("nba_playoffs_v4:", "nba_playoffs_v3:", "nba_playoffs_v2:"))
     assert [g.host for g in base.games] == list(SERIES_HOSTS)
     assert abs((base.series_win_prob_higher + base.series_win_prob_lower) - 1.0) <= 1e-12
     assert abs(sum(base.length_probs.values()) - 1.0) <= 1e-12
@@ -284,7 +284,7 @@ def test_10k_playoff_simulator_conservation_and_fallback(tmp_path: Path) -> None
     assert isinstance(sim, PlayoffSimResponse)
     assert sim.n_sims == 10000
     assert len(sim.team_odds) == 30
-    assert sim.model_version.startswith(("nba_playoffs_v3:", "nba_playoffs_v2:"))
+    assert sim.model_version.startswith(("nba_playoffs_v4:", "nba_playoffs_v3:", "nba_playoffs_v2:"))
 
     champ_sum = sum(t.champ_pct for t in sim.team_odds)
     finals_sum = sum(t.finals_pct for t in sim.team_odds)

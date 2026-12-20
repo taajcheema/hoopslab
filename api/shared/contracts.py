@@ -7,7 +7,7 @@ parallel swarm workers can build independently without interface drift.
 from __future__ import annotations
 
 from typing import Any, Dict, List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_serializer
 
 SCHEMA_VERSION = 1
 
@@ -44,7 +44,10 @@ class ModelArtifact(BaseModel):
         "nba_regseason_v5",
         "nba_regseason_v6",
         "nba_regseason_v6_market",
+        "nba_regseason_v7",
+        "nba_regseason_v7_market",
         "nba_playoffs_v3",
+        "nba_playoffs_v4",
         "nba_live_48m_v3",
     ]
     version: str = "1.0.0"
@@ -56,6 +59,7 @@ class ModelArtifact(BaseModel):
     sigma_margin: float = 12.2
     linear: LinearBlock
     margin_linear: Optional[LinearBlock] = None
+    sigma_linear: Optional[Dict[str, Any]] = None
     calibration: Dict[str, CalibrationBlock] = Field(
         default_factory=lambda: {
             "home": CalibrationBlock(temp=1.0, intercept=0.0),
@@ -65,6 +69,13 @@ class ModelArtifact(BaseModel):
     metrics: Dict[str, Dict[str, float]] = Field(default_factory=dict)
     metadata: Dict[str, Any] = Field(default_factory=dict)
     sha256: Optional[str] = None
+
+    @model_serializer(mode="wrap")
+    def _serialize_model_artifact(self, handler: Any) -> Dict[str, Any]:
+        data = handler(self)
+        if isinstance(data, dict) and data.get("sigma_linear") is None:
+            data.pop("sigma_linear", None)
+        return data
 
 
 class PlayerImpactRow(BaseModel):
@@ -127,6 +138,7 @@ class PredictionRequest(BaseModel):
     series_away_wins: int = 0
     prev_winner_home: float = 0.0
     prior_round_games_diff: float = 0.0
+    series_prev_3p_lg_luck_diff: float = 0.0
     model_version: Optional[str] = None
     is_national_tv: bool = False
 
@@ -152,6 +164,8 @@ class PredictionResponse(BaseModel):
     win_prob_away: float
     fair_spread_home: float
     sigma_margin: float
+    sigma_band_68: Optional[List[float]] = None
+    sigma_ratio: Optional[float] = None
     injury_adj_pts: float = 0.0
     rest_travel_adj_pts: float = 0.0
     hca_pts: float = 0.0
@@ -160,6 +174,8 @@ class PredictionResponse(BaseModel):
     away_injuries: List[PlayerImpactRow] = Field(default_factory=list)
     steam: Optional[SteamSignal] = None
     decision_tier: Optional[Dict[str, Any]] = None
+    four_factors_mov: Optional[Dict[str, Any]] = None
+    darko_replacement: Optional[Dict[str, Any]] = None
 
 
 class SeriesPredictRequest(BaseModel):
@@ -309,3 +325,6 @@ class ScorecardResponse(BaseModel):
     playoffs_pooled: List[ScorecardRow] = Field(default_factory=list)
     forward_2027_oos: List[ScorecardRow] = Field(default_factory=list)
     live_48m_holdout_2026: List[ScorecardRow] = Field(default_factory=list)
+    live_pretip_summary: Optional[Dict[str, Any]] = None
+    recent_pretip_grades: List[Dict[str, Any]] = Field(default_factory=list)
+    latest_pretip_slate: Optional[Dict[str, Any]] = None

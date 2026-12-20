@@ -132,8 +132,12 @@ export async function postPrediction(req: PredictionRequest): Promise<Prediction
   })
 }
 
-export async function getSlate(): Promise<SlateResponse> {
-  const raw = await fetchJson<SlateGameRow[] | { as_of_date?: string; date?: string; games?: Record<string, unknown>[]; slate?: Record<string, unknown>[] }>('/api/predictions/slate')
+export async function getSlate(modelVersion?: string): Promise<SlateResponse> {
+  const qs = modelVersion ? `?model_version=${encodeURIComponent(modelVersion)}` : ''
+  const raw = await fetchJson<
+    | SlateGameRow[]
+    | { as_of_date?: string; date?: string; games?: Record<string, unknown>[]; slate?: Record<string, unknown>[] }
+  >(`/api/predictions/slate${qs}`)
   const list = Array.isArray(raw)
     ? raw
     : Array.isArray(raw.games)
@@ -163,9 +167,17 @@ export async function getSlate(): Promise<SlateResponse> {
     const probHome = typeof pred.win_prob_home === 'number' ? pred.win_prob_home : 0.5
     const probAway = typeof pred.win_prob_away === 'number' ? pred.win_prob_away : 1 - probHome
 
+    const rawState = typeof g.state === 'string' ? g.state : undefined
+    const state = rawState === 'pre' || rawState === 'in' || rawState === 'post' ? rawState : undefined
+
+    const strList = (val: unknown): string[] | undefined =>
+      Array.isArray(val) ? val.map((v) => String(v)).filter(Boolean) : undefined
+
     return {
       game_id: g.event_id ? String(g.event_id) : g.game_id ? String(g.game_id) : undefined,
       game_date: g.game_date ? String(g.game_date) : undefined,
+      state,
+      status_detail: typeof g.status_detail === 'string' ? g.status_detail : undefined,
       start_time: g.start_time ? String(g.start_time) : g.tip_time ? String(g.tip_time) : null,
       home_team: String(pred.home_team ?? g.home_team ?? ''),
       away_team: String(pred.away_team ?? g.away_team ?? ''),
@@ -178,8 +190,24 @@ export async function getSlate(): Promise<SlateResponse> {
       win_prob_home: probHome,
       win_prob_away: probAway,
       fair_spread_home: typeof pred.fair_spread_home === 'number' ? pred.fair_spread_home : 0,
+      sigma_margin:
+        typeof pred.sigma_margin === 'number'
+          ? pred.sigma_margin
+          : typeof g.sigma_margin === 'number'
+            ? g.sigma_margin
+            : null,
       home_b2b: Boolean(g.home_b2b),
       away_b2b: Boolean(g.away_b2b),
+      home_rest_days: typeof g.home_rest_days === 'number' ? g.home_rest_days : null,
+      away_rest_days: typeof g.away_rest_days === 'number' ? g.away_rest_days : null,
+      is_national_tv: Boolean(g.is_national_tv),
+      dk_open_spread: typeof g.dk_open_spread === 'number' ? g.dk_open_spread : null,
+      dk_close_spread: typeof g.dk_close_spread === 'number' ? g.dk_close_spread : null,
+      dk_implied_home_prob: typeof g.dk_implied_home_prob === 'number' ? g.dk_implied_home_prob : null,
+      pretip_locked: Boolean(g.pretip_locked),
+      officials: strList(g.officials),
+      confirmed_starters_home: strList(g.confirmed_starters_home),
+      confirmed_starters_away: strList(g.confirmed_starters_away),
       home_out_count: homeOut,
       away_out_count: awayOut,
       injury_adj_pts: typeof pred.injury_adj_pts === 'number' ? pred.injury_adj_pts : 0,

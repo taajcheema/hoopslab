@@ -3,6 +3,7 @@ import { getScorecard } from '@/lib/api'
 import type { ScorecardRow } from '@/lib/types'
 import { cn, fmtLogLoss, fmtSigned } from '@/lib/utils'
 import { InlineError, SkeletonTableRows, StatusDot } from '@/components/ui'
+import { ScorecardPretipSection } from '@/components/scorecard-pretip'
 
 export function ScorecardPage() {
   const scorecardQuery = useQuery({
@@ -46,6 +47,12 @@ export function ScorecardPage() {
           onRetry={() => scorecardQuery.refetch()}
         />
       )}
+
+      {/* Nightly Frozen Pre-Tip Grading Ledger (when populated by API) */}
+      <ScorecardPretipSection
+        summary={data?.live_pretip_summary}
+        recentGrades={data?.recent_pretip_grades}
+      />
 
       {/* Arena 1 & 2: Regular Season Holdout + 2026-27 Unseen Forward OOS */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">

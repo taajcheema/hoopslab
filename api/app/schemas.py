@@ -75,6 +75,7 @@ class SlateGameRow(BaseModel):
     win_prob_home: float
     win_prob_away: float
     fair_spread_home: float
+    sigma_margin: Optional[float] = None
     injury_adj_pts: float = 0.0
     home_b2b: bool = False
     away_b2b: bool = False
@@ -86,6 +87,8 @@ class SlateGameRow(BaseModel):
     dk_implied_home_prob: Optional[float] = None
     pretip_locked: bool = False
     officials: List[str] = Field(default_factory=list)
+    confirmed_starters_home: List[str] = Field(default_factory=list)
+    confirmed_starters_away: List[str] = Field(default_factory=list)
     home_injury_count: int = 0
     away_injury_count: int = 0
     steam: Optional[SteamSignal] = None

@@ -1,37 +1,41 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-20T06:05:33.137243Z",
+  "generated_at": "2026-12-20T08:30:37.782418Z",
   "models": {
     "regseason": {
-      "path": "regseason_v6.json",
+      "path": "regseason_v7.json",
       "kind": "nba_regseason_v6",
-      "version": "6.0.0",
+      "model_family": "nba_regseason_v7",
+      "version": "7.0.0",
       "link": "logit",
-      "trained_at": "2026-12-20T05:43:27.242729Z",
-      "sha256": "d7e4eff27a7e295b18acc42141030a32eb8d5366e5ad7513b744f5dbbd348cd0",
-      "file_sha256": "0df51618a65d6d3aa316c12a733e48e70b8a32d4783d3c922b530349818e7052"
+      "trained_at": "2026-12-20T08:03:48.627246Z",
+      "sha256": "57fa51f19cf25d710bac64dac8d0bf3c5b083331caa745918b8fabc774a8de2d",
+      "file_sha256": "307e2dd7f317fff6edd0ddd95a685ee709be952b28d61cae8936813f7180cbf3"
     },
     "regseason_market": {
-      "path": "regseason_v6_market.json",
+      "path": "regseason_v7_market.json",
       "kind": "nba_regseason_v6_market",
-      "version": "6.0.0",
+      "model_family": "nba_regseason_v7_market",
+      "version": "7.0.0",
       "link": "logit",
-      "trained_at": "2026-12-20T05:43:27.251246Z",
-      "sha256": "cba398bd41fed7185091025d5b39539825b87453711c4d332df19e30d8f0840d",
-      "file_sha256": "a3fc866ceb968c474153f8e3e24461f58b7d22186d4727c6b817449ab98d45de"
+      "trained_at": "2026-12-20T08:03:48.635683Z",
+      "sha256": "4ba79a8a58ad50e6f4b10f958e349861b6221fc58fe674a26bee87bced5c9b7a",
+      "file_sha256": "0d53813e9b5878f32aad66d4b5e6a8bddc652beb293504ad99a551b1e37c6e0e"
     },
     "playoffs": {
-      "path": "playoffs_v3.json",
+      "path": "playoffs_v4.json",
       "kind": "nba_playoffs_v3",
-      "version": "3.0.0",
+      "model_family": "nba_playoffs_v4",
+      "version": "4.0.0",
       "link": "logit",
-      "trained_at": "2026-12-20T04:53:48.933441Z",
-      "sha256": "8b36f211bede84b1dbbcd2cf43f9ef63df0fd4e84b8c56c101dfe4b92ab9d387",
-      "file_sha256": "05c7afbcda695ea5d4b70b9d08aee9273809020aa399c394eb2fab02ba8ab04c"
+      "trained_at": "2026-12-20T07:35:18.000854Z",
+      "sha256": "84e7f12b10f131fc8b6ddbfee13f39f378b6b5e9f631ba61b4029a07e148dca8",
+      "file_sha256": "3209ca1b83786248249f84e3ab86aebb9c49826eb8d9e0fb090fc44b7c12e0d0"
     },
     "live_48m": {
       "path": "live_48m_v3.json",
       "kind": "nba_live_48m_v3",
+      "model_family": "nba_live_48m_v3",
       "version": "3.0.0",
       "link": "probit",
       "trained_at": "2026-12-20T04:26:39.748404Z",
@@ -40,9 +44,30 @@
     }
   },
   "all_versions": {
+    "regseason_v7": {
+      "path": "regseason_v7.json",
+      "kind": "nba_regseason_v6",
+      "model_family": "nba_regseason_v7",
+      "version": "7.0.0",
+      "link": "logit",
+      "trained_at": "2026-12-20T08:03:48.627246Z",
+      "sha256": "57fa51f19cf25d710bac64dac8d0bf3c5b083331caa745918b8fabc774a8de2d",
+      "file_sha256": "307e2dd7f317fff6edd0ddd95a685ee709be952b28d61cae8936813f7180cbf3"
+    },
+    "regseason_v7_market": {
+      "path": "regseason_v7_market.json",
+      "kind": "nba_regseason_v6_market",
+      "model_family": "nba_regseason_v7_market",
+      "version": "7.0.0",
+      "link": "logit",
+      "trained_at": "2026-12-20T08:03:48.635683Z",
+      "sha256": "4ba79a8a58ad50e6f4b10f958e349861b6221fc58fe674a26bee87bced5c9b7a",
+      "file_sha256": "0d53813e9b5878f32aad66d4b5e6a8bddc652beb293504ad99a551b1e37c6e0e"
+    },
     "regseason_v6": {
       "path": "regseason_v6.json",
       "kind": "nba_regseason_v6",
+      "model_family": "nba_regseason_v6",
       "version": "6.0.0",
       "link": "logit",
       "trained_at": "2026-12-20T05:43:27.242729Z",
@@ -52,6 +77,7 @@
     "regseason_v6_market": {
       "path": "regseason_v6_market.json",
       "kind": "nba_regseason_v6_market",
+      "model_family": "nba_regseason_v6_market",
       "version": "6.0.0",
       "link": "logit",
       "trained_at": "2026-12-20T05:43:27.251246Z",
@@ -61,6 +87,7 @@
     "regseason_v5": {
       "path": "regseason_v5.json",
       "kind": "nba_regseason_v5",
+      "model_family": "nba_regseason_v5",
       "version": "5.0.0",
       "link": "logit",
       "trained_at": "2026-12-20T04:20:38.941739Z",
@@ -70,6 +97,7 @@
     "regseason_v4": {
       "path": "regseason_v4.json",
       "kind": "nba_regseason_v4",
+      "model_family": "nba_regseason_v4",
       "version": "4.0.0",
       "link": "logit",
       "trained_at": "2026-12-20T04:36:28.567309Z",
@@ -79,6 +107,7 @@
     "regseason_v3": {
       "path": "regseason_v3.json",
       "kind": "nba_regseason_v3",
+      "model_family": "nba_regseason_v3",
       "version": "3.0.0",
       "link": "logit",
       "trained_at": "2026-12-20T04:17:56.219782Z",
@@ -88,6 +117,7 @@
     "regseason_v2": {
       "path": "regseason_v2.json",
       "kind": "nba_regseason_v2",
+      "model_family": "nba_regseason_v2",
       "version": "2.0.0",
       "link": "logit",
       "trained_at": "2026-12-20T03:20:11.156463Z",
@@ -97,15 +127,27 @@
     "regseason_v1": {
       "path": "regseason_v1.json",
       "kind": "nba_regseason_v1",
+      "model_family": "nba_regseason_v1",
       "version": "1.0.0",
       "link": "t20",
       "trained_at": "2026-12-20T01:37:47.309111Z",
       "sha256": "4dbef8d65432bfc5766d8db90eaa095c9467a317a9c19cbc3de21db341ba718b",
       "file_sha256": "f3a888026af4b33da67b0fcbbada03270f269d92eabee6665b6423042c59ae19"
     },
+    "playoffs_v4": {
+      "path": "playoffs_v4.json",
+      "kind": "nba_playoffs_v3",
+      "model_family": "nba_playoffs_v4",
+      "version": "4.0.0",
+      "link": "logit",
+      "trained_at": "2026-12-20T07:35:18.000854Z",
+      "sha256": "84e7f12b10f131fc8b6ddbfee13f39f378b6b5e9f631ba61b4029a07e148dca8",
+      "file_sha256": "3209ca1b83786248249f84e3ab86aebb9c49826eb8d9e0fb090fc44b7c12e0d0"
+    },
     "playoffs_v3": {
       "path": "playoffs_v3.json",
       "kind": "nba_playoffs_v3",
+      "model_family": "nba_playoffs_v3",
       "version": "3.0.0",
       "link": "logit",
       "trained_at": "2026-12-20T04:53:48.933441Z",
@@ -115,6 +157,7 @@
     "playoffs_v2": {
       "path": "playoffs_v2.json",
       "kind": "nba_playoffs_v2",
+      "model_family": "nba_playoffs_v2",
       "version": "2.0.0",
       "link": "logit",
       "trained_at": "2026-12-20T03:36:16.743370Z",
@@ -124,6 +167,7 @@
     "playoffs_v1": {
       "path": "playoffs_v1.json",
       "kind": "nba_playoffs_v1",
+      "model_family": "nba_playoffs_v1",
       "version": "1.0.0",
       "link": "logit",
       "trained_at": "2026-12-20T01:45:20.252505Z",
@@ -133,6 +177,7 @@
     "live_48m_v3": {
       "path": "live_48m_v3.json",
       "kind": "nba_live_48m_v3",
+      "model_family": "nba_live_48m_v3",
       "version": "3.0.0",
       "link": "probit",
       "trained_at": "2026-12-20T04:26:39.748404Z",
@@ -142,6 +187,7 @@
     "live_48m_v2": {
       "path": "live_48m_v2.json",
       "kind": "nba_live_48m_v2",
+      "model_family": "nba_live_48m_v2",
       "version": "2.0.0",
       "link": "probit",
       "trained_at": "2026-12-20T03:36:24.377189Z",
@@ -151,6 +197,7 @@
     "live_48m_v1": {
       "path": "live_48m_v1.json",
       "kind": "nba_live_48m_v1",
+      "model_family": "nba_live_48m_v1",
       "version": "1.0.0",
       "link": "probit",
       "trained_at": "2026-12-20T01:45:23.607307Z",
@@ -162,6 +209,7 @@
     "regseason": {
       "path": "regseason_v1.json",
       "kind": "nba_regseason_v1",
+      "model_family": "nba_regseason_v1",
       "version": "1.0.0",
       "link": "t20",
       "trained_at": "2026-12-20T01:37:47.309111Z",
@@ -171,6 +219,7 @@
     "playoffs": {
       "path": "playoffs_v1.json",
       "kind": "nba_playoffs_v1",
+      "model_family": "nba_playoffs_v1",
       "version": "1.0.0",
       "link": "logit",
       "trained_at": "2026-12-20T01:45:20.252505Z",
@@ -180,6 +229,7 @@
     "live_48m": {
       "path": "live_48m_v1.json",
       "kind": "nba_live_48m_v1",
+      "model_family": "nba_live_48m_v1",
       "version": "1.0.0",
       "link": "probit",
       "trained_at": "2026-12-20T01:45:23.607307Z",
@@ -191,8 +241,10 @@
     "path": "decision_tree_80.json",
     "kind": "nba_decision_tree_80",
     "version": "6.0.0",
-    "trained_at": "2026-12-20T05:43:27.316875Z",
-    "sha256": "ea48d6d49e2e80f027b06d7eafe5a4f028758a689f779d47b7a5af6f84525194",
-    "file_sha256": "b2a28d2c808c071caee3480c2d273e148baa0a79c03215cb11aada74dcbfa28b"
+    "v7_version": "7.0.0",
+    "rules_revision": 2,
+    "trained_at": "2026-12-20T08:04:04.374171Z",
+    "sha256": "48c8c5dc2c47a51719cd41df525f36d4763841222338bca49d51785a99d88fc0",
+    "file_sha256": "9d25c8a22b4e6313e5074faba0d727621f13f8ffb44e9e6ab23f07e0a9919175"
   }
 }

@@ -35,9 +35,11 @@ from api.shared.contracts import (
 from api.shared.decision_tier_helpers import evaluate_series_decision_tier
 from api.shared.inference_service import _build_matchup_context, _score_artifact, _score_baseline, apply_link
 from api.shared.storage import INJURY_WEIGHTS, LocalStorageService, get_storage
+from api.shared.storage_v7_helpers import format_model_version
 from ml.playoff_model import score_playoff_features
 from ml.series_sim_helpers import (
     DEFAULT_PLAYOFFS_V3_ARTIFACT_PATH,
+    DEFAULT_PLAYOFFS_V4_ARTIFACT_PATH,
     DEFAULT_SIGMA_SERIES,
     DEFAULT_ZIGZAG_LOGIT_SHIFT,
     SERIES_HOSTS,
@@ -62,6 +64,7 @@ DEFAULT_SCHEDULE_2027_PATH = REPO_ROOT / "data" / "raw" / "canonical_schedule_20
 
 __all__ = [
     "DEFAULT_PLAYOFFS_V3_ARTIFACT_PATH",
+    "DEFAULT_PLAYOFFS_V4_ARTIFACT_PATH",
     "DEFAULT_SIGMA_SERIES",
     "DEFAULT_ZIGZAG_LOGIT_SHIFT",
     "SERIES_HOSTS",
@@ -86,9 +89,9 @@ def _score_single_game_with_artifact(
         if req.mode == "playoffs":
             feats = _augment_playoff_features(home_prof, away_prof, req, ctx)
             prob_h, spread_h, _ = score_playoff_features(artifact, feats, neutral=req.neutral)
-            return prob_h, spread_h, f"{artifact.kind}:{artifact.version}", ctx
+            return prob_h, spread_h, format_model_version(artifact, "playoffs"), ctx
         z_cal, spread_h, _, _, _ = _score_artifact(artifact, ctx, req.mode, neutral=req.neutral)
-        return apply_link(z_cal, artifact.link), spread_h, f"{artifact.kind}:{artifact.version}", ctx
+        return apply_link(z_cal, artifact.link), spread_h, format_model_version(artifact, req.mode), ctx
 
     z_b, spread_b, _, _, _ = _score_baseline(ctx, req.mode, neutral=req.neutral)
     return apply_link(z_b, "probit"), spread_b, f"nba_{req.mode}_baseline_v1", ctx
@@ -180,9 +183,9 @@ def predict_series_response(
 
     po_meta = (art.metadata if art is not None and isinstance(art.metadata, dict) else {}) or {}
     if "series_decision_tiers" not in po_meta:
-        v3_art = _load_preferred_playoffs_artifact(st, version="v3")
-        if v3_art is not None and isinstance(v3_art.metadata, dict):
-            po_meta = v3_art.metadata
+        champ_art = _load_preferred_playoffs_artifact(st, version="v4") or _load_preferred_playoffs_artifact(st, version="v3")
+        if champ_art is not None and isinstance(champ_art.metadata, dict):
+            po_meta = champ_art.metadata
 
     stint_top7_diff = float(ctx_hl["features"].get("stint_top7_rapm_diff", 0.0))
     decision_tier = evaluate_series_decision_tier(
@@ -223,7 +226,7 @@ def _build_playoff_pairwise_matrices(
     p_series = np.full((n, n), 0.5, dtype=np.float64)
     zigzag_shift = _get_zigzag_shift(playoffs_art)
     sigma_series = _get_sigma_series(playoffs_art)
-    model_version = f"{playoffs_art.kind}:{playoffs_art.version}" if playoffs_art else "nba_playoffs_baseline_v1"
+    model_version = format_model_version(playoffs_art, "playoffs")
 
     rem_f = max(0.0, min(1.0, float(rem_season_frac)))
     heal_frac = min(0.95, rem_f * 1.50)
@@ -265,6 +268,7 @@ def _build_playoff_pairwise_matrices(
             feats["top2_par_diff"] = po_top2_par[hi] - po_top2_par[aj]
             feats["prev_winner_home"] = 0.0
             feats["prior_round_games_g12_diff"] = 0.0
+            feats["series_prev_3p_lg_luck_diff"] = 0.0
             if rem_f > 0.0:
                 inj_adj = 0.85 * (po_missing_par[aj] - po_missing_par[hi])
                 feats["active_par_diff"] = po_active_par[hi] - po_active_par[aj]

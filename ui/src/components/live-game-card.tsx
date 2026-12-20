@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp, Lock } from 'lucide-react'
 import { getLiveGameDetail } from '@/lib/api'
 import type { LiveGameRow } from '@/lib/types'
 import {
@@ -15,14 +15,20 @@ import {
   SteamBadge,
   TeamDot,
 } from '@/components/ui'
+import {
+  WinProbSparkline,
+  type WinProbSample,
+} from '@/components/win-prob-sparkline'
 
 export function LiveGameCard({
   game,
+  trajectory,
   expanded,
   onToggleExpand,
   onLoadCalc,
 }: {
   game: LiveGameRow
+  trajectory?: WinProbSample[]
   expanded: boolean
   onToggleExpand: () => void
   onLoadCalc: () => void
@@ -70,6 +76,15 @@ export function LiveGameCard({
         </div>
 
         <div className="flex items-center gap-2">
+          {game.pretip_locked && (
+            <span
+              title="Pre-tip anchor frozen before tipoff"
+              className="inline-flex items-center gap-1 rounded-sm border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400"
+            >
+              <Lock className="h-2.5 w-2.5" />
+              <span>Pre-Tip</span>
+            </span>
+          )}
           <SteamBadge steam={game.steam} />
           <span className="font-mono text-[11px] tabular-nums text-fg-muted">
             Pre {fmtSpread(game.pregame_spread_home, homeAbbr, awayAbbr)}
@@ -125,7 +140,7 @@ export function LiveGameCard({
           </div>
         </div>
 
-        {/* Pre-game vs Live Win-Prob Bar with Pre-game Tick Marker */}
+        {/* Pre-game vs Live Win-Prob Bar + Trajectory Sparkline */}
         <div className="pt-2">
           <ProbSplitBar
             leftProb={game.live.win_prob_away}
@@ -141,6 +156,16 @@ export function LiveGameCard({
             </span>
             <span>{homeAbbr}</span>
           </div>
+
+          <WinProbSparkline
+            samples={trajectory}
+            pregameProbHome={game.pregame_prob_home}
+            currentProbHome={game.live.win_prob_home}
+            homeAbbr={homeAbbr}
+            awayAbbr={awayAbbr}
+            pretipLocked={game.pretip_locked}
+            state={game.state}
+          />
         </div>
       </div>
 

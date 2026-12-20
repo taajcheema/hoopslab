@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, ArrowUpDown, Search } from 'lucide-react'
+import { ArrowRight, ArrowUpDown, Lock, Search } from 'lucide-react'
 import { getRankings, getScorecard, getSlate } from '@/lib/api'
 import type { ConferenceType, ScorecardRow, TeamRankingRow } from '@/lib/types'
 import {
   cn,
+  fmtDkLineMove,
   fmtLogLoss,
   fmtNum,
   fmtPct,
+  fmtRestTag,
   fmtSigned,
   fmtSpread,
 } from '@/lib/utils'
@@ -135,7 +137,7 @@ export function HomePage() {
             <StatusDot tone="emerald" />
             <span>2026–27 LIVE</span>
             <span className="text-fg-muted">·</span>
-            <span>RegSeason v6 + Playoff v3</span>
+            <span>RegSeason v7 + Playoffs v4</span>
             {rankingsQuery.data?.as_of_date && (
               <>
                 <span className="hidden text-fg-muted sm:inline">·</span>
@@ -247,6 +249,28 @@ export function HomePage() {
                 g.steam?.market_home_prob !== null && g.steam?.market_home_prob !== undefined
                   ? (g.win_prob_home - g.steam.market_home_prob) * 100
                   : null
+              const dkMove = fmtDkLineMove(
+                g.dk_open_spread,
+                g.dk_close_spread,
+                homeAbbr,
+                awayAbbr,
+              )
+              const awayRest = fmtRestTag(g.away_rest_days, g.away_b2b)
+              const homeRest = fmtRestTag(g.home_rest_days, g.home_b2b)
+              const awayStarters = g.confirmed_starters_away ?? []
+              const homeStarters = g.confirmed_starters_home ?? []
+              const hasStarters = awayStarters.length > 0 || homeStarters.length > 0
+              const startersTooltip = hasStarters
+                ? [
+                    awayStarters.length > 0 ? `${awayAbbr}: ${awayStarters.join(', ')}` : null,
+                    homeStarters.length > 0 ? `${homeAbbr}: ${homeStarters.join(', ')}` : null,
+                    g.officials && g.officials.length > 0
+                      ? `Refs: ${g.officials.join(', ')}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' | ')
+                : undefined
 
               return (
                 <Link
@@ -254,8 +278,9 @@ export function HomePage() {
                   to={`/predict?away=${encodeURIComponent(g.away_team)}&home=${encodeURIComponent(g.home_team)}`}
                   className="group flex flex-col justify-between gap-2 bg-surface px-3.5 py-2.5 transition-colors duration-150 hover:bg-hover"
                 >
+                  {/* Top Row: Matchup + Conviction Tier / Pre-Tip Lock */}
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-[13px] font-medium text-fg">
+                    <div className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-fg">
                       <TeamDot color={g.away_color ?? awayTeam?.color} size="xs" />
                       <span className={cn(!favoredHome ? 'text-fg' : 'text-fg-secondary')}>
                         {awayAbbr}
@@ -265,22 +290,34 @@ export function HomePage() {
                       <span className={cn(favoredHome ? 'text-fg' : 'text-fg-secondary')}>
                         {homeAbbr}
                       </span>
+                      {g.is_national_tv && (
+                        <span className="rounded-sm border border-hairline bg-elevated px-1 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wider text-fg-secondary">
+                          NAT TV
+                        </span>
+                      )}
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {g.pretip_locked && (
+                        <span
+                          title="Frozen immutable pre-tip snapshot locked"
+                          className="inline-flex items-center gap-1 rounded-sm border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400"
+                        >
+                          <Lock className="h-2.5 w-2.5" />
+                          <span>Locked</span>
+                        </span>
+                      )}
                       {isHighConvictionTier(g.decision_tier) && (
                         <DecisionTierBadge decisionTier={g.decision_tier} variant="compact" />
                       )}
                       <SteamBadge steam={g.steam} />
-                      <span className="font-mono text-[11px] tabular-nums text-fg-muted">
-                        {fmtSpread(g.fair_spread_home, homeAbbr, awayAbbr)}
-                      </span>
                     </div>
                   </div>
 
+                  {/* Middle Row: Win% + Fair Margin ± σ_i */}
                   <div className="flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
                     <div className="flex items-center gap-2">
-                      <span className="text-fg">
+                      <span className="font-medium text-fg">
                         {favoredHome ? homeAbbr : awayAbbr}{' '}
                         {fmtPct(favoredHome ? g.win_prob_home : g.win_prob_away, 1)}
                       </span>
@@ -297,16 +334,56 @@ export function HomePage() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-fg-muted">
-                      {(g.away_b2b || g.home_b2b) && (
-                        <span className="text-amber-600 dark:text-amber-400">
-                          B2B
+                    <span className="text-fg-secondary">
+                      {fmtSpread(g.fair_spread_home, homeAbbr, awayAbbr)}
+                      {typeof g.sigma_margin === 'number' && !Number.isNaN(g.sigma_margin) && (
+                        <span className="ml-1 text-[10px] text-fg-muted">
+                          ±{g.sigma_margin.toFixed(1)}
                         </span>
                       )}
-                      {totalOut > 0 && (
-                        <span className="text-rose-600 dark:text-rose-400">
-                          {totalOut} OUT
+                    </span>
+                  </div>
+
+                  {/* Bottom Row: DK Open->Close Move, Rest (1d vs B2B), Starters, Injuries */}
+                  <div className="flex items-center justify-between gap-2 border-t border-hairline/60 pt-1.5 font-mono text-[10px] tabular-nums text-fg-muted">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                      {dkMove && (
+                        <span
+                          className={cn(
+                            'truncate',
+                            dkMove.moved && Math.abs(dkMove.deltaPts ?? 0) >= 1.5
+                              ? 'font-medium text-accent'
+                              : 'text-fg-secondary',
+                          )}
+                          title={dkMove.moved ? 'DraftKings Open → Close line move' : 'DraftKings closing spread'}
+                        >
+                          DK {dkMove.text}
                         </span>
+                      )}
+                      {(awayRest || homeRest) && (
+                        <span>
+                          <span className={cn(awayRest === 'B2B' && 'font-medium text-amber-600 dark:text-amber-400')}>
+                            {awayRest ?? '—'}
+                          </span>
+                          <span className="mx-0.5 opacity-60">vs</span>
+                          <span className={cn(homeRest === 'B2B' && 'font-medium text-amber-600 dark:text-amber-400')}>
+                            {homeRest ?? '—'}
+                          </span>
+                        </span>
+                      )}
+                      {hasStarters && (
+                        <span title={startersTooltip} className="text-fg-secondary">
+                          {awayStarters.length}/{homeStarters.length} ST
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {!awayRest && !homeRest && (g.away_b2b || g.home_b2b) && (
+                        <span className="text-amber-600 dark:text-amber-400">B2B</span>
+                      )}
+                      {totalOut > 0 && (
+                        <span className="text-rose-600 dark:text-rose-400">{totalOut} OUT</span>
                       )}
                       <ArrowRight className="h-3 w-3 opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
                     </div>

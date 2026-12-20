@@ -504,14 +504,18 @@ def run_daily_collect(
     upcoming_map = build_upcoming_schedules(sched_s, max_games=10)
     recent_dates_map = _collect_recent_game_dates(games_s, team_slugs, [yesterday_sb, scoreboard_payload])
 
-    # Overlay exact v2..v6 + Playoffs v3 PIT team scalars when canonical history Parquet exists
+    # Overlay exact v2..v7b PIT team scalars when canonical history Parquet exists
     v2_map: Dict[str, Dict[str, Any]] = {}
     v3_teams: Dict[str, Dict[str, Any]] = {}
     v4_teams: Dict[str, Dict[str, Any]] = {}
     v5_teams: Dict[str, Dict[str, Any]] = {}
     v5b_teams: Dict[str, Dict[str, Any]] = {}
+    v7a_teams: Dict[str, Dict[str, Any]] = {}
+    v7b_teams: Dict[str, Dict[str, Any]] = {}
     league_baselines: Dict[str, float] = {}
     context_baselines: Dict[str, float] = {}
+    ff_baselines: Dict[str, float] = {}
+    thesis_weights: Dict[str, Any] = {}
     exporters_ok: List[str] = []
 
     canon_games_path = raw_dir / "canonical_games.parquet"
@@ -584,6 +588,33 @@ def run_daily_collect(
         except Exception as exc:
             logger.warning("Skipping v5b context exporter: %s", exc)
 
+        try:
+            from ml.darko_rapm_pit import export_latest_team_darko_240
+
+            v7a_teams = export_latest_team_darko_240(
+                int(season), games_df=all_games, player_box_df=all_pbox,
+                injuries_by_team=injuries_payload["teams"], raw_dir=raw_dir,
+            )
+            exporters_ok.append("v7a")
+            logger.info("Computed v7a DARKO 240-min replacement scalars for %d teams", len(v7a_teams))
+        except Exception as exc:
+            logger.warning("Skipping v7a DARKO exporter: %s", exc)
+
+        try:
+            from ml.four_factors_skill_pit import export_latest_team_four_factors_v7
+
+            v7b_snap = export_latest_team_four_factors_v7(
+                int(season), games_df=all_games, player_box_df=all_pbox,
+                raw_dir=raw_dir, injuries_by_team=injuries_payload["teams"],
+            )
+            v7b_teams = v7b_snap.get("teams") or {}
+            ff_baselines = dict(v7b_snap.get("league_baselines") or {})
+            thesis_weights = dict(v7b_snap.get("thesis_lm_mov_weights") or {})
+            exporters_ok.append("v7b")
+            logger.info("Computed v7b Four-Factors Skill-MOV scalars for %d teams", len(v7b_teams))
+        except Exception as exc:
+            logger.warning("Skipping v7b Four-Factors exporter: %s", exc)
+
     standings_teams = standings_payload["teams"]
     now_iso = _utc_now_iso()
     as_of_date = str(games_s["game_date"].max()) if not games_s.empty else now_iso[:10]
@@ -638,6 +669,34 @@ def run_daily_collect(
             entry[k] = val
         for k, val in (v5b_teams.get(tid) or {}).items():
             entry[k] = val
+        v7a = v7a_teams.get(tid) or {}
+        if v7a:
+            for k, val in v7a.items():
+                if k not in ("roster", "replacement_bench", "gp", "is_b2b"):
+                    entry[k] = val
+            d_rost = sorted(
+                (r for r in (v7a.get("roster") or []) if float(r.get("base_mpg", 0.0)) >= 6.0),
+                key=lambda r: (float(r.get("darko_net", 0.0)), float(r.get("base_mpg", 0.0))),
+                reverse=True,
+            )
+            top7_w = (40.0, 38.0, 36.0, 33.0, 31.0, 24.0, 20.0)
+            entry["ms_top7_orapm"] = round(
+                sum((top7_w[idx7] / 48.0) * float(r.get("darko_orapm", 0.0)) for idx7, r in enumerate(d_rost[:7]))
+                * (float(entry.get("pace", 100.0)) / 100.0),
+                4,
+            )
+        v7b = v7b_teams.get(tid) or {}
+        if v7b:
+            for k, val in v7b.items():
+                entry[k] = val
+            lg_ft = float(ff_baselines.get("lg_ft", 0.78))
+            entry["off_orb_pct"] = v7b.get("orb_off", entry.get("orb_pct", 0.255))
+            entry["def_orb_allowed_pct"] = v7b.get("opp_orb_def", entry.get("opp_orb_pct", 0.255))
+            entry["off_ftf"] = round(float(v7b.get("ftr_off", 0.26)) * lg_ft, 6)
+            entry["def_ftf_allowed"] = round(float(v7b.get("opp_ftr_def", 0.26)) * lg_ft, 6)
+            entry["ff_factors"] = {
+                k: v7b.get(k) for k in ("ff_efg_pts100", "ff_tov_pts100", "ff_orb_pts100", "ff_ftf_pts100", "ff_skill_mov", "mov_ff_luck_resid")
+            }
         # Ensure `last_game_date` & `recent_game_dates` reflect completed yesterday/SDV games
         rec_dates = sorted(
             {d for d in (recent_dates_map.get(tid) or []) + ([entry.get("last_game_date")] if entry.get("last_game_date") else []) if d}
@@ -658,6 +717,8 @@ def run_daily_collect(
         "team_count": len(teams_stats),
         "league_baselines": league_baselines,
         "context_league_baselines": context_baselines,
+        "four_factors_baselines": ff_baselines,
+        "thesis_lm_mov_weights": thesis_weights,
         "teams": teams_stats,
     }
     stats_path = _write_json_atomic(local_payload, local_stats_path)

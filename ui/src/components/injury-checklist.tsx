@@ -2,6 +2,10 @@ import { useMemo } from 'react'
 import type { PlayerImpactRow } from '@/lib/types'
 import { cn, fmtSigned } from '@/lib/utils'
 import { TeamDot } from '@/components/ui'
+import {
+  DarkoTeamReplacementRow,
+  type DarkoTeamInfo,
+} from '@/components/predict-v7-panels'
 
 export function InjuryChecklistPanel({
   title,
@@ -10,6 +14,7 @@ export function InjuryChecklistPanel({
   overrides,
   onToggle,
   isLoading,
+  darkoInfo,
 }: {
   title: string
   color?: string
@@ -17,6 +22,7 @@ export function InjuryChecklistPanel({
   overrides: Record<string, boolean>
   onToggle: (player: PlayerImpactRow) => void
   isLoading: boolean
+  darkoInfo?: DarkoTeamInfo | null
 }) {
   const sorted = useMemo(() => {
     return [...players].sort((a, b) => {
@@ -48,6 +54,8 @@ export function InjuryChecklistPanel({
           {outParSum > 0 ? `-${outParSum.toFixed(1)} PAR out` : 'Full strength'}
         </span>
       </div>
+
+      <DarkoTeamReplacementRow info={darkoInfo} />
 
       {isLoading && sorted.length === 0 ? (
         <div className="space-y-2 p-3.5">

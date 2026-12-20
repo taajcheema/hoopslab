@@ -21,6 +21,7 @@ from ml.playoff_model import (
 logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_PLAYOFFS_V4_ARTIFACT_PATH = REPO_ROOT / "data" / "models" / "playoffs_v4.json"
 DEFAULT_PLAYOFFS_V3_ARTIFACT_PATH = REPO_ROOT / "data" / "models" / "playoffs_v3.json"
 
 # NBA Best-of-7 2-2-1-1-1 hosting pattern (Games 1..7)
@@ -75,12 +76,12 @@ def _get_sigma_series(artifact: Optional[ModelArtifact]) -> float:
 def _load_preferred_playoffs_artifact(
     storage: LocalStorageService, version: Optional[str] = None
 ) -> Optional[ModelArtifact]:
-    """Load playoffs artifact (`playoffs_v3` default -> `v2` -> `v1`), honoring explicit `version`."""
+    """Load playoffs artifact (`playoffs_v4` default -> `v3` -> `v2` -> `v1`), honoring explicit `version`."""
     if version:
         art = storage.load_model_artifact("playoffs", version=version)
         if art is not None:
             return art
-    for fname in ("playoffs_v3.json", "playoffs_v2.json", "playoffs_v1.json"):
+    for fname in ("playoffs_v4.json", "playoffs_v3.json", "playoffs_v2.json", "playoffs_v1.json"):
         cand = storage.models_dir / fname
         art = load_playoff_artifact(cand)
         if art is not None:
@@ -89,7 +90,8 @@ def _load_preferred_playoffs_artifact(
     if art is not None:
         return art
     return (
-        load_playoff_artifact(DEFAULT_PLAYOFFS_V3_ARTIFACT_PATH)
+        load_playoff_artifact(DEFAULT_PLAYOFFS_V4_ARTIFACT_PATH)
+        or load_playoff_artifact(DEFAULT_PLAYOFFS_V3_ARTIFACT_PATH)
         or load_playoff_artifact(DEFAULT_PLAYOFFS_V2_ARTIFACT_PATH)
         or load_playoff_artifact(DEFAULT_PLAYOFFS_V1_ARTIFACT_PATH)
     )
@@ -98,12 +100,12 @@ def _load_preferred_playoffs_artifact(
 def _load_preferred_regseason_artifact(
     storage: LocalStorageService, version: Optional[str] = None
 ) -> Optional[ModelArtifact]:
-    """Load regular-season artifact (`regseason_v6` default -> `v2` -> `v1`), honoring `version`."""
+    """Load regular-season artifact (`regseason_v7` default -> `v6` -> `v2` -> `v1`), honoring `version`."""
     if version:
         art = storage.load_model_artifact("regseason", version=version)
         if art is not None:
             return art
-    for fname in ("regseason_v6.json", "regseason_v2.json", "regseason_v1.json"):
+    for fname in ("regseason_v7.json", "regseason_v6.json", "regseason_v2.json", "regseason_v1.json"):
         cand = storage.models_dir / fname
         if cand.is_file():
             try:
@@ -267,6 +269,7 @@ def _augment_playoff_features(
     pr_diff = float(getattr(req, "prior_round_games_diff", 0.0))
     feats["prior_round_games_diff"] = pr_diff
     feats["prior_round_games_g12_diff"] = pr_diff if gnum <= 2 else 0.0
+    feats["series_prev_3p_lg_luck_diff"] = float(getattr(req, "series_prev_3p_lg_luck_diff", 0.0))
     return feats
 
 

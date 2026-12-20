@@ -23,8 +23,56 @@ from api.shared.storage import get_storage
 
 router = APIRouter()
 
-_FROZEN_V6_ALIASES = {None, "v6", "regseason_v6", "nba_regseason_v6"}
+_FROZEN_V7_ALIASES = {None, "v7", "regseason_v7", "nba_regseason_v7"}
+_FROZEN_V7_MKT_ALIASES = {"v7_market", "regseason_v7_market", "nba_regseason_v7_market"}
+_FROZEN_V6_ALIASES = {"v6", "regseason_v6", "nba_regseason_v6"}
 _FROZEN_V6_MKT_ALIASES = {"v6_market", "regseason_v6_market", "nba_regseason_v6_market"}
+
+
+def _extract_starter_names(
+    enr: Optional[Dict[str, Any]], frozen: Optional[Dict[str, Any]], team_id: str
+) -> list[str]:
+    """Return confirmed starter display names for `team_id` from enrichment or frozen pre-tip record."""
+    for src in (enr, frozen):
+        if not isinstance(src, dict):
+            continue
+        eff_t = (src.get("effective_injuries") or {}).get(team_id)
+        raw_list = None
+        if isinstance(eff_t, dict) and eff_t.get("confirmed_starters"):
+            raw_list = eff_t["confirmed_starters"]
+        elif isinstance(src.get("confirmed_starters"), dict) and src["confirmed_starters"].get(team_id):
+            raw_list = src["confirmed_starters"][team_id]
+        elif isinstance(src.get("starters"), dict) and src["starters"].get(team_id):
+            raw_list = src["starters"][team_id]
+        if isinstance(raw_list, list) and raw_list:
+            names: list[str] = []
+            for item in raw_list:
+                if isinstance(item, str) and item.strip():
+                    names.append(item.strip())
+                elif isinstance(item, dict) and not item.get("did_not_play"):
+                    nm = str(item.get("name") or item.get("displayName") or "").strip()
+                    if nm:
+                        names.append(nm)
+            if names:
+                return names[:5]
+    return []
+
+
+def _select_frozen_prediction(preds: Dict[str, Any], ver_clean: Optional[str]) -> Optional[Dict[str, Any]]:
+    """Select the requested frozen prediction block (`v7` default, `v7_market`, `v6`, `v6_market`)."""
+    if ver_clean in _FROZEN_V7_ALIASES:
+        cand = preds.get("v7") or preds.get("v6")
+        return cand if isinstance(cand, dict) else None
+    if ver_clean in _FROZEN_V7_MKT_ALIASES:
+        cand = preds.get("v7_market") or preds.get("v7") or preds.get("v6_market") or preds.get("v6")
+        return cand if isinstance(cand, dict) else None
+    if ver_clean in _FROZEN_V6_ALIASES:
+        cand = preds.get("v6")
+        return cand if isinstance(cand, dict) else None
+    if ver_clean in _FROZEN_V6_MKT_ALIASES:
+        cand = preds.get("v6_market") or preds.get("v6")
+        return cand if isinstance(cand, dict) else None
+    return None
 
 
 @router.post("/predictions", response_model=PredictionResponse)
@@ -36,7 +84,7 @@ async def create_prediction(request: PredictionRequest) -> PredictionResponse:
 @router.get("/predictions/slate", response_model=SlateResponse)
 async def get_todays_slate(
     mode: ModeType = Query(default="regseason", description="Scoring mode: regseason or playoffs"),
-    model_version: Optional[str] = Query(default=None, description="Optional explicit model version (e.g. v6, v6_market, v2)"),
+    model_version: Optional[str] = Query(default=None, description="Optional explicit model version (e.g. v7, v7_market, v6, v2)"),
 ) -> SlateResponse:
     """Return today's NBA slate with dynamic rest/B2B, game-specific injuries, DK lines, and locked pre-tip odds."""
     storage = get_storage()
@@ -86,56 +134,59 @@ async def get_todays_slate(
 
         pretip_locked = bool(frozen and frozen.get("pretip_locked"))
         neutral = bool(ctx_src.get("neutral_site", False))
+        starters_home = _extract_starter_names(enr, frozen, home_id)
+        starters_away = _extract_starter_names(enr, frozen, away_id)
 
         served_frozen = False
         if is_started and frozen and mode == "regseason" and isinstance(frozen.get("predictions"), dict):
             preds = frozen["predictions"]
-            want_mkt = ver_clean in _FROZEN_V6_MKT_ALIASES
-            want_v6 = ver_clean in _FROZEN_V6_ALIASES
-            if want_v6 or want_mkt:
-                chosen = (preds.get("v6_market") if want_mkt and preds.get("v6_market") else preds.get("v6"))
-                if isinstance(chosen, dict) and chosen.get("win_prob_home") is not None:
-                    locked_steam = build_locked_steam_signal(frozen.get("kalshi"))
-                    eff_inj = frozen.get("effective_injuries") or {}
-                    h_inj_cnt = len(eff_inj.get(home_id) or []) if isinstance(eff_inj.get(home_id), list) else 0
-                    a_inj_cnt = len(eff_inj.get(away_id) or []) if isinstance(eff_inj.get(away_id), list) else 0
-                    v6_block = preds.get("v6") or {}
-                    slate_rows.append(
-                        SlateGameRow(
-                            event_id=g.event_id,
-                            state=g.state,
-                            status_detail=g.status_detail,
-                            start_time=g.start_time,
-                            home_team=home_id,
-                            away_team=away_id,
-                            home_abbr=hp["abbr"],
-                            away_abbr=ap["abbr"],
-                            home_name=hp["name"],
-                            away_name=ap["name"],
-                            home_color=hp["color"],
-                            away_color=ap["color"],
-                            win_prob_home=float(chosen["win_prob_home"]),
-                            win_prob_away=float(chosen["win_prob_away"]),
-                            fair_spread_home=round(float(chosen["fair_spread_home"]), 2),
-                            injury_adj_pts=round(float(v6_block.get("injury_adj_pts", 0.0)), 2),
-                            home_b2b=h_b2b,
-                            away_b2b=a_b2b,
-                            home_rest_days=h_rest,
-                            away_rest_days=a_rest,
-                            is_national_tv=is_nat_tv,
-                            dk_open_spread=dk_fields["dk_open_spread"],
-                            dk_close_spread=dk_fields["dk_close_spread"],
-                            dk_implied_home_prob=dk_fields["dk_implied_home_prob"],
-                            pretip_locked=True,
-                            officials=officials,
-                            home_injury_count=h_inj_cnt,
-                            away_injury_count=a_inj_cnt,
-                            steam=locked_steam,
-                            decision_tier=preds.get("decision_tier"),
-                            model_version=str(chosen.get("model_version") or "nba_regseason_v6:frozen"),
-                        )
+            chosen = _select_frozen_prediction(preds, ver_clean)
+            if isinstance(chosen, dict) and chosen.get("win_prob_home") is not None:
+                locked_steam = build_locked_steam_signal(frozen.get("kalshi"))
+                eff_inj = frozen.get("effective_injuries") or {}
+                h_inj_cnt = len(eff_inj.get(home_id) or []) if isinstance(eff_inj.get(home_id), list) else 0
+                a_inj_cnt = len(eff_inj.get(away_id) or []) if isinstance(eff_inj.get(away_id), list) else 0
+                base_block = preds.get("v7") or preds.get("v6") or {}
+                sig_val = chosen.get("sigma_margin") if chosen.get("sigma_margin") is not None else base_block.get("sigma_margin")
+                slate_rows.append(
+                    SlateGameRow(
+                        event_id=g.event_id,
+                        state=g.state,
+                        status_detail=g.status_detail,
+                        start_time=g.start_time,
+                        home_team=home_id,
+                        away_team=away_id,
+                        home_abbr=hp["abbr"],
+                        away_abbr=ap["abbr"],
+                        home_name=hp["name"],
+                        away_name=ap["name"],
+                        home_color=hp["color"],
+                        away_color=ap["color"],
+                        win_prob_home=float(chosen["win_prob_home"]),
+                        win_prob_away=float(chosen["win_prob_away"]),
+                        fair_spread_home=round(float(chosen["fair_spread_home"]), 2),
+                        sigma_margin=round(float(sig_val), 3) if sig_val is not None else None,
+                        injury_adj_pts=round(float(base_block.get("injury_adj_pts", 0.0)), 2),
+                        home_b2b=h_b2b,
+                        away_b2b=a_b2b,
+                        home_rest_days=h_rest,
+                        away_rest_days=a_rest,
+                        is_national_tv=is_nat_tv,
+                        dk_open_spread=dk_fields["dk_open_spread"],
+                        dk_close_spread=dk_fields["dk_close_spread"],
+                        dk_implied_home_prob=dk_fields["dk_implied_home_prob"],
+                        pretip_locked=True,
+                        officials=officials,
+                        confirmed_starters_home=starters_home,
+                        confirmed_starters_away=starters_away,
+                        home_injury_count=h_inj_cnt,
+                        away_injury_count=a_inj_cnt,
+                        steam=locked_steam,
+                        decision_tier=preds.get("decision_tier"),
+                        model_version=str(chosen.get("model_version") or "nba_regseason_v7:frozen"),
                     )
-                    served_frozen = True
+                )
+                served_frozen = True
 
         if served_frozen:
             continue
@@ -200,6 +251,7 @@ async def get_todays_slate(
                 win_prob_home=pred.win_prob_home,
                 win_prob_away=pred.win_prob_away,
                 fair_spread_home=round(pred.fair_spread_home, 2),
+                sigma_margin=round(pred.sigma_margin, 3),
                 injury_adj_pts=round(pred.injury_adj_pts, 2),
                 home_b2b=h_b2b,
                 away_b2b=a_b2b,
@@ -211,6 +263,8 @@ async def get_todays_slate(
                 dk_implied_home_prob=dk_fields["dk_implied_home_prob"],
                 pretip_locked=pretip_locked,
                 officials=officials,
+                confirmed_starters_home=starters_home,
+                confirmed_starters_away=starters_away,
                 home_injury_count=len(pred.home_injuries),
                 away_injury_count=len(pred.away_injuries),
                 steam=pred.steam,

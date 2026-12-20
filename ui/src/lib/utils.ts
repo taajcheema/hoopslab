@@ -123,6 +123,16 @@ export function fmtFeatureLabel(key: string): string {
     tov_diff: 'Turnover Rate Diff',
     orb_diff: 'Off. Rebound Diff',
     ftr_diff: 'Free Throw Rate Diff',
+    non_gt_adj_ortg_diff: 'Non-GT Adj. ORtg Diff',
+    roster_true_ft_skill_diff: 'Roster True FT% Skill',
+    repl_savings_shrunk_damped_diff: 'DARKO Bench Repl. Savings',
+    team_repl_o_diff: 'DARKO Team Repl. Offense',
+    darko_lineup_upgrade_diff: 'DARKO 240m Lineup Upgrade',
+    orb_collision_diff: 'ORB Collision Edge',
+    ftf_collision_diff: 'FT Rate Collision Edge',
+    adj_xnet_diff: 'Spatial Adj. xNet Diff',
+    series_prev_3p_lg_luck_diff: 'Series Prev-Game 3P Luck',
+    ms_top7_orapm_diff: 'Multi-Season Top-7 O-RAPM',
   }
   if (map[key]) return map[key]
   return key
@@ -132,4 +142,66 @@ export function fmtFeatureLabel(key: string): string {
 
 export function clamp(val: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, val))
+}
+
+export function fmtSigmaRegime(
+  sigmaMargin?: number | null,
+  sigmaRatio?: number | null,
+): { label: string; tone: 'low' | 'normal' | 'high' } {
+  const ratio =
+    typeof sigmaRatio === 'number' && !Number.isNaN(sigmaRatio)
+      ? sigmaRatio
+      : typeof sigmaMargin === 'number' && !Number.isNaN(sigmaMargin)
+        ? sigmaMargin / 13.52
+        : 1.0
+  if (ratio <= 0.965) return { label: 'Low Volatility', tone: 'low' }
+  if (ratio >= 1.035) return { label: 'High Volatility', tone: 'high' }
+  return { label: 'Normal Volatility', tone: 'normal' }
+}
+
+function fmtHomeVegasLine(homeMargin: number): string {
+  if (Math.abs(homeMargin) < 0.05) return 'PK'
+  const line = -homeMargin
+  return `${line > 0 ? '+' : ''}${line.toFixed(1)}`
+}
+
+export function fmtDkLineMove(
+  openHomeMargin?: number | null,
+  closeHomeMargin?: number | null,
+  homeAbbr?: string,
+  awayAbbr?: string,
+): { text: string; moved: boolean; deltaPts: number | null } | null {
+  const hasOpen = typeof openHomeMargin === 'number' && !Number.isNaN(openHomeMargin)
+  const hasClose = typeof closeHomeMargin === 'number' && !Number.isNaN(closeHomeMargin)
+  if (!hasOpen && !hasClose) return null
+  if (hasOpen && hasClose) {
+    const delta = closeHomeMargin - openHomeMargin
+    if (Math.abs(delta) >= 0.25) {
+      const prefix = homeAbbr ? `${homeAbbr} ` : ''
+      return {
+        text: `${prefix}${fmtHomeVegasLine(openHomeMargin)} → ${fmtHomeVegasLine(closeHomeMargin)}`,
+        moved: true,
+        deltaPts: delta,
+      }
+    }
+    return {
+      text: fmtSpread(closeHomeMargin, homeAbbr, awayAbbr),
+      moved: false,
+      deltaPts: 0,
+    }
+  }
+  const single = (hasClose ? closeHomeMargin : openHomeMargin) as number
+  return {
+    text: fmtSpread(single, homeAbbr, awayAbbr),
+    moved: false,
+    deltaPts: null,
+  }
+}
+
+export function fmtRestTag(restDays?: number | null, isB2b?: boolean): string | null {
+  if (isB2b || restDays === 0) return 'B2B'
+  if (typeof restDays === 'number' && !Number.isNaN(restDays)) {
+    return restDays >= 3 ? '3d+' : `${restDays}d`
+  }
+  return null
 }

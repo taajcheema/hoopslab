@@ -7,10 +7,11 @@ export function StatusDot({
   tone = 'emerald',
   className,
 }: {
-  tone?: 'emerald' | 'amber' | 'rose' | 'blue' | 'muted'
+  tone?: 'teal' | 'emerald' | 'amber' | 'rose' | 'blue' | 'muted'
   className?: string
 }) {
   const toneClass = {
+    teal: 'bg-teal-500',
     emerald: 'bg-emerald-500',
     amber: 'bg-amber-500',
     rose: 'bg-rose-500',

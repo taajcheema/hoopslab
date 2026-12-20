@@ -37,6 +37,30 @@ function isChampionKey(rowKey: string, ...champKeys: Array<string | undefined>):
   })
 }
 
+function fmtMarginErr(val: number | null | undefined): string {
+  if (val === null || val === undefined || Number.isNaN(val)) return '—'
+  return val.toFixed(2)
+}
+
+function getRowMae(row: {
+  margin_mae?: number | null
+  pooled_mae?: number | null
+  cv_mae?: number | null
+  ho26_mae?: number | null
+}): number | null {
+  const v = row.margin_mae ?? row.pooled_mae ?? row.cv_mae ?? row.ho26_mae
+  return typeof v === 'number' && !Number.isNaN(v) ? v : null
+}
+
+function getRowRmse(row: {
+  margin_rmse?: number | null
+  pooled_rmse?: number | null
+  cv_rmse?: number | null
+}): number | null {
+  const v = row.margin_rmse ?? row.pooled_rmse ?? row.cv_rmse
+  return typeof v === 'number' && !Number.isNaN(v) ? v : null
+}
+
 export function RegSeasonLadderTable({
   rows,
   layer1,
@@ -54,19 +78,20 @@ export function RegSeasonLadderTable({
   const bestCv = minMetric(rows.map((r) => r.cv_ll))
   const bestOos = minMetric(rows.map((r) => r.oos27_ll))
   const bestPooled = minMetric(rows.map((r) => r.pooled_ll))
+  const bestMae = minMetric(rows.map((r) => getRowMae(r)))
 
   return (
     <section className="overflow-hidden rounded-lg border border-hairline bg-surface surface-inset">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3.5 py-2.5">
         <div>
           <h2 className="text-[13px] font-semibold text-fg">
-            Regular Season Progression Ladder (v1 → v6 + Market Hybrid)
+            Regular Season Progression Ladder (v1 → v7 + Market Hybrid)
           </h2>
           <p className="mt-0.5 font-mono text-[11px] text-fg-muted">
-            Strict rolling OOT CV (2021–25) · Frozen 2026 holdout · Unseen 2027 OOS vs Vegas / NetRtg / Elo
+            Strict rolling OOT CV (2021–25) · Frozen 2026 holdout · Unseen 2027 OOS · Margin MAE &amp; RMSE vs Vegas / NetRtg / Elo
           </p>
         </div>
-        <span className="font-mono text-[11px] text-fg-muted">Lower LL is better</span>
+        <span className="font-mono text-[11px] text-fg-muted">Lower LL / MAE is better</span>
       </div>
 
       <div className="overflow-x-auto">
@@ -76,11 +101,11 @@ export function RegSeasonLadderTable({
               <th className="px-3.5 py-2 font-medium">Model</th>
               <th className="px-2.5 py-2 text-right font-medium">CV LL</th>
               <th className="px-2.5 py-2 text-right font-medium">CV Acc</th>
-              <th className="hidden px-2.5 py-2 text-right font-medium md:table-cell">CV AUC</th>
-              <th className="hidden px-2.5 py-2 text-right font-medium lg:table-cell">Val25 LL</th>
               <th className="px-2.5 py-2 text-right font-medium">HO26 LL</th>
               <th className="px-2.5 py-2 text-right font-medium">OOS27 LL</th>
               <th className="px-2.5 py-2 text-right font-medium">Pooled LL</th>
+              <th className="px-2.5 py-2 text-right font-medium">Margin MAE</th>
+              <th className="hidden px-2.5 py-2 text-right font-medium lg:table-cell">RMSE</th>
               <th className="px-3.5 py-2 text-right font-medium">Δ vs v1</th>
             </tr>
           </thead>
@@ -111,6 +136,9 @@ export function RegSeasonLadderTable({
                   row.pooled_ll !== null &&
                   row.pooled_ll !== undefined &&
                   Math.abs(row.pooled_ll - bestPooled) < 1e-6
+                const mae = getRowMae(row)
+                const rmse = getRowRmse(row)
+                const isBestMae = bestMae !== null && mae !== null && Math.abs(mae - bestMae) < 1e-4
                 const delta = row.delta_vs_v1
 
                 return (
@@ -154,12 +182,6 @@ export function RegSeasonLadderTable({
                     <td className="px-2.5 py-2 text-right tabular-mono text-[12px] text-fg-secondary">
                       {fmtAccPct(row.cv_acc, 1)}
                     </td>
-                    <td className="hidden px-2.5 py-2 text-right tabular-mono text-[12px] text-fg-secondary md:table-cell">
-                      {row.cv_auc !== null && row.cv_auc !== undefined ? row.cv_auc.toFixed(4) : '—'}
-                    </td>
-                    <td className="hidden px-2.5 py-2 text-right tabular-mono text-[12px] text-fg-secondary lg:table-cell">
-                      {fmtLogLoss(row.val25_ll)}
-                    </td>
                     <td className="px-2.5 py-2 text-right tabular-mono text-[12px] text-fg">
                       <span>{fmtLogLoss(row.ho26_ll)}</span>
                       {row.ho26_acc !== null && row.ho26_acc !== undefined && (
@@ -188,6 +210,17 @@ export function RegSeasonLadderTable({
                       )}
                     >
                       {fmtLogLoss(row.pooled_ll)}
+                    </td>
+                    <td
+                      className={cn(
+                        'px-2.5 py-2 text-right tabular-mono text-[12px]',
+                        isBestMae ? 'font-semibold text-accent' : 'text-fg',
+                      )}
+                    >
+                      {fmtMarginErr(mae)}
+                    </td>
+                    <td className="hidden px-2.5 py-2 text-right tabular-mono text-[12px] text-fg-secondary lg:table-cell">
+                      {fmtMarginErr(rmse)}
                     </td>
                     <td
                       className={cn(
@@ -306,16 +339,23 @@ export function PlayoffsLadderTable({
 }) {
   const bestPooled = minMetric(rows.map((r) => r.pooled_ll))
   const bestSeries = minMetric(rows.map((r) => r.series_ll))
+  const bestMae = minMetric(rows.map((r) => getRowMae(r)))
+  const hasMae = rows.some((r) => getRowMae(r) !== null)
 
   return (
     <section className="overflow-hidden rounded-lg border border-hairline bg-surface surface-inset">
-      <div className="border-b border-hairline px-3.5 py-2.5">
-        <h2 className="text-[13px] font-semibold text-fg">
-          Playoffs &amp; Best-of-7 Series Ladder (v1 → v3)
-        </h2>
-        <p className="mt-0.5 font-mono text-[11px] text-fg-muted">
-          2-2-1-1-1 exact DP · 5v5 Stint Top-7 RAPM + Half-court 3P-adj defense vs Vegas G1 / RegNet / Elo
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3.5 py-2.5">
+        <div>
+          <h2 className="text-[13px] font-semibold text-fg">
+            Playoffs &amp; Best-of-7 Series Ladder (v1 → v4)
+          </h2>
+          <p className="mt-0.5 font-mono text-[11px] text-fg-muted">
+            2-2-1-1-1 exact DP · 26f Multi-Season Stint Top-7 O-RAPM + 3P Luck Reversion + 4-Factor Collisions vs Vegas G1
+          </p>
+        </div>
+        <span className="font-mono text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400">
+          v4: 75.0% (90/120 Bo7) · -424 bps vs Vegas G1
+        </span>
       </div>
 
       <div className="overflow-x-auto">
@@ -328,6 +368,9 @@ export function PlayoffsLadderTable({
               <th className="px-2.5 py-2 text-right font-medium">HO26 LL</th>
               <th className="px-2.5 py-2 text-right font-medium">Pooled LL</th>
               <th className="px-2.5 py-2 text-right font-medium">Pooled Acc</th>
+              {hasMae && (
+                <th className="hidden px-2.5 py-2 text-right font-medium lg:table-cell">MAE</th>
+              )}
               <th className="px-2.5 py-2 text-right font-medium">Series LL</th>
               <th className="px-2.5 py-2 text-right font-medium">Series Acc</th>
               <th className="hidden px-3.5 py-2 text-right font-medium md:table-cell">Len NLL</th>
@@ -335,10 +378,10 @@ export function PlayoffsLadderTable({
           </thead>
           <tbody className="divide-y divide-hairline text-[13px]">
             {isLoading ? (
-              <SkeletonTableRows rows={5} cols={9} />
+              <SkeletonTableRows rows={5} cols={hasMae ? 10 : 9} />
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={9} className="px-3.5 py-6 text-center font-mono text-[12px] text-fg-muted">
+                <td colSpan={hasMae ? 10 : 9} className="px-3.5 py-6 text-center font-mono text-[12px] text-fg-muted">
                   No playoff ladder rows available.
                 </td>
               </tr>
@@ -355,6 +398,8 @@ export function PlayoffsLadderTable({
                   row.series_ll !== null &&
                   row.series_ll !== undefined &&
                   Math.abs(row.series_ll - bestSeries) < 1e-6
+                const mae = getRowMae(row)
+                const isBestMae = bestMae !== null && mae !== null && Math.abs(mae - bestMae) < 1e-4
 
                 return (
                   <tr
@@ -406,6 +451,16 @@ export function PlayoffsLadderTable({
                     <td className="px-2.5 py-2 text-right tabular-mono text-[12px] text-fg-secondary">
                       {fmtAccPct(row.pooled_acc, 1)}
                     </td>
+                    {hasMae && (
+                      <td
+                        className={cn(
+                          'hidden px-2.5 py-2 text-right tabular-mono text-[12px] lg:table-cell',
+                          isBestMae ? 'font-semibold text-accent' : 'text-fg-secondary',
+                        )}
+                      >
+                        {fmtMarginErr(mae)}
+                      </td>
+                    )}
                     <td
                       className={cn(
                         'px-2.5 py-2 text-right tabular-mono text-[12px]',
@@ -434,24 +489,34 @@ export function PlayoffsLadderTable({
 export function Live48mLadderTable({
   rows,
   activeLive,
+  holdNote,
   isLoading,
 }: {
   rows: ArenaLiveRow[]
   activeLive?: string
+  holdNote?: string | null
   isLoading: boolean
 }) {
-  const bestHo26 = minMetric(rows.map((r) => r.ho26_std5))
-  const bestOos = minMetric(rows.map((r) => r.oos27_std5))
+  const bestHo26 = minMetric(rows.filter((r) => !r.is_held && r.status !== 'held').map((r) => r.ho26_std5))
+  const bestOos = minMetric(rows.filter((r) => !r.is_held && r.status !== 'held').map((r) => r.oos27_std5))
+  const v4Row = rows.find((r) => r.key.includes('v4') || r.is_held || r.status === 'held')
+  const effectiveHoldNote =
+    holdNote ||
+    v4Row?.note ||
+    'Live 48m v4 candidate (Stint-RAPM + 3PA-rate heteroscedastic diffusion) beat v3 on 2025 Val (-5.0 bps) & 2027 OOS (-7.4 bps) but missed on 2026 Holdout (+9.2 bps thin-tail low-3PA comeback) — honestly held under strict zero-peeking discipline; v3 remains active champion.'
 
   return (
     <section className="overflow-hidden rounded-lg border border-hairline bg-surface surface-inset">
-      <div className="border-b border-hairline px-3.5 py-2.5">
-        <h2 className="text-[13px] font-semibold text-fg">
-          Live 48-Minute In-Game Ladder (v1 → v3)
-        </h2>
-        <p className="mt-0.5 font-mono text-[11px] text-fg-muted">
-          PowOU + Spatial xEFG + 4m Clutch Run · Standard 5-checkpoint &amp; Dense-23 2-min grids vs Brownian
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3.5 py-2.5">
+        <div>
+          <h2 className="text-[13px] font-semibold text-fg">
+            Live 48-Minute In-Game Ladder (v1 → v3 Active · v4 Honestly Held)
+          </h2>
+          <p className="mt-0.5 font-mono text-[11px] text-fg-muted">
+            PowOU + Spatial xEFG + 4m Clutch Run · Standard 5-checkpoint &amp; Dense-23 2-min grids vs Brownian
+          </p>
+        </div>
+        <span className="font-mono text-[11px] text-fg-muted">v3 Champion</span>
       </div>
 
       <div className="overflow-x-auto">
@@ -478,13 +543,16 @@ export function Live48mLadderTable({
               </tr>
             ) : (
               rows.map((row) => {
-                const isChamp = isChampionKey(row.key, activeLive)
+                const isHeld = Boolean(row.is_held || row.status === 'held')
+                const isChamp = !isHeld && isChampionKey(row.key, activeLive)
                 const isBestHo =
+                  !isHeld &&
                   bestHo26 !== null &&
                   row.ho26_std5 !== null &&
                   row.ho26_std5 !== undefined &&
                   Math.abs(row.ho26_std5 - bestHo26) < 1e-6
                 const isBestOos =
+                  !isHeld &&
                   bestOos !== null &&
                   row.oos27_std5 !== null &&
                   row.oos27_std5 !== undefined &&
@@ -496,6 +564,7 @@ export function Live48mLadderTable({
                     className={cn(
                       'transition-colors duration-150 hover:bg-hover',
                       isChamp && 'bg-accent-soft/25',
+                      isHeld && 'opacity-75',
                     )}
                   >
                     <td className="px-3.5 py-2">
@@ -503,7 +572,7 @@ export function Live48mLadderTable({
                         <span
                           className={cn(
                             'font-medium',
-                            row.is_benchmark ? 'text-fg-secondary' : 'text-fg',
+                            row.is_benchmark || isHeld ? 'text-fg-secondary' : 'text-fg',
                           )}
                         >
                           {row.label}
@@ -511,6 +580,11 @@ export function Live48mLadderTable({
                         {isChamp && (
                           <span className="font-mono text-[10px] font-medium uppercase text-accent">
                             active
+                          </span>
+                        )}
+                        {isHeld && (
+                          <span className="font-mono text-[10px] font-medium uppercase text-amber-700 dark:text-amber-400">
+                            held
                           </span>
                         )}
                         {row.is_benchmark && (
@@ -554,6 +628,14 @@ export function Live48mLadderTable({
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Honest v4 Hold Note */}
+      <div className="border-t border-hairline bg-elevated/30 px-3.5 py-2 font-mono text-[11px] text-fg-secondary">
+        <span className="mr-1.5 font-medium uppercase text-amber-700 dark:text-amber-400">
+          v4 Hold Note:
+        </span>
+        <span>{effectiveHoldNote}</span>
       </div>
     </section>
   )

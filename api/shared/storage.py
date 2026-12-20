@@ -40,6 +40,12 @@ from api.shared.storage_v6_helpers import (
     extract_v6_team_fields,
     resolve_artifact_candidates,
 )
+from api.shared.storage_v7_helpers import (
+    build_fallback_scorecard,
+    extract_four_factors_meta,
+    extract_v7_team_fields,
+    load_live_pretip_scorecard_extras,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -126,6 +132,7 @@ class LocalStorageService:
         self.get_arenas_geo()
         self.get_team_profiles()
         self.load_model_artifact("regseason")
+        self.load_model_artifact("regseason", version="v7_market")
         self.load_model_artifact("regseason", version="v6_market")
         self.load_model_artifact("playoffs")
         self.load_model_artifact("live_48m")
@@ -144,12 +151,12 @@ class LocalStorageService:
                 self.snapshots_dir / "latest_kalshi_futures.json",
                 self.snapshots_dir / "latest_espn_bpi.json",
                 self.models_dir / "manifest.json",
+                self.models_dir / "regseason_v7.json",
                 self.models_dir / "regseason_v6.json",
+                self.models_dir / "playoffs_v4.json",
                 self.models_dir / "playoffs_v3.json",
                 self.models_dir / "live_48m_v3.json",
                 self.models_dir / "decision_tree_80.json",
-                self.models_dir / "regseason_v1.json",
-                self.models_dir / "playoffs_v1.json",
             ]
         )
 
@@ -271,6 +278,10 @@ class LocalStorageService:
                     continue
         return defaults
 
+    def get_four_factors_meta(self) -> Dict[str, Any]:
+        """Return Four-Factors league baselines and thesis MOV weights."""
+        return extract_four_factors_meta(self._load_local_team_stats_raw())
+
     def get_espn_bpi_snapshot(self) -> Dict[str, Any]:
         """Load cached live ESPN BPI snapshot JSON if present."""
         raw = self._cache.load(self.snapshots_dir / "latest_espn_bpi.json", _read_json)
@@ -290,6 +301,7 @@ class LocalStorageService:
         geo = self.get_arenas_geo()
         local_raw = self._load_local_team_stats_raw()
         lg_base = self.get_league_baselines()
+        ff_lg = extract_four_factors_meta(local_raw)["league_baselines"]
         standings = parse_standings_snapshot(
             self._cache.load(self.snapshots_dir / "latest_standings.json", _read_json),
             self.resolve_team_id,
@@ -458,6 +470,14 @@ class LocalStorageService:
                     adj_net=adj_net,
                     top8=top8,
                     default_top2=default_top2,
+                    missing_par=missing_par,
+                ),
+                **extract_v7_team_fields(
+                    loc,
+                    ff_lg,
+                    adj_ortg=adj_ortg,
+                    adj_net=adj_net,
+                    top8=top8,
                     missing_par=missing_par,
                 ),
                 "kalshi_champ_pct": kalshi_futures.get(tid),
@@ -699,70 +719,24 @@ class LocalStorageService:
         )
 
     def get_scorecard(self) -> ScorecardResponse:
-        """Load forward_2027_scorecard.json or build an honest baseline ScorecardResponse."""
+        """Load forward_2027_scorecard.json (with live pre-tip ledger) or build baseline ScorecardResponse."""
+        extras = load_live_pretip_scorecard_extras(
+            self.logs_dir, self.snapshots_dir, self._cache.load, _read_json, _read_jsonl
+        )
         raw = self._cache.load(self.logs_dir / "forward_2027_scorecard.json", _read_json)
         if isinstance(raw, dict):
             try:
-                return ScorecardResponse.model_validate(raw)
+                return ScorecardResponse.model_validate({**raw, **extras})
             except Exception as exc:
                 logger.warning("Scorecard JSON failed validation, falling back: %s", exc)
 
         as_of, _ = self.get_metadata_dates()
-        reg_art = self.load_model_artifact("regseason")
-        po_art = self.load_model_artifact("playoffs")
-        live_art = self.load_model_artifact("live_48m")
-
-        def _row(art: Optional[ModelArtifact], key: str, label: str, bucket: str) -> Optional[ScorecardRow]:
-            if art is None:
-                return None
-            m = art.metrics.get(bucket) or art.metrics.get("holdout_2026") or art.metrics.get("holdout")
-            if not isinstance(m, dict) or "log_loss" not in m:
-                return None
-            return ScorecardRow(
-                key=key,
-                label=label,
-                is_benchmark=False,
-                n_games=int(m.get("n_games", 0)),
-                accuracy_pct=round(float(m.get("accuracy_pct", m.get("accuracy", 0.0) * 100.0)), 2),
-                log_loss=round(float(m["log_loss"]), 4),
-                brier=round(float(m.get("brier", 0.0)), 4),
-                delta_ll_vs_bench=(
-                    round(float(m["delta_ll_vs_bench"]), 4) if m.get("delta_ll_vs_bench") is not None else None
-                ),
-            )
-
-        reg_m = _row(reg_art, "regseason_v1", "HoopsLab RegSeason v1", "holdout_2026")
-        reg_rows = [reg_m] if reg_m else [
-            ScorecardRow(
-                key="regseason_baseline",
-                label="HoopsLab RegSeason Baseline (Awaiting Train)",
-                is_benchmark=False,
-                n_games=0,
-                accuracy_pct=0.0,
-                log_loss=0.0,
-                brier=0.0,
-                delta_ll_vs_bench=None,
-            )
-        ]
-        po_m = _row(po_art, "playoffs_v1", "HoopsLab Playoffs v1", "holdout_2026")
-        po_p = _row(po_art, "playoffs_v1_pooled", "HoopsLab Playoffs v1 (Pooled)", "pooled")
-        live_m = _row(live_art, "live_48m_v1", "HoopsLab Live 48m v1", "holdout_2026")
-        has_trained = bool(reg_art or po_art or live_art)
-
-        return ScorecardResponse(
-            status="trained_partial" if has_trained else "baseline_pending",
-            as_of_date=as_of,
-            integrity={
-                "zero_leakage": True,
-                "neutral_antisymmetric": True,
-                "pure_json_runtime": True,
-                "models_loaded": has_trained,
-            },
-            regseason_holdout_2026=reg_rows,
-            playoffs_holdout_2026=[po_m] if po_m else [],
-            playoffs_pooled=[po_p] if po_p else [],
-            forward_2027_oos=[],
-            live_48m_holdout_2026=[live_m] if live_m else [],
+        return build_fallback_scorecard(
+            as_of,
+            self.load_model_artifact("regseason"),
+            self.load_model_artifact("playoffs"),
+            self.load_model_artifact("live_48m"),
+            extras,
         )
 
 

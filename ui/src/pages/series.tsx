@@ -14,11 +14,15 @@ import {
 } from '@/components/ui'
 import { DecisionTierBadge } from '@/components/decision-tier-badge'
 
-type PlayoffVersionId = 'playoffs_v3' | 'playoffs_v2' | 'playoffs_v1'
+type PlayoffVersionId = 'playoffs_v4' | 'playoffs_v3' | 'playoffs_v2' | 'playoffs_v1'
 
 function parsePlayoffVersion(raw: string | null): PlayoffVersionId {
-  if (raw === 'playoffs_v1' || raw === 'playoffs_v2' || raw === 'playoffs_v3') return raw
-  return 'playoffs_v3'
+  const norm = raw?.trim().toLowerCase() ?? ''
+  if (norm === 'v1' || norm === 'playoffs_v1') return 'playoffs_v1'
+  if (norm === 'v2' || norm === 'playoffs_v2') return 'playoffs_v2'
+  if (norm === 'v3' || norm === 'playoffs_v3') return 'playoffs_v3'
+  if (norm === 'v4' || norm === 'playoffs_v4') return 'playoffs_v4'
+  return 'playoffs_v4'
 }
 
 interface LengthBarItem {
@@ -186,7 +190,7 @@ export function SeriesPage() {
     const params = new URLSearchParams()
     params.set('high', higherSeed)
     params.set('low', lowerSeed)
-    if (modelVersion !== 'playoffs_v3') params.set('version', modelVersion)
+    if (modelVersion !== 'playoffs_v4') params.set('version', modelVersion)
     setSearchParams(params, { replace: true })
     seriesMutation.mutate(buildReq())
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -237,7 +241,7 @@ export function SeriesPage() {
             Best-of-7 Series Lab
           </h1>
           <span className="font-mono text-[11px] text-fg-muted">
-            2-2-1-1-1 Exact DP · Playoff Top-8 Rotation Model
+            2-2-1-1-1 Exact DP · Multi-Season Stint Top-7 O-RAPM
             {` · ${res?.model_version ?? modelVersion}`}
           </span>
         </div>
@@ -315,6 +319,7 @@ export function SeriesPage() {
               value={modelVersion}
               onChange={setModelVersion}
               options={[
+                { value: 'playoffs_v4', label: 'v4' },
                 { value: 'playoffs_v3', label: 'v3' },
                 { value: 'playoffs_v2', label: 'v2' },
                 { value: 'playoffs_v1', label: 'v1' },
