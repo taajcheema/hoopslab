@@ -39,6 +39,13 @@ class ModelArtifact(BaseModel):
         "nba_regseason_v2",
         "nba_playoffs_v2",
         "nba_live_48m_v2",
+        "nba_regseason_v3",
+        "nba_regseason_v4",
+        "nba_regseason_v5",
+        "nba_regseason_v6",
+        "nba_regseason_v6_market",
+        "nba_playoffs_v3",
+        "nba_live_48m_v3",
     ]
     version: str = "1.0.0"
     trained_at: str

@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "kind": "nba_live_48m_v3",
+  "version": "3.0.0",
+  "trained_at": "2026-12-20T04:26:39.748404Z",
+  "train_seasons": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "val_seasons": [
+    2025
+  ],
+  "holdout_seasons": [
+    2026
+  ],
+  "link": "probit",
+  "sigma_margin": 12.392333,
+  "linear": {
+    "features": [
+      "sig_pre",
+      "alpha",
+      "gamma",
+      "k_sc",
+      "p_sc",
+      "w_se",
+      "w_poss",
+      "w_qbrk",
+      "w_ft",
+      "w_pf",
+      "w_po",
+      "w_oncourt",
+      "w_xefg_qual",
+      "w_run4m"
+    ],
+    "coef": [
+      12.392333,
+      0.416685,
+      0.826516,
+      0.780761,
+      0.433507,
+      0.360609,
+      0.36428,
+      0.254766,
+      0.09209,
+      0.109909,
+      0.171207,
+      0.084204,
+      0.787108,
+      0.096648
+    ],
+    "mean": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "std": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "intercept": 0.0
+  },
+  "margin_linear": null,
+  "calibration": {
+    "home": {
+      "temp": 1.0,
+      "intercept": 0.0
+    },
+    "neutral": {
+      "temp": 1.0,
+      "intercept": 0.0
+    }
+  },
+  "metrics": {
+    "val_2025": {
+      "n_checkpoints": 6605.0,
+      "accuracy_pct": 81.42,
+      "log_loss": 0.37144,
+      "brier": 0.12218,
+      "ece": 0.01146,
+      "n_games": 1321.0,
+      "delta_ll_vs_v2": -0.00063,
+      "q4_6m_lock_accuracy_pct": 86.37
+    },
+    "val_2025_dense23": {
+      "n_checkpoints": 30383.0,
+      "accuracy_pct": 77.45,
+      "log_loss": 0.44666,
+      "brier": 0.14868,
+      "ece": 0.01172,
+      "n_games": 1321.0,
+      "delta_ll_vs_v2": -0.00081
+    },
+    "holdout_2026": {
+      "n_checkpoints": 6605.0,
+      "accuracy_pct": 82.32,
+      "log_loss": 0.3603,
+      "brier": 0.11929,
+      "ece": 0.012,
+      "n_games": 1321.0,
+      "delta_ll_vs_v2": -0.0002,
+      "q4_6m_lock_accuracy_pct": 87.13
+    },
+    "holdout_2026_dense23": {
+      "n_checkpoints": 30383.0,
+      "accuracy_pct": 77.98,
+      "log_loss": 0.43821,
+      "brier": 0.1464,
+      "ece": 0.01241,
+      "n_games": 1321.0,
+      "delta_ll_vs_v2": 4e-05
+    },
+    "holdout_2026_v2_fallback": {
+      "n_checkpoints": 6605.0,
+      "accuracy_pct": 82.1,
+      "log_loss": 0.36052,
+      "brier": 0.11935,
+      "ece": 0.0138,
+      "n_games": 1321.0,
+      "delta_ll_vs_v2": 2e-05,
+      "q4_6m_lock_accuracy_pct": 87.13
+    },
+    "holdout_2026_overtime": {
+      "n_checkpoints": 180.0,
+      "accuracy_pct": 73.33,
+      "log_loss": 0.49838,
+      "brier": 0.16598,
+      "ece": 0.07772
+    },
+    "baseline_2026_v2": {
+      "n_checkpoints": 6605.0,
+      "accuracy_pct": 82.12,
+      "log_loss": 0.3605,
+      "brier": 0.11936,
+      "ece": 0.01324,
+      "n_games": 1321.0,
+      "delta_ll_vs_v2": 0.0,
+      "q4_6m_lock_accuracy_pct": 87.13
+    },
+    "oos_2027": {
+      "n_checkpoints": 2055.0,
+      "accuracy_pct": 80.39,
+      "log_loss": 0.37344,
+      "brier": 0.12466,
+      "ece": 0.03076,
+      "n_games": 411.0,
+      "delta_ll_vs_v2": 3e-05,
+      "q4_6m_lock_accuracy_pct": 86.86
+    },
+    "oos_2027_dense23": {
+      "n_checkpoints": 9453.0,
+      "accuracy_pct": 75.76,
+      "log_loss": 0.46119,
+      "brier": 0.15583,
+      "ece": 0.02899,
+      "n_games": 411.0,
+      "delta_ll_vs_v2": 0.00035
+    },
+    "baseline_2027_v2": {
+      "n_checkpoints": 2055.0,
+      "accuracy_pct": 80.24,
+      "log_loss": 0.37341,
+      "brier": 0.12468,
+      "ece": 0.03555,
+      "n_games": 411.0,
+      "delta_ll_vs_v2": 0.0,
+      "q4_6m_lock_accuracy_pct": 86.62
+    }
+  },
+  "metadata": {
+    "architecture": "pow_ou_v3",
+    "fit_seasons": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "training_grid": "dense_23_2min",
+    "params": {
+      "sig_pre": 12.392333,
+      "alpha": 0.416685,
+      "gamma": 0.826516,
+      "k_sc": 0.780761,
+      "p_sc": 0.433507,
+      "w_se": 0.360609,
+      "w_poss": 0.36428,
+      "w_qbrk": 0.254766,
+      "w_ft": 0.09209,
+      "w_pf": 0.109909,
+      "w_po": 0.171207,
+      "w_oncourt": 0.084204,
+      "w_xefg_qual": 0.787108,
+      "w_run4m": 0.096648
+    },
+    "params_val_2019_2024": {
+      "sig_pre": 12.385687,
+      "alpha": 0.41382,
+      "gamma": 0.835995,
+      "k_sc": 0.77453,
+      "p_sc": 0.448222,
+      "w_se": 0.340583,
+      "w_poss": 0.366338,
+      "w_qbrk": 0.233397,
+      "w_ft": 0.089684,
+      "w_pf": 0.067173,
+      "w_po": 0.042545,
+      "w_oncourt": 0.074267,
+      "w_xefg_qual": 0.487909,
+      "w_run4m": 0.086951
+    },
+    "feature_formulas": {
+      "started_gate": "1 - exp(-(1 - tau_eff) / 0.015)",
+      "w_oncourt": "clip(oncourt_bpm_vs_exp_diff, -25, 25) * (secs_in_period > 0) * started * tau_eff^0.25",
+      "w_xefg_qual": "clip(live_xefg_qual_diff, -4, 4) * started * sqrt(tau_eff); live_xefg_qual_diff = 10 * ((xpts_h + 12*1.07)/(fga_h + 12) - (xpts_a + 12*1.07)/(fga_a + 12))",
+      "w_run4m": "clip(live_run_4m_diff, -20, 20) * started * exp(-tau_eff / (180/2880))"
+    },
+    "spatial_xpts_zones": {
+      "2_rim_0_3": 1.32835,
+      "2_paint_4_6": 0.85234,
+      "2_paint_7_10": 0.84967,
+      "2_mid_11_16": 0.86705,
+      "2_mid_17p": 0.81234,
+      "3_corner": 1.15693,
+      "3_atb": 1.07078,
+      "3_deep": 0.99531,
+      "3_heave": 0.12457
+    },
+    "spatial_xpts_zones_2019_2024": {
+      "2_rim_0_3": 1.32469,
+      "2_paint_4_6": 0.84243,
+      "2_paint_7_10": 0.8464,
+      "2_mid_11_16": 0.86646,
+      "2_mid_17p": 0.8156,
+      "3_corner": 1.15689,
+      "3_atb": 1.07068,
+      "3_deep": 0.99701,
+      "3_heave": 0.1236
+    },
+    "xefg_eb_prior_k": 12.0,
+    "xefg_eb_prior_mean": 1.07,
+    "v2_graceful_fallback_supported": true
+  },
+  "sha256": "4ec6378b20f0e7b7148a09e0ea6acf667a53a1248bfc22ed3528161a20441acf"
+}
