@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "kind": "nba_live_48m_v1",
+  "version": "1.0.0",
+  "trained_at": "2026-12-20T01:45:23.607307Z",
+  "train_seasons": [
+    2022,
+    2023,
+    2024
+  ],
+  "val_seasons": [
+    2025
+  ],
+  "holdout_seasons": [
+    2026
+  ],
+  "link": "probit",
+  "sigma_margin": 14.8,
+  "linear": {
+    "features": [
+      "z_brownian",
+      "z_score_elap",
+      "z_prior_elap",
+      "z_3pt_reg",
+      "z_orb",
+      "z_tov",
+      "z_fta",
+      "z_bonus",
+      "z_foul_trouble"
+    ],
+    "coef": [
+      1.0,
+      -0.310777,
+      0.520765,
+      -0.04,
+      0.03,
+      -0.03,
+      0.02,
+      0.1,
+      -0.08
+    ],
+    "mean": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "std": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "intercept": 0.0
+  },
+  "margin_linear": null,
+  "calibration": {
+    "home": {
+      "temp": 1.0,
+      "intercept": 0.0
+    },
+    "neutral": {
+      "temp": 1.0,
+      "intercept": 0.0
+    }
+  },
+  "metrics": {
+    "val_2025": {
+      "n_checkpoints": 6605.0,
+      "accuracy_pct": 81.39,
+      "log_loss": 0.3749,
+      "brier": 0.1234,
+      "n_games": 1321.0
+    },
+    "holdout_2026": {
+      "n_checkpoints": 6605.0,
+      "accuracy_pct": 82.2,
+      "log_loss": 0.3625,
+      "brier": 0.12,
+      "n_games": 1321.0,
+      "delta_ll_vs_bench": -0.0261,
+      "delta_ll_vs_tuned_brownian": -0.0084,
+      "q4_6m_lock_accuracy_pct": 86.98
+    },
+    "baseline_2026_brownian": {
+      "n_checkpoints": 6605.0,
+      "accuracy_pct": 81.65,
+      "log_loss": 0.3886,
+      "brier": 0.1252,
+      "n_games": 1321.0,
+      "q4_6m_lock_accuracy_pct": 86.75
+    }
+  },
+  "sha256": "4634e070d0a253cb6c694ccae234706b267b2c9a0ecd5c77b431aade61d9256d"
+}

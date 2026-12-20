@@ -1,0 +1,191 @@
+{
+  "status": "ready",
+  "as_of_date": "2026-12-18",
+  "integrity": {
+    "zero_leakage": true,
+    "neutral_antisymmetric": true,
+    "pure_json_runtime": true,
+    "models_loaded": true,
+    "separate_playoff_model": true
+  },
+  "regseason_holdout_2026": [
+    {
+      "key": "regseason_v1",
+      "label": "HoopsLab RegSeason v1 (t20)",
+      "is_benchmark": false,
+      "n_games": 1231,
+      "accuracy_pct": 68.56,
+      "log_loss": 0.5867,
+      "brier": 0.2011,
+      "delta_ll_vs_bench": -0.0132
+    },
+    {
+      "key": "lgbm_reference",
+      "label": "Swap-Avg LightGBM Reference",
+      "is_benchmark": false,
+      "n_games": 1231,
+      "accuracy_pct": 69.05,
+      "log_loss": 0.5901,
+      "brier": 0.2024,
+      "delta_ll_vs_bench": -0.0097
+    },
+    {
+      "key": "net_rtg_baseline",
+      "label": "PIT Raw Net-Rating Baseline",
+      "is_benchmark": true,
+      "n_games": 1231,
+      "accuracy_pct": 69.46,
+      "log_loss": 0.5978,
+      "brier": 0.2047,
+      "delta_ll_vs_bench": -0.002
+    },
+    {
+      "key": "elo_baseline",
+      "label": "PIT FiveThirtyEight Margin Elo",
+      "is_benchmark": true,
+      "n_games": 1231,
+      "accuracy_pct": 68.72,
+      "log_loss": 0.5998,
+      "brier": 0.206,
+      "delta_ll_vs_bench": null
+    }
+  ],
+  "playoffs_holdout_2026": [
+    {
+      "key": "playoffs_v1",
+      "label": "HoopsLab Playoffs v1 (Top-8 + Series)",
+      "is_benchmark": false,
+      "n_games": 91,
+      "accuracy_pct": 61.54,
+      "log_loss": 0.6407,
+      "brier": 0.224,
+      "delta_ll_vs_bench": -0.002
+    },
+    {
+      "key": "baseline_regseason_net",
+      "label": "RegSeason Net-Rating Baseline",
+      "is_benchmark": true,
+      "n_games": 91,
+      "accuracy_pct": 64.84,
+      "log_loss": 0.6427,
+      "brier": 0.2255,
+      "delta_ll_vs_bench": null
+    },
+    {
+      "key": "baseline_elo",
+      "label": "Seed / Margin Elo Baseline",
+      "is_benchmark": true,
+      "n_games": 91,
+      "accuracy_pct": 63.74,
+      "log_loss": 0.6525,
+      "brier": 0.2289,
+      "delta_ll_vs_bench": null
+    }
+  ],
+  "playoffs_pooled": [
+    {
+      "key": "playoffs_v1_pooled",
+      "label": "HoopsLab Playoffs v1 (2024-2026 OOT)",
+      "is_benchmark": false,
+      "n_games": 269,
+      "accuracy_pct": 63.94,
+      "log_loss": 0.6407,
+      "brier": 0.2234,
+      "delta_ll_vs_bench": -0.005
+    },
+    {
+      "key": "baseline_regseason_net_pooled",
+      "label": "RegSeason Net-Rating Baseline",
+      "is_benchmark": true,
+      "n_games": 269,
+      "accuracy_pct": 65.06,
+      "log_loss": 0.6457,
+      "brier": 0.2268,
+      "delta_ll_vs_bench": null
+    },
+    {
+      "key": "baseline_elo_pooled",
+      "label": "Seed / Margin Elo Baseline",
+      "is_benchmark": true,
+      "n_games": 269,
+      "accuracy_pct": 62.08,
+      "log_loss": 0.6478,
+      "brier": 0.2274,
+      "delta_ll_vs_bench": null
+    }
+  ],
+  "forward_2027_oos": [
+    {
+      "key": "regseason_v1",
+      "label": "HoopsLab RegSeason v1 (t20)",
+      "is_benchmark": false,
+      "n_games": 411,
+      "accuracy_pct": 66.18,
+      "log_loss": 0.621,
+      "brier": 0.2153,
+      "delta_ll_vs_bench": -0.0304
+    },
+    {
+      "key": "lgbm_reference",
+      "label": "Swap-Avg LightGBM Reference",
+      "is_benchmark": false,
+      "n_games": 411,
+      "accuracy_pct": 65.94,
+      "log_loss": 0.624,
+      "brier": 0.2164,
+      "delta_ll_vs_bench": -0.0274
+    },
+    {
+      "key": "net_rtg_baseline",
+      "label": "PIT Raw Net-Rating Baseline",
+      "is_benchmark": true,
+      "n_games": 411,
+      "accuracy_pct": 64.23,
+      "log_loss": 0.64,
+      "brier": 0.2237,
+      "delta_ll_vs_bench": -0.0114
+    },
+    {
+      "key": "elo_baseline",
+      "label": "PIT FiveThirtyEight Margin Elo",
+      "is_benchmark": true,
+      "n_games": 411,
+      "accuracy_pct": 62.29,
+      "log_loss": 0.6514,
+      "brier": 0.2291,
+      "delta_ll_vs_bench": null
+    }
+  ],
+  "live_48m_holdout_2026": [
+    {
+      "key": "live_48m_v1",
+      "label": "HoopsLab Live 48m v1 (6,605 ckpts)",
+      "is_benchmark": false,
+      "n_games": 1321,
+      "accuracy_pct": 82.2,
+      "log_loss": 0.3625,
+      "brier": 0.12,
+      "delta_ll_vs_bench": -0.0261
+    },
+    {
+      "key": "brownian_tuned",
+      "label": "Tuned-Sigma Brownian Baseline",
+      "is_benchmark": true,
+      "n_games": 1321,
+      "accuracy_pct": 81.65,
+      "log_loss": 0.3709,
+      "brier": 0.1224,
+      "delta_ll_vs_bench": null
+    },
+    {
+      "key": "brownian_baseline",
+      "label": "Pure Brownian Baseline (sigma=12.8)",
+      "is_benchmark": true,
+      "n_games": 1321,
+      "accuracy_pct": 81.65,
+      "log_loss": 0.3886,
+      "brier": 0.1252,
+      "delta_ll_vs_bench": null
+    }
+  ]
+}

@@ -1,0 +1,482 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-20T01:45:24.073175Z",
+  "elapsed_seconds": {
+    "playoffs": 8.3,
+    "live_48m": 2.63,
+    "sim_10k": 0.47,
+    "total": 11.39
+  },
+  "artifacts": {
+    "playoffs_v1": {
+      "path": "data/models/playoffs_v1.json",
+      "kind": "nba_playoffs_v1",
+      "sha256": "ec36b2f8bc60d2ac1e70fb7a0ff7b41ff9063ef2444bf44b1d26eb983abc9b9d"
+    },
+    "live_48m_v1": {
+      "path": "data/models/live_48m_v1.json",
+      "kind": "nba_live_48m_v1",
+      "sha256": "4634e070d0a253cb6c694ccae234706b267b2c9a0ecd5c77b431aade61d9256d"
+    }
+  },
+  "playoffs": {
+    "model_kind": "nba_playoffs_v1",
+    "version": "1.0.0",
+    "link": "logit",
+    "sigma_margin": 13.814,
+    "train_seasons": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "val_seasons": [
+      2025
+    ],
+    "holdout_seasons": [
+      2026
+    ],
+    "selection": {
+      "best_link": "logit",
+      "best_temp": 1.0817,
+      "prior_scale": 0.9,
+      "prior_strength": 120.0,
+      "l2_reg": 60.0,
+      "rs_joint_weight": 0.1,
+      "inner_oot_ll": 0.6292,
+      "val_metrics": {
+        "n_games": 90,
+        "accuracy_pct": 63.33,
+        "log_loss": 0.6637,
+        "brier": 0.2348
+      },
+      "zigzag_logit_shift": 0.0931
+    },
+    "max_neutral_symmetry_err": 1.1102230246251565e-16,
+    "holdout_2026": {
+      "playoffs_v1": {
+        "n_games": 91,
+        "accuracy_pct": 61.54,
+        "log_loss": 0.6407,
+        "brier": 0.224,
+        "delta_ll_vs_bench": -0.002,
+        "delta_ll_vs_elo": -0.0118
+      },
+      "baseline_elo": {
+        "n_games": 91,
+        "accuracy_pct": 63.74,
+        "log_loss": 0.6525,
+        "brier": 0.2289
+      },
+      "baseline_regseason_net": {
+        "n_games": 91,
+        "accuracy_pct": 64.84,
+        "log_loss": 0.6427,
+        "brier": 0.2255
+      }
+    },
+    "pooled_oot_2024_2026": {
+      "playoffs_v1": {
+        "n_games": 269,
+        "accuracy_pct": 63.94,
+        "log_loss": 0.6407,
+        "brier": 0.2234,
+        "delta_ll_vs_bench": -0.005,
+        "delta_ll_vs_elo": -0.0071
+      },
+      "baseline_elo": {
+        "n_games": 269,
+        "accuracy_pct": 62.08,
+        "log_loss": 0.6478,
+        "brier": 0.2274
+      },
+      "baseline_regseason_net": {
+        "n_games": 269,
+        "accuracy_pct": 65.06,
+        "log_loss": 0.6457,
+        "brier": 0.2268
+      },
+      "by_season": {
+        "2024": {
+          "link": "t20",
+          "playoffs_v1": {
+            "n_games": 88,
+            "accuracy_pct": 67.05,
+            "log_loss": 0.6107,
+            "brier": 0.2086
+          },
+          "baseline_elo": {
+            "n_games": 88,
+            "accuracy_pct": 67.05,
+            "log_loss": 0.6324,
+            "brier": 0.2193
+          },
+          "baseline_regseason_net": {
+            "n_games": 88,
+            "accuracy_pct": 71.59,
+            "log_loss": 0.6263,
+            "brier": 0.2171
+          }
+        },
+        "2025": {
+          "link": "logit",
+          "playoffs_v1": {
+            "n_games": 90,
+            "accuracy_pct": 63.33,
+            "log_loss": 0.6702,
+            "brier": 0.2372
+          },
+          "baseline_elo": {
+            "n_games": 90,
+            "accuracy_pct": 55.56,
+            "log_loss": 0.658,
+            "brier": 0.2339
+          },
+          "baseline_regseason_net": {
+            "n_games": 90,
+            "accuracy_pct": 58.89,
+            "log_loss": 0.6676,
+            "brier": 0.2375
+          }
+        },
+        "2026": {
+          "link": "logit",
+          "playoffs_v1": {
+            "n_games": 91,
+            "accuracy_pct": 61.54,
+            "log_loss": 0.6407,
+            "brier": 0.224
+          },
+          "baseline_elo": {
+            "n_games": 91,
+            "accuracy_pct": 63.74,
+            "log_loss": 0.6525,
+            "brier": 0.2289
+          },
+          "baseline_regseason_net": {
+            "n_games": 91,
+            "accuracy_pct": 64.84,
+            "log_loss": 0.6427,
+            "brier": 0.2255
+          }
+        }
+      }
+    },
+    "feature_weights": {
+      "adj_net_diff": 0.04,
+      "adj_ortg_diff": 0.034873,
+      "adj_drtg_diff": -0.014381,
+      "pace_diff": -0.08,
+      "playoff_top8_net_diff": 0.087592,
+      "last10_net_diff": 0.087599,
+      "active_par_diff": 0.28864,
+      "injury_adj_pts": 0.062559,
+      "win_pct_diff": 0.125169,
+      "rest_diff": 0.09173,
+      "is_home": 0.33621,
+      "series_lead_diff": -0.029317,
+      "travel_miles": 0.0,
+      "altitude_shock": 0.060961
+    }
+  },
+  "live_48m": {
+    "model_kind": "nba_live_48m_v1",
+    "version": "1.0.0",
+    "link": "probit",
+    "sigma_full": 14.8,
+    "selected_l2": 1.0,
+    "train_seasons": [
+      2022,
+      2023,
+      2024
+    ],
+    "val_seasons": [
+      2025
+    ],
+    "holdout_seasons": [
+      2026
+    ],
+    "n_train_val_checkpoints": 26415,
+    "n_holdout_2026_checkpoints": 6605,
+    "n_holdout_2026_games": 1321,
+    "holdout_2026": {
+      "live_48m_v1": {
+        "n_checkpoints": 6605,
+        "accuracy_pct": 82.2,
+        "log_loss": 0.3625,
+        "brier": 0.12,
+        "n_games": 1321,
+        "delta_ll_vs_bench": -0.0261,
+        "delta_ll_vs_tuned_brownian": -0.0084,
+        "q4_6m_lock_accuracy_pct": 86.98
+      },
+      "brownian_baseline": {
+        "n_checkpoints": 6605,
+        "accuracy_pct": 81.65,
+        "log_loss": 0.3886,
+        "brier": 0.1252,
+        "n_games": 1321,
+        "q4_6m_lock_accuracy_pct": 86.75
+      },
+      "brownian_tuned_sigma_baseline": {
+        "n_checkpoints": 6605,
+        "accuracy_pct": 81.65,
+        "log_loss": 0.3709,
+        "brier": 0.1224,
+        "n_games": 1321
+      },
+      "by_checkpoint": {
+        "end_q1": {
+          "live_48m_v1": {
+            "n_checkpoints": 1321,
+            "accuracy_pct": 71.54,
+            "log_loss": 0.5476,
+            "brier": 0.1864,
+            "delta_ll_vs_brownian": -0.022
+          },
+          "brownian_baseline": {
+            "n_checkpoints": 1321,
+            "accuracy_pct": 70.25,
+            "log_loss": 0.5696,
+            "brier": 0.1928
+          }
+        },
+        "halftime": {
+          "live_48m_v1": {
+            "n_checkpoints": 1321,
+            "accuracy_pct": 77.06,
+            "log_loss": 0.4637,
+            "brier": 0.1538,
+            "delta_ll_vs_brownian": -0.0314
+          },
+          "brownian_baseline": {
+            "n_checkpoints": 1321,
+            "accuracy_pct": 76.53,
+            "log_loss": 0.4951,
+            "brier": 0.1601
+          }
+        },
+        "end_q3": {
+          "live_48m_v1": {
+            "n_checkpoints": 1321,
+            "accuracy_pct": 83.72,
+            "log_loss": 0.3584,
+            "brier": 0.1173,
+            "delta_ll_vs_brownian": -0.0344
+          },
+          "brownian_baseline": {
+            "n_checkpoints": 1321,
+            "accuracy_pct": 82.97,
+            "log_loss": 0.3928,
+            "brier": 0.1235
+          }
+        },
+        "q4_6m": {
+          "live_48m_v1": {
+            "n_checkpoints": 1321,
+            "accuracy_pct": 86.98,
+            "log_loss": 0.2693,
+            "brier": 0.087,
+            "delta_ll_vs_brownian": -0.0312
+          },
+          "brownian_baseline": {
+            "n_checkpoints": 1321,
+            "accuracy_pct": 86.75,
+            "log_loss": 0.3005,
+            "brier": 0.0914
+          }
+        },
+        "q4_2m": {
+          "live_48m_v1": {
+            "n_checkpoints": 1321,
+            "accuracy_pct": 91.67,
+            "log_loss": 0.1735,
+            "brier": 0.0557,
+            "delta_ll_vs_brownian": -0.0117
+          },
+          "brownian_baseline": {
+            "n_checkpoints": 1321,
+            "accuracy_pct": 91.75,
+            "log_loss": 0.1852,
+            "brier": 0.0582
+          }
+        }
+      }
+    },
+    "feature_weights": {
+      "z_brownian": 1.0,
+      "z_score_elap": -0.310777,
+      "z_prior_elap": 0.520765,
+      "z_3pt_reg": -0.04,
+      "z_orb": 0.03,
+      "z_tov": -0.03,
+      "z_fta": 0.02,
+      "z_bonus": 0.1,
+      "z_foul_trouble": -0.08
+    }
+  },
+  "sim_2027": {
+    "n_sims": 10000,
+    "seed": 42,
+    "as_of_date": "2026-12-18",
+    "model_version": "nba_playoffs_v1:1.0.0",
+    "sum_champ_pct": 100.0,
+    "sum_finals_pct": 200.0,
+    "sum_make_playoffs_pct": 1600.0,
+    "top_10_contenders": [
+      {
+        "rank": 1,
+        "team_id": "sas",
+        "abbr": "SAS",
+        "name": "San Antonio Spurs",
+        "conf": "West",
+        "current_record": "23-6",
+        "proj_wins": 61.4,
+        "avg_seed": 1.69,
+        "make_playoffs_pct": 100.0,
+        "finals_pct": 34.17,
+        "champ_pct": 24.45,
+        "kalshi_champ_pct": 26.5,
+        "champ_edge_pp": -2.05
+      },
+      {
+        "rank": 2,
+        "team_id": "hou",
+        "abbr": "HOU",
+        "name": "Houston Rockets",
+        "conf": "West",
+        "current_record": "21-7",
+        "proj_wins": 59.7,
+        "avg_seed": 2.07,
+        "make_playoffs_pct": 99.99,
+        "finals_pct": 31.79,
+        "champ_pct": 22.6,
+        "kalshi_champ_pct": 6.5,
+        "champ_edge_pp": 16.1
+      },
+      {
+        "rank": 3,
+        "team_id": "bos",
+        "abbr": "BOS",
+        "name": "Boston Celtics",
+        "conf": "East",
+        "current_record": "20-8",
+        "proj_wins": 58.6,
+        "avg_seed": 1.19,
+        "make_playoffs_pct": 100.0,
+        "finals_pct": 49.86,
+        "champ_pct": 22.43,
+        "kalshi_champ_pct": 10.5,
+        "champ_edge_pp": 11.93
+      },
+      {
+        "rank": 4,
+        "team_id": "lal",
+        "abbr": "LAL",
+        "name": "Los Angeles Lakers",
+        "conf": "West",
+        "current_record": "21-6",
+        "proj_wins": 54.8,
+        "avg_seed": 3.81,
+        "make_playoffs_pct": 99.09,
+        "finals_pct": 11.69,
+        "champ_pct": 7.26,
+        "kalshi_champ_pct": 4.5,
+        "champ_edge_pp": 2.76
+      },
+      {
+        "rank": 5,
+        "team_id": "mem",
+        "abbr": "MEM",
+        "name": "Memphis Grizzlies",
+        "conf": "West",
+        "current_record": "19-10",
+        "proj_wins": 52.3,
+        "avg_seed": 4.8,
+        "make_playoffs_pct": 97.47,
+        "finals_pct": 9.32,
+        "champ_pct": 5.58,
+        "kalshi_champ_pct": 50.0,
+        "champ_edge_pp": -44.42
+      },
+      {
+        "rank": 6,
+        "team_id": "min",
+        "abbr": "MIN",
+        "name": "Minnesota Timberwolves",
+        "conf": "West",
+        "current_record": "20-9",
+        "proj_wins": 54.3,
+        "avg_seed": 3.85,
+        "make_playoffs_pct": 99.12,
+        "finals_pct": 8.48,
+        "champ_pct": 4.72,
+        "kalshi_champ_pct": 8.5,
+        "champ_edge_pp": -3.78
+      },
+      {
+        "rank": 7,
+        "team_id": "mia",
+        "abbr": "MIA",
+        "name": "Miami Heat",
+        "conf": "East",
+        "current_record": "18-9",
+        "proj_wins": 50.5,
+        "avg_seed": 3.13,
+        "make_playoffs_pct": 99.47,
+        "finals_pct": 13.82,
+        "champ_pct": 3.77,
+        "kalshi_champ_pct": 4.5,
+        "champ_edge_pp": -0.73
+      },
+      {
+        "rank": 8,
+        "team_id": "det",
+        "abbr": "DET",
+        "name": "Detroit Pistons",
+        "conf": "East",
+        "current_record": "16-11",
+        "proj_wins": 48.6,
+        "avg_seed": 3.91,
+        "make_playoffs_pct": 98.27,
+        "finals_pct": 11.73,
+        "champ_pct": 2.63,
+        "kalshi_champ_pct": 3.5,
+        "champ_edge_pp": -0.87
+      },
+      {
+        "rank": 9,
+        "team_id": "phi",
+        "abbr": "PHI",
+        "name": "Philadelphia 76ers",
+        "conf": "East",
+        "current_record": "19-9",
+        "proj_wins": 46.8,
+        "avg_seed": 4.7,
+        "make_playoffs_pct": 96.14,
+        "finals_pct": 7.46,
+        "champ_pct": 1.67,
+        "kalshi_champ_pct": 9.5,
+        "champ_edge_pp": -7.83
+      },
+      {
+        "rank": 10,
+        "team_id": "atl",
+        "abbr": "ATL",
+        "name": "Atlanta Hawks",
+        "conf": "East",
+        "current_record": "16-10",
+        "proj_wins": 47.8,
+        "avg_seed": 4.31,
+        "make_playoffs_pct": 96.53,
+        "finals_pct": 6.72,
+        "champ_pct": 1.16,
+        "kalshi_champ_pct": 100.0,
+        "champ_edge_pp": -98.84
+      }
+    ]
+  }
+}

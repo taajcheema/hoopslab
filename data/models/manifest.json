@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-20T01:47:52.285031Z",
+  "models": {
+    "regseason": {
+      "path": "regseason_v1.json",
+      "kind": "nba_regseason_v1",
+      "version": "1.0.0",
+      "link": "t20",
+      "trained_at": "2026-12-20T01:37:47.309111Z",
+      "sha256": "4dbef8d65432bfc5766d8db90eaa095c9467a317a9c19cbc3de21db341ba718b",
+      "file_sha256": "f3a888026af4b33da67b0fcbbada03270f269d92eabee6665b6423042c59ae19"
+    },
+    "playoffs": {
+      "path": "playoffs_v1.json",
+      "kind": "nba_playoffs_v1",
+      "version": "1.0.0",
+      "link": "logit",
+      "trained_at": "2026-12-20T01:45:20.252505Z",
+      "sha256": "ec36b2f8bc60d2ac1e70fb7a0ff7b41ff9063ef2444bf44b1d26eb983abc9b9d",
+      "file_sha256": "3e7666dc90d0a86bc77c8f788d4783f1830fd6936393ae3a13591e8d8b275e52"
+    },
+    "live_48m": {
+      "path": "live_48m_v1.json",
+      "kind": "nba_live_48m_v1",
+      "version": "1.0.0",
+      "link": "probit",
+      "trained_at": "2026-12-20T01:45:23.607307Z",
+      "sha256": "4634e070d0a253cb6c694ccae234706b267b2c9a0ecd5c77b431aade61d9256d",
+      "file_sha256": "69fbbad6f10f2b27e5d24a91968d9a8656df886a562fa32958f36c794301082a"
+    }
+  }
+}

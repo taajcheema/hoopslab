@@ -237,19 +237,22 @@ def parse_kalshi_futures(
     if not raw:
         return out
 
-    def _to_pct(val: Any) -> Optional[float]:
+    def _to_pct(val: Any, already_pct: bool = False) -> Optional[float]:
         try:
             f = float(val)
         except (TypeError, ValueError):
             return None
         if f < 0.0:
             return None
+        if already_pct:
+            return round(min(100.0, f), 2)
         return round(f * 100.0, 2) if f <= 1.0 else round(min(100.0, f), 2)
 
     def _extract(d: Dict[str, Any]) -> Optional[float]:
+        for field in ("kalshi_champ_pct", "champ_pct"):
+            if d.get(field) is not None:
+                return _to_pct(d[field], already_pct=True)
         for field in (
-            "kalshi_champ_pct",
-            "champ_pct",
             "implied_prob",
             "prob",
             "mid_prob",
@@ -258,7 +261,7 @@ def parse_kalshi_futures(
             "yes_bid",
         ):
             if d.get(field) is not None:
-                return _to_pct(d[field])
+                return _to_pct(d[field], already_pct=False)
         return None
 
     items: List[Tuple[Optional[str], Any]] = []
