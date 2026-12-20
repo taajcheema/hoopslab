@@ -559,8 +559,28 @@ class LocalStorageService:
                 return [r for r in games.values() if isinstance(r, dict)]
         return []
 
-    def get_kalshi_game_steam(self, home_team: str, away_team: str) -> Optional[SteamSignal]:
-        """Match Kalshi KXNBAGAME market and compute pre-tip steam signal."""
+    def get_slate_enrichment_snapshot(self) -> Dict[str, Any]:
+        """Load cached `latest_slate_enrichment.json` if present."""
+        raw = self._cache.load(self.snapshots_dir / "latest_slate_enrichment.json", _read_json)
+        return raw if isinstance(raw, dict) else {}
+
+    def get_pretip_slate(self, date_str: str) -> Dict[str, Any]:
+        """Load immutable frozen pre-tip slate `pretip/{YYYY-MM-DD}.json` if present."""
+        clean = str(date_str or "").strip()[:10]
+        if not clean:
+            return {}
+        raw = self._cache.load(self.snapshots_dir / "pretip" / f"{clean}.json", _read_json)
+        return raw if isinstance(raw, dict) else {}
+
+    def get_kalshi_game_steam(
+        self,
+        home_team: str,
+        away_team: str,
+        *,
+        game_date: Optional[str] = None,
+        prefer_pretip: bool = True,
+    ) -> Optional[SteamSignal]:
+        """Match Kalshi KXNBAGAME market and compute pre-tip steam signal (never leaking live in-game probs)."""
         games = self.get_kalshi_games_snapshot()
         history = self._cache.load(self.snapshots_dir / "line_steam_history.jsonl", _read_jsonl) or []
 
@@ -570,7 +590,15 @@ class LocalStorageService:
                 self.resolve_team_id(row.get("away_team") or row.get("away") or row.get("away_abbr")),
             )
 
-        def _prob(row: Dict[str, Any]) -> Optional[float]:
+        def _prob(row: Dict[str, Any], *, use_pretip_guard: bool = False) -> Optional[float]:
+            if use_pretip_guard:
+                is_locked = bool(row.get("pretip_locked")) or str(row.get("game_state") or "").lower() in ("in", "post")
+                if is_locked:
+                    pt = row.get("pretip_home_prob")
+                    if pt is None:
+                        return None
+                    f = float(pt)
+                    return f / 100.0 if f > 1.0 else f
             for key in ("market_home_prob", "home_prob", "yes_prob", "mid_prob", "prob"):
                 if row.get(key) is not None:
                     f = float(row[key])
@@ -579,18 +607,31 @@ class LocalStorageService:
 
         matched: Optional[Dict[str, Any]] = None
         flipped = False
+        target_gd = str(game_date)[:10] if game_date else None
         for g in games:
             gh, ga = _pair(g)
+            g_gd = str(g.get("game_date") or "")[:10]
             if gh == home_team and ga == away_team:
-                matched, flipped = g, False
-                break
-            if gh == away_team and ga == home_team:
-                matched, flipped = g, True
-                break
+                if target_gd and g_gd == target_gd:
+                    matched, flipped = g, False
+                    break
+                if matched is None:
+                    matched, flipped = g, False
+            elif gh == away_team and ga == home_team:
+                if target_gd and g_gd == target_gd:
+                    matched, flipped = g, True
+                    break
+                if matched is None:
+                    matched, flipped = g, True
 
         hist_probs: List[Tuple[str, float]] = []
         ticker: Optional[str] = matched.get("ticker") if matched else None
+        matched_et = str(matched.get("event_ticker") or "") if matched else ""
         for row in history:
+            if matched_et and row.get("event_ticker") and str(row.get("event_ticker")) != matched_et:
+                continue
+            if prefer_pretip and row.get("is_pretip") is False:
+                continue
             rh, ra = _pair(row)
             if (rh == home_team and ra == away_team) or (rh == away_team and ra == home_team):
                 p = _prob(row)
@@ -605,6 +646,10 @@ class LocalStorageService:
             return None
 
         src = matched.get("steam") if matched and isinstance(matched.get("steam"), dict) else matched
+        src_is_locked = bool(
+            (matched and (matched.get("pretip_locked") or str(matched.get("game_state") or "").lower() in ("in", "post")))
+            or (src and (src.get("pretip_locked") or str(src.get("game_state") or "").lower() in ("in", "post")))
+        )
         market_prob: Optional[float] = None
         opening_prob: Optional[float] = None
         delta_pp: Optional[float] = None
@@ -612,14 +657,16 @@ class LocalStorageService:
         snapshots_count = len(hist_probs)
 
         if src is not None:
-            p = _prob(src)
+            p = _prob(src, use_pretip_guard=prefer_pretip)
+            if p is None and prefer_pretip and matched is not None and src is not matched:
+                p = _prob(matched, use_pretip_guard=True)
             if p is not None:
                 market_prob = round(1.0 - p if flipped else p, 4)
             if src.get("opening_home_prob") is not None:
                 opf = float(src["opening_home_prob"])
                 opf = opf / 100.0 if opf > 1.0 else opf
                 opening_prob = round(1.0 - opf if flipped else opf, 4)
-            if src.get("delta_pp") is not None:
+            if src.get("delta_pp") is not None and (not (prefer_pretip and src_is_locked) or market_prob is not None):
                 d = float(src["delta_pp"])
                 delta_pp = round(-d if flipped else d, 2)
             if src.get("snapshots_count"):
@@ -631,7 +678,7 @@ class LocalStorageService:
         if hist_probs:
             if opening_prob is None:
                 opening_prob = round(hist_probs[0][1], 4)
-            if market_prob is None:
+            if market_prob is None and not (prefer_pretip and src_is_locked):
                 market_prob = round(hist_probs[-1][1], 4)
             if not updated_at:
                 updated_at = hist_probs[-1][0] or None

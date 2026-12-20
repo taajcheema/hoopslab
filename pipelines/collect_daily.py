@@ -18,7 +18,7 @@ import argparse
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -30,9 +30,15 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from pipelines.backfill_nba_history import process_season_games, process_season_player_box
+from api.shared.slate_helpers import current_nba_date_et
+from pipelines.shared.daily_frames import (
+    collect_recent_game_dates as _collect_recent_game_dates,
+    load_or_refresh_season_frames as _load_season_frames,
+)
+from pipelines.shared.espn_live_enrichment import fetch_slate_enrichment
 from pipelines.shared.espn_nba import fetch_injuries, fetch_scoreboard, fetch_standings
-from pipelines.shared.sdv_loader import RAW_DATA_DIR, download_sdv_file
+from pipelines.shared.pretip_freeze import freeze_pretip_slate
+from pipelines.shared.sdv_loader import RAW_DATA_DIR
 from pipelines.shared.team_map import all_team_slugs, export_team_map, load_team_map
 
 logger = logging.getLogger(__name__)
@@ -61,41 +67,6 @@ def _write_json_atomic(payload: Dict[str, Any], dest: Path) -> Path:
         fh.write("\n")
     tmp_path.replace(dest)
     return dest
-
-
-def _load_season_frames(
-    season: int,
-    *,
-    raw_dir: Path = RAW_DATA_DIR,
-    refresh_sdv: bool = False,
-) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Load current-season games, player_box, and schedule (uses cache or downloads season only)."""
-    canonical_games_path = raw_dir / "canonical_games.parquet"
-    canonical_pbox_path = raw_dir / "canonical_player_box.parquet"
-    canonical_sched_path = raw_dir / f"canonical_schedule_{season}.parquet"
-
-    if (
-        not refresh_sdv
-        and canonical_games_path.exists()
-        and canonical_pbox_path.exists()
-        and canonical_sched_path.exists()
-    ):
-        g_all = pd.read_parquet(canonical_games_path)
-        g_s = g_all[(g_all["season"] == season) & (g_all["season_type"] == 2)].copy()
-        if not g_s.empty:
-            p_all = pd.read_parquet(canonical_pbox_path)
-            p_s = p_all[(p_all["season"] == season) & (p_all["season_type"] == 2)].copy()
-            sched_s = pd.read_parquet(canonical_sched_path)
-            return g_s, p_s, sched_s
-
-    sched_raw = download_sdv_file("schedule", season, raw_dir=raw_dir, force=refresh_sdv)
-    tbox_raw = download_sdv_file("team_box", season, raw_dir=raw_dir, force=refresh_sdv)
-    pbox_raw = download_sdv_file("player_box", season, raw_dir=raw_dir, force=refresh_sdv)
-
-    games_s, sched_s = process_season_games(season, sched_raw, tbox_raw, player_box_path=pbox_raw)
-    games_reg = games_s[games_s["season_type"] == 2].copy()
-    pbox_s = process_season_player_box(season, pbox_raw, games_reg)
-    return games_reg, pbox_s, sched_s
 
 
 def compute_ridge_efficiency(
@@ -463,6 +434,8 @@ def run_daily_collect(
     season: int = 2027,
     *,
     refresh_sdv: bool = False,
+    freeze_pretip: bool = False,
+    date_str: Optional[str] = None,
     raw_dir: Path = RAW_DATA_DIR,
     snapshots_root: Path = SNAPSHOTS_DIR,
     local_stats_path: Path = LOCAL_TEAM_STATS_PATH,
@@ -473,13 +446,42 @@ def run_daily_collect(
     season_snap_dir = snapshots_root / str(int(season))
     season_snap_dir.mkdir(parents=True, exist_ok=True)
 
+    target_date = str(date_str)[:10] if date_str else current_nba_date_et()
     injuries_payload = fetch_injuries(season=season, session=session)
     standings_payload = fetch_standings(season=season, session=session)
-    scoreboard_payload = fetch_scoreboard(session=session)
+    scoreboard_payload = fetch_scoreboard(target_date, session=session)
+
+    yesterday_sb: Dict[str, Any] = {}
+    try:
+        y_date = (date.fromisoformat(target_date) - timedelta(days=1)).strftime("%Y-%m-%d")
+        yesterday_sb = fetch_scoreboard(y_date, timeout=10, session=session)
+    except Exception as exc:
+        logger.debug("Skipping yesterday scoreboard lookup: %s", exc)
 
     inj_path = _write_json_atomic(injuries_payload, season_snap_dir / "latest_injuries.json")
     st_path = _write_json_atomic(standings_payload, season_snap_dir / "latest_standings.json")
     sb_path = _write_json_atomic(scoreboard_payload, season_snap_dir / "latest_scoreboard.json")
+
+    enrichment_path: Optional[Path] = None
+    enrichment_payload: Optional[Dict[str, Any]] = None
+    try:
+        dest_enr = season_snap_dir / "latest_slate_enrichment.json"
+        enrichment_payload = fetch_slate_enrichment(
+            scoreboard_payload,
+            session=session,
+            season=season,
+            output_path=dest_enr,
+            league_injuries=injuries_payload["teams"],
+        )
+        enrichment_path = dest_enr
+        logger.info(
+            "Enriched %d/%d slate games -> %s",
+            enrichment_payload.get("ok_count", 0),
+            enrichment_payload.get("games_count", 0),
+            dest_enr.name,
+        )
+    except Exception as exc:
+        logger.warning("Skipping live slate enrichment refresh: %s", exc)
 
     bpi_path: Optional[Path] = None
     try:
@@ -500,6 +502,7 @@ def run_daily_collect(
     adj_nets = {t: eff_map[t]["adj_net"] for t in team_slugs}
     rosters_map = compute_player_rosters(pbox_s, injuries_payload["teams"], paces, adj_nets)
     upcoming_map = build_upcoming_schedules(sched_s, max_games=10)
+    recent_dates_map = _collect_recent_game_dates(games_s, team_slugs, [yesterday_sb, scoreboard_payload])
 
     # Overlay exact v2..v6 + Playoffs v3 PIT team scalars when canonical history Parquet exists
     v2_map: Dict[str, Dict[str, Any]] = {}
@@ -635,6 +638,13 @@ def run_daily_collect(
             entry[k] = val
         for k, val in (v5b_teams.get(tid) or {}).items():
             entry[k] = val
+        # Ensure `last_game_date` & `recent_game_dates` reflect completed yesterday/SDV games
+        rec_dates = sorted(
+            {d for d in (recent_dates_map.get(tid) or []) + ([entry.get("last_game_date")] if entry.get("last_game_date") else []) if d}
+        )[-6:]
+        entry["recent_game_dates"] = rec_dates
+        if rec_dates:
+            entry["last_game_date"] = rec_dates[-1]
         teams_stats[tid] = entry
 
     local_payload: Dict[str, Any] = {
@@ -652,20 +662,47 @@ def run_daily_collect(
     }
     stats_path = _write_json_atomic(local_payload, local_stats_path)
 
+    pretip_res: Optional[Dict[str, Any]] = None
+    if freeze_pretip:
+        try:
+            from pipelines.steam_monitor import run_steam_snapshot
+
+            run_steam_snapshot(season=season, snapshots_dir=season_snap_dir, append_history=True, session=session)
+        except Exception as exc:
+            logger.warning("Pre-tip Kalshi snapshot warning (continuing with existing/DK odds): %s", exc)
+        pretip_res = freeze_pretip_slate(
+            season=season,
+            slate_date=target_date,
+            scoreboard_payload=scoreboard_payload,
+            enrichment_payload=enrichment_payload,
+            snapshots_root=snapshots_root,
+        )
+        logger.info(
+            "Pre-tip freeze complete (%s): %d games (%d updated, %d locked preserved)",
+            pretip_res["date"],
+            pretip_res["games_count"],
+            pretip_res["updated_count"],
+            pretip_res["preserved_locked_count"],
+        )
+
     return {
         "season": int(season),
+        "date": target_date,
         "as_of_date": as_of_date,
         "games_processed": int(len(games_s)),
         "teams_count": len(teams_stats),
         "exporters_applied": exporters_ok,
         "injuries_total": int(injuries_payload["total_injuries"]),
         "scoreboard_games": int(scoreboard_payload["games_count"]),
+        "pretip_frozen_games": int(pretip_res["games_count"]) if pretip_res else 0,
         "paths": {
             "injuries": str(inj_path),
             "standings": str(st_path),
             "scoreboard": str(sb_path),
+            "slate_enrichment": str(enrichment_path) if enrichment_path is not None else None,
             "espn_bpi": str(bpi_path) if bpi_path is not None else None,
             "local_team_stats": str(stats_path),
+            "pretip": pretip_res["path"] if pretip_res else None,
         },
     }
 
@@ -674,14 +711,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Collect daily NBA standings, injuries, and team stats.")
     parser.add_argument("--season", type=int, default=2027, help="Target NBA season year (default: 2027)")
     parser.add_argument("--refresh-sdv", action="store_true", help="Force re-download of season SDV Parquet files")
+    parser.add_argument("--freeze-pretip", action="store_true", help="Freeze immutable pre-tip slate JSON for today")
+    parser.add_argument("--date", default=None, help="Optional NBA slate date YYYY-MM-DD (default: today US/Eastern)")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    summary = run_daily_collect(season=args.season, refresh_sdv=args.refresh_sdv)
+    summary = run_daily_collect(
+        season=args.season,
+        refresh_sdv=args.refresh_sdv,
+        freeze_pretip=args.freeze_pretip,
+        date_str=args.date,
+    )
     print(
-        f"Daily collect complete (season={summary['season']}, as_of={summary['as_of_date']}): "
+        f"Daily collect complete (season={summary['season']}, date={summary['date']}, as_of={summary['as_of_date']}): "
         f"{summary['teams_count']} teams, {summary['games_processed']} YTD games, "
         f"{summary['injuries_total']} injuries, {summary['scoreboard_games']} scoreboard games"
+        + (f", pretip_frozen={summary['pretip_frozen_games']}" if args.freeze_pretip else "")
     )
     return 0
 

@@ -18,7 +18,7 @@ import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import requests
 
@@ -26,7 +26,14 @@ from pipelines.shared.espn_nba import (
     ESPN_SUMMARY_URL,
     HTTP_HEADERS,
     fetch_scoreboard,
+    nba_game_date_et,
     normalize_espn_injury_status,
+)
+from pipelines.shared.espn_slate_batch import (
+    SNAPSHOTS_DIR,
+    merge_pretip_preservation,
+    resolve_effective_game_injuries,
+    run_slate_enrichment_batch,
 )
 from pipelines.shared.team_map import resolve_team_slug
 
@@ -35,6 +42,15 @@ logger = logging.getLogger(__name__)
 _ATHLETE_ID_RE = re.compile(r"/id/(\d+)")
 _LINE_NUM_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
 _SUB_TEXT_RE = re.compile(r"^(.+?)\s+enters the game for\s+(.+?)\.?$", re.IGNORECASE)
+_NAT_TV_PATTERNS = (
+    re.compile(r"\bespn\b|\bespn\s*2\b|\bespn\+", re.IGNORECASE),
+    re.compile(r"\babc\b", re.IGNORECASE),
+    re.compile(r"\btnt\b|\btrutv\b", re.IGNORECASE),
+    re.compile(r"\bnba\s*tv\b|\bnbatv\b", re.IGNORECASE),
+    re.compile(r"\bpeacock\b", re.IGNORECASE),
+    re.compile(r"\bprime\s*video\b|\bamazon\s*prime\b", re.IGNORECASE),
+    re.compile(r"\bnbc\b(?!\s+sports)", re.IGNORECASE),
+)
 _SUMMARY_CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
 
 
@@ -137,12 +153,19 @@ def parse_pickcenter_odds(raw: Dict[str, Any]) -> Dict[str, Any]:
     ou = _safe_float(_g(tot, "over", "close", "line")) if ou is None else ou
     op_ou = _safe_float(_g(tot, "over", "open", "line"))
     dv, dv_op = de_vig_american_moneylines(h_ml, a_ml), de_vig_american_moneylines(op_h_ml, op_a_ml)
+    def _neg_spread(v: Optional[float]) -> Optional[float]:
+        if v is None:
+            return None
+        r = round(-v, 2)
+        return 0.0 if abs(r) < 1e-9 else r
+
     return {
         "available": True, "provider": str(prov.get("name") or "Unknown"),
         "provider_id": str(prov.get("id") or ""), "details": str(pc.get("details") or ""),
         "spread_espn_home_line": sp_e,
-        "home_team_spread": round(-sp_e, 2) if sp_e is not None else None,
-        "open_home_team_spread": round(-op_sp, 2) if op_sp is not None else None,
+        "open_spread_espn_home_line": op_sp,
+        "home_team_spread": _neg_spread(sp_e),
+        "open_home_team_spread": _neg_spread(op_sp),
         "over_under": ou, "open_over_under": op_ou,
         "over_odds": _safe_float(pc.get("overOdds")), "under_odds": _safe_float(pc.get("underOdds")),
         "home_moneyline": int(round(h_ml)) if h_ml is not None else None,
@@ -179,13 +202,88 @@ def _parse_header_meta(raw: Dict[str, Any]) -> Dict[str, Any]:
         elif c.get("homeAway") == "away": away_slug, away_score = slug, _safe_int(c.get("score"))
     ev_date = str(comp.get("date") or header.get("date") or "")
     return {
-        "game_date": ev_date[:10] if len(ev_date) >= 10 else "", "start_time": ev_date,
+        "game_date": nba_game_date_et(ev_date), "start_time": ev_date,
         "state": state, "completed": bool(stype.get("completed", False)), "period": period,
         "display_clock": display_clock, "clock_seconds": round(_parse_clock_seconds(display_clock, period or 1), 1),
         "status_detail": str(stype.get("shortDetail") or stype.get("detail") or ""),
         "neutral_site": bool(comp.get("neutralSite", False)), "home_team": home_slug, "away_team": away_slug,
         "home_score": home_score, "away_score": away_score, "team_id_to_slug": tid_map,
     }
+
+
+def _is_national_network_name(name: str) -> bool:
+    txt = str(name or "").strip()
+    if not txt or "league pass" in txt.lower():
+        return False
+    return any(pat.search(txt) for pat in _NAT_TV_PATTERNS)
+
+
+def parse_broadcasts(raw: Dict[str, Any]) -> Dict[str, Any]:
+    """Extract ordered broadcast network names and `is_national_tv` from ESPN summary JSON."""
+    header = raw.get("header") or {}
+    comp = (header.get("competitions") or [{}])[0]
+    sources: List[Dict[str, Any]] = []
+    for key in ("broadcasts", "geoBroadcasts"):
+        for item in comp.get(key) or []:
+            if isinstance(item, dict):
+                sources.append(item)
+    for item in raw.get("broadcasts") or []:
+        if isinstance(item, dict):
+            sources.append(item)
+
+    broadcasts: List[str] = []
+    national_broadcasts: List[str] = []
+    seen: set[str] = set()
+    seen_nat: set[str] = set()
+    is_nat = False
+
+    for entry in sources:
+        names: List[str] = []
+        media = entry.get("media") if isinstance(entry.get("media"), dict) else {}
+        for cand in (media.get("shortName"), media.get("name"), entry.get("station")):
+            if cand and str(cand).strip():
+                names.append(str(cand).strip())
+        for n in entry.get("names") or []:
+            if n and str(n).strip():
+                names.append(str(n).strip())
+
+        market = entry.get("market") if isinstance(entry.get("market"), dict) else {}
+        flag_nat = bool(entry.get("isNational", False)) or str(market.get("type") or "").strip().lower() == "national"
+
+        for nm in names:
+            key_l = nm.lower()
+            if key_l not in seen:
+                seen.add(key_l)
+                broadcasts.append(nm)
+            entry_is_nat = _is_national_network_name(nm) or (
+                flag_nat and "league pass" not in key_l and "nbc sports" not in key_l
+            )
+            if entry_is_nat:
+                is_nat = True
+                if key_l not in seen_nat:
+                    seen_nat.add(key_l)
+                    national_broadcasts.append(nm)
+
+    return {
+        "broadcasts": broadcasts,
+        "national_broadcasts": national_broadcasts,
+        "is_national_tv": is_nat,
+    }
+
+
+def parse_officials(raw: Dict[str, Any]) -> List[str]:
+    """Extract ordered referee crew names from `gameInfo.officials`."""
+    game_info = raw.get("gameInfo") or {}
+    raw_officials = [o for o in (game_info.get("officials") or []) if isinstance(o, dict)]
+    raw_officials.sort(key=lambda o: _safe_int(o.get("order"), 99))
+    out: List[str] = []
+    seen: set[str] = set()
+    for off in raw_officials:
+        name = str(off.get("displayName") or off.get("fullName") or "").strip()
+        if name and name.lower() not in seen:
+            seen.add(name.lower())
+            out.append(name)
+    return out
 
 
 def parse_lineups_and_injuries(
@@ -395,25 +493,67 @@ def parse_espn_summary_enrichment(event_id: str, raw: Dict[str, Any]) -> Dict[st
     tid_map = dict(meta.pop("team_id_to_slug"))
     lineups = parse_lineups_and_injuries(raw, tid_map)
     live_state = reconstruct_on_court_and_timeouts(raw, lineups["players_by_team"], tid_map, meta)
-    return {
-        "schema_version": 1, "ok": True, "event_id": str(event_id),
+    bcast = parse_broadcasts(raw)
+    officials = parse_officials(raw)
+    result = {
+        "schema_version": 2, "ok": True, "event_id": str(event_id),
         "fetched_at": _utc_now_iso(), "source": "espn_nba_summary", **meta,
+        "broadcasts": bcast["broadcasts"], "national_broadcasts": bcast["national_broadcasts"],
+        "is_national_tv": bcast["is_national_tv"], "officials": officials,
         "odds": parse_pickcenter_odds(raw), "starters": lineups["starters_by_team"],
         "inactive_dnp": lineups["inactive_dnp_by_team"], "game_injuries": lineups["game_injuries_by_team"],
         "boxscore_players": lineups["players_by_team"], "on_court": live_state["on_court"],
         "timeouts": live_state["timeouts"], "plays_count": live_state["plays_count"],
         "substitutions_count": live_state["substitutions_count"], "espn_win_probability": parse_win_probability(raw),
     }
+    team_slugs = [s for s in (meta.get("home_team"), meta.get("away_team")) if s]
+    result["effective_injuries"] = {
+        s: resolve_effective_game_injuries(s, league_injuries=None, enrichment_game=result)
+        for s in team_slugs
+    }
+    return result
+
+
+parse_event_summary = parse_espn_summary_enrichment
 
 
 def _offline_fallback(eid: str, exc: Exception) -> Dict[str, Any]:
     return {
-        "schema_version": 1, "ok": False, "event_id": eid, "fetched_at": _utc_now_iso(),
+        "schema_version": 2, "ok": False, "event_id": eid, "fetched_at": _utc_now_iso(),
         "source": "espn_nba_summary_offline_fallback", "state": "unknown", "error": str(exc),
+        "broadcasts": [], "national_broadcasts": [], "is_national_tv": False, "officials": [],
         "odds": {"available": False}, "starters": {}, "inactive_dnp": {}, "game_injuries": {},
-        "boxscore_players": {}, "on_court": {}, "timeouts": {},
+        "effective_injuries": {}, "boxscore_players": {}, "on_court": {}, "timeouts": {},
         "espn_win_probability": {"available": False, "points_count": 0},
     }
+
+
+def fetch_slate_enrichment(
+    games: Any,
+    session: Optional[requests.Session] = None,
+    *,
+    season: int = 2027,
+    output_path: Optional[Path] = None,
+    existing_payload: Optional[Dict[str, Any]] = None,
+    league_injuries: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+    timeout: int = 8,
+    force_refresh: bool = True,
+    write_file: bool = True,
+) -> Dict[str, Any]:
+    """Fault-tolerant batch enrichment for all scoreboard games -> `latest_slate_enrichment.json`."""
+    return run_slate_enrichment_batch(
+        games,
+        fetch_live_game_enrichment,
+        _offline_fallback,
+        session=session,
+        season=season,
+        output_path=output_path,
+        existing_payload=existing_payload,
+        league_injuries=league_injuries,
+        timeout=timeout,
+        force_refresh=force_refresh,
+        write_file=write_file,
+    )
 
 def fetch_live_game_enrichment(
     event_id: str, *, timeout: int = 15, ttl_seconds: float = 30.0,

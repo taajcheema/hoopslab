@@ -147,6 +147,8 @@ def extract_v6_team_fields(
         "halfcourt_net_3adj": float(loc.get("halfcourt_net_3adj", 0.0)),
         "is_b2b_live": bool(loc.get("is_b2b", False)),
         "rest_days_live": int(loc.get("rest_days", 2)) if loc.get("rest_days") is not None else 2,
+        "last_game_date": loc.get("last_game_date"),
+        "recent_game_dates": list(loc.get("recent_game_dates") or []),
     }
 
 

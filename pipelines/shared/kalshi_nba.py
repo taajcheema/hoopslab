@@ -21,9 +21,9 @@ import json
 import logging
 import re
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import requests
 
@@ -55,6 +55,194 @@ STEAM_CRITICAL_PP = 10.0
 
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _parse_iso_utc(val: Optional[str]) -> Optional[datetime]:
+    s = str(val or "").strip()
+    if not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def load_game_states_from_snapshots(snapshots_dir: Path) -> Dict[Tuple[str, str, str], Dict[str, Any]]:
+    """Build `(game_date, home_team, away_team) -> {state, start_time, event_id}` from local ESPN snapshots."""
+    states: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+    for fname in ("latest_scoreboard.json", "latest_slate_enrichment.json"):
+        p = snapshots_dir / fname
+        if not p.is_file():
+            continue
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        items = raw.get("games_list") or raw.get("games") or []
+        if isinstance(items, dict):
+            items = list(items.values())
+        for g in items:
+            if not isinstance(g, dict):
+                continue
+            h = resolve_team_slug((g.get("home") or {}).get("team_id") or g.get("home_team"))
+            a = resolve_team_slug((g.get("away") or {}).get("team_id") or g.get("away_team"))
+            gd = str(g.get("game_date") or "")[:10]
+            if not h or not a:
+                continue
+            rec = {
+                "state": str(g.get("state") or "").lower(),
+                "start_time": g.get("start_time"),
+                "event_id": str(g.get("event_id") or ""),
+                "game_date": gd,
+            }
+            if gd:
+                states[(gd, h, a)] = rec
+            states[("", h, a)] = rec
+    return states
+
+
+def apply_pretip_guard(
+    games: List[Dict[str, Any]],
+    *,
+    existing_games: Optional[Sequence[Dict[str, Any]]] = None,
+    history_rows: Optional[Sequence[Dict[str, Any]]] = None,
+    game_states: Optional[Dict[Tuple[str, str, str], Dict[str, Any]]] = None,
+    now_utc: Optional[datetime] = None,
+) -> List[Dict[str, Any]]:
+    """Preserve `pretip_home_prob`/`pretip_away_prob` strictly before tipoff; never leak in-game Kalshi prices."""
+    now_dt = now_utc or datetime.now(timezone.utc)
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=timezone.utc)
+    now_iso = now_dt.isoformat().replace("+00:00", "Z")
+
+    prev_by_et: Dict[str, Dict[str, Any]] = {}
+    prev_by_key: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+    for row in existing_games or []:
+        if not isinstance(row, dict):
+            continue
+        et = str(row.get("event_ticker") or "")
+        if et:
+            prev_by_et[et] = row
+        h = resolve_team_slug(row.get("home_team"))
+        a = resolve_team_slug(row.get("away_team"))
+        gd = str(row.get("game_date") or "")[:10]
+        if gd and h and a:
+            prev_by_key[(gd, h, a)] = row
+
+    hist_by_et: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    for row in history_rows or []:
+        if isinstance(row, dict) and row.get("event_ticker"):
+            hist_by_et[str(row["event_ticker"])].append(row)
+
+    states = game_states or {}
+    guarded: List[Dict[str, Any]] = []
+
+    for g in games:
+        item = dict(g)
+        et = str(item.get("event_ticker") or "")
+        gd = str(item.get("game_date") or "")[:10]
+        h = resolve_team_slug(item.get("home_team")) or str(item.get("home_team") or "")
+        a = resolve_team_slug(item.get("away_team")) or str(item.get("away_team") or "")
+
+        prev = prev_by_et.get(et) or prev_by_key.get((gd, h, a))
+        meta = states.get((gd, h, a))
+        if meta is None and states.get(("", h, a)):
+            cand = states[("", h, a)]
+            if not cand.get("game_date") or cand.get("game_date") == gd:
+                meta = cand
+
+        tipoff_iso = (
+            (meta or {}).get("start_time")
+            or (prev or {}).get("tipoff_time")
+        )
+        tipoff_dt = _parse_iso_utc(tipoff_iso)
+        if tipoff_dt is None and item.get("expected_expiration_time"):
+            exp_dt = _parse_iso_utc(item.get("expected_expiration_time"))
+            if exp_dt is not None:
+                tipoff_dt = exp_dt - timedelta(hours=3)
+                tipoff_iso = tipoff_dt.isoformat().replace("+00:00", "Z")
+
+        espn_state = str((meta or {}).get("state") or "").lower()
+        if espn_state in ("in", "post"):
+            is_pretip = False
+        elif tipoff_dt is not None and now_dt >= tipoff_dt:
+            is_pretip = False
+        else:
+            is_pretip = True
+
+        live_home = round(float(item["market_home_prob"]), 4)
+        if is_pretip:
+            pretip_home: Optional[float] = live_home
+            pretip_away: Optional[float] = round(1.0 - live_home, 4)
+            pretip_locked = False
+            pretip_captured_at: Optional[str] = str(item.get("updated_at") or now_iso)
+            game_state = "pre"
+        else:
+            pretip_home = None
+            pretip_captured_at = None
+            if prev is not None and prev.get("pretip_home_prob") is not None:
+                pretip_home = round(float(prev["pretip_home_prob"]), 4)
+                pretip_captured_at = prev.get("pretip_captured_at") or prev.get("updated_at")
+            elif prev is not None and prev.get("market_home_prob") is not None:
+                prev_dt = _parse_iso_utc(prev.get("updated_at"))
+                if prev.get("game_state") == "pre" or (
+                    prev_dt is not None and tipoff_dt is not None and prev_dt < tipoff_dt
+                ):
+                    pretip_home = round(float(prev["market_home_prob"]), 4)
+                    pretip_captured_at = prev.get("updated_at")
+
+            if pretip_home is None:
+                for hrow in reversed(hist_by_et.get(et, [])):
+                    if hrow.get("market_home_prob") is None:
+                        continue
+                    h_dt = _parse_iso_utc(hrow.get("timestamp") or hrow.get("updated_at"))
+                    if hrow.get("is_pretip") is True or (
+                        h_dt is not None and tipoff_dt is not None and h_dt < tipoff_dt
+                    ):
+                        pretip_home = round(float(hrow["market_home_prob"]), 4)
+                        pretip_captured_at = hrow.get("timestamp") or hrow.get("updated_at")
+                        break
+
+            pretip_away = round(1.0 - pretip_home, 4) if pretip_home is not None else None
+            pretip_locked = True
+            game_state = espn_state if espn_state in ("in", "post") else "in"
+
+        item.update(
+            {
+                "game_state": game_state,
+                "tipoff_time": tipoff_iso,
+                "pretip_locked": pretip_locked,
+                "pretip_home_prob": pretip_home,
+                "pretip_away_prob": pretip_away,
+                "pretip_captured_at": pretip_captured_at,
+            }
+        )
+        # Re-anchor steam delta on pre-tip prob once locked so in-game swings never trigger false pre-tip alerts
+        if isinstance(item.get("steam"), dict):
+            steam_blk = dict(item["steam"])
+            steam_blk["pretip_home_prob"] = pretip_home
+            steam_blk["pretip_locked"] = pretip_locked
+            steam_blk["game_state"] = game_state
+            if pretip_locked:
+                if pretip_home is not None and steam_blk.get("opening_home_prob") is not None:
+                    d_pp = round((pretip_home - float(steam_blk["opening_home_prob"])) * 100.0, 2)
+                    sev, has_al = classify_steam_severity(d_pp)
+                    steam_blk["delta_pp"] = d_pp
+                    steam_blk["severity"] = sev
+                    steam_blk["has_alert"] = has_al
+                    item["delta_pp"] = d_pp
+                    item["severity"] = sev
+                    item["has_alert"] = has_al
+                else:
+                    steam_blk["severity"] = "none"
+                    steam_blk["has_alert"] = False
+                    item["severity"] = "none"
+                    item["has_alert"] = False
+            item["steam"] = steam_blk
+
+        guarded.append(item)
+    return guarded
 
 
 def _parse_price(market: Dict[str, Any], dollar_key: str, cent_key: str) -> Optional[float]:
@@ -440,8 +628,10 @@ def snapshot_kalshi_markets(
     snapshots_dir: Optional[Path] = None,
     append_history: bool = True,
     session: Optional[requests.Session] = None,
+    game_states: Optional[Dict[Tuple[str, str, str], Dict[str, Any]]] = None,
+    now_utc: Optional[datetime] = None,
 ) -> Dict[str, Any]:
-    """Fetch live Kalshi NBA games & futures, update steam history, and save latest snapshots."""
+    """Fetch live Kalshi NBA games & futures, preserve pre-tip odds, update steam history, and save snapshots."""
     out_dir = snapshots_dir or (SNAPSHOTS_DIR / str(int(season)))
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -449,14 +639,40 @@ def snapshot_kalshi_markets(
     games_path = out_dir / "latest_kalshi_games.json"
     futures_path = out_dir / "latest_kalshi_futures.json"
 
+    existing_games: List[Dict[str, Any]] = []
+    if games_path.is_file():
+        try:
+            prev_payload = json.loads(games_path.read_text(encoding="utf-8"))
+            if isinstance(prev_payload, dict) and isinstance(prev_payload.get("games"), list):
+                existing_games = [r for r in prev_payload["games"] if isinstance(r, dict)]
+        except Exception:
+            existing_games = []
+
+    merged_states = load_game_states_from_snapshots(out_dir)
+    if game_states:
+        merged_states.update(game_states)
+
     client = session or requests.Session()
     games = fetch_kalshi_game_markets(session=client)
     futures = fetch_kalshi_championship_futures(season=season, session=client)
 
-    now_iso = _utc_now_iso()
-    if append_history and games:
+    now_dt = now_utc or datetime.now(timezone.utc)
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=timezone.utc)
+    now_iso = now_dt.isoformat().replace("+00:00", "Z")
+
+    pre_existing_history = load_steam_history(history_path)
+    pre_guarded = apply_pretip_guard(
+        games,
+        existing_games=existing_games,
+        history_rows=pre_existing_history,
+        game_states=merged_states,
+        now_utc=now_dt,
+    )
+
+    if append_history and pre_guarded:
         with open(history_path, "a", encoding="utf-8") as fh:
-            for g in games:
+            for g in pre_guarded:
                 rec = {
                     "timestamp": now_iso,
                     "updated_at": now_iso,
@@ -467,12 +683,23 @@ def snapshot_kalshi_markets(
                     "away_team": g["away_team"],
                     "market_home_prob": g["market_home_prob"],
                     "market_away_prob": g["market_away_prob"],
+                    "pretip_home_prob": g.get("pretip_home_prob"),
+                    "is_pretip": not bool(g.get("pretip_locked", False)),
+                    "game_state": g.get("game_state", "pre"),
+                    "tipoff_time": g.get("tipoff_time"),
                     "volume": g["volume"],
                 }
                 fh.write(json.dumps(rec) + "\n")
 
     history_rows = load_steam_history(history_path)
-    enriched_games = enrich_games_with_steam(games, history_rows)
+    enriched_games = enrich_games_with_steam(pre_guarded, history_rows)
+    enriched_games = apply_pretip_guard(
+        enriched_games,
+        existing_games=existing_games,
+        history_rows=history_rows,
+        game_states=merged_states,
+        now_utc=now_dt,
+    )
     alerts = [g for g in enriched_games if g["has_alert"]]
 
     games_payload = {

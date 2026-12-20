@@ -78,6 +78,14 @@ class SlateGameRow(BaseModel):
     injury_adj_pts: float = 0.0
     home_b2b: bool = False
     away_b2b: bool = False
+    home_rest_days: Optional[int] = None
+    away_rest_days: Optional[int] = None
+    is_national_tv: bool = False
+    dk_open_spread: Optional[float] = None
+    dk_close_spread: Optional[float] = None
+    dk_implied_home_prob: Optional[float] = None
+    pretip_locked: bool = False
+    officials: List[str] = Field(default_factory=list)
     home_injury_count: int = 0
     away_injury_count: int = 0
     steam: Optional[SteamSignal] = None

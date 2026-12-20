@@ -2,7 +2,7 @@
   "schema_version": 2,
   "season": 2027,
   "as_of_date": "2026-12-18",
-  "updated_at": "2026-12-20T05:54:21.158205Z",
+  "updated_at": "2026-12-20T07:16:35.609817Z",
   "source": "sportsdataverse_espn_nba",
   "exporters_applied": [
     "v2",
@@ -467,7 +467,7 @@
       "return_rust": 0.0,
       "b2b_adj_missing_par": 8.56196,
       "b2b_adj_active_par": 17.45941,
-      "last_game_date": "2026-12-17",
+      "last_game_date": "2026-12-19",
       "last_venue": "den",
       "rest_days": 0,
       "is_b2b": true,
@@ -492,7 +492,15 @@
       "iso_unassisted_rate": 0.21488,
       "pts_off_tov_rate": 19.1839,
       "opp_pts_off_tov_rate": 18.2544,
-      "live_tov_rate": 8.8762
+      "live_tov_rate": 8.8762,
+      "recent_game_dates": [
+        "2026-12-04",
+        "2026-12-08",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-17",
+        "2026-12-19"
+      ]
     },
     "bkn": {
       "team_id": "bkn",
@@ -949,7 +957,15 @@
       "iso_unassisted_rate": 0.24192,
       "pts_off_tov_rate": 17.6133,
       "opp_pts_off_tov_rate": 21.0452,
-      "live_tov_rate": 9.0351
+      "live_tov_rate": 9.0351,
+      "recent_game_dates": [
+        "2026-12-07",
+        "2026-12-10",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "bos": {
       "team_id": "bos",
@@ -1406,7 +1422,15 @@
       "iso_unassisted_rate": 0.25017,
       "pts_off_tov_rate": 19.5828,
       "opp_pts_off_tov_rate": 16.922,
-      "live_tov_rate": 7.3572
+      "live_tov_rate": 7.3572,
+      "recent_game_dates": [
+        "2026-12-08",
+        "2026-12-11",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "cha": {
       "team_id": "cha",
@@ -1838,7 +1862,7 @@
       "return_rust": 0.0,
       "b2b_adj_missing_par": 0.0,
       "b2b_adj_active_par": 21.09354,
-      "last_game_date": "2026-12-18",
+      "last_game_date": "2026-12-19",
       "last_venue": "cha",
       "rest_days": 0,
       "is_b2b": true,
@@ -1863,7 +1887,15 @@
       "iso_unassisted_rate": 0.26534,
       "pts_off_tov_rate": 17.1273,
       "opp_pts_off_tov_rate": 21.2669,
-      "live_tov_rate": 8.7876
+      "live_tov_rate": 8.7876,
+      "recent_game_dates": [
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18",
+        "2026-12-19"
+      ]
     },
     "chi": {
       "team_id": "chi",
@@ -2295,7 +2327,7 @@
       "return_rust": 0.0,
       "b2b_adj_missing_par": 4.3291,
       "b2b_adj_active_par": 17.49778,
-      "last_game_date": "2026-12-18",
+      "last_game_date": "2026-12-19",
       "last_venue": "sas",
       "rest_days": 0,
       "is_b2b": true,
@@ -2320,7 +2352,15 @@
       "iso_unassisted_rate": 0.22607,
       "pts_off_tov_rate": 17.7069,
       "opp_pts_off_tov_rate": 19.4379,
-      "live_tov_rate": 8.7536
+      "live_tov_rate": 8.7536,
+      "recent_game_dates": [
+        "2026-12-10",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18",
+        "2026-12-19"
+      ]
     },
     "cle": {
       "team_id": "cle",
@@ -2777,7 +2817,15 @@
       "iso_unassisted_rate": 0.27219,
       "pts_off_tov_rate": 17.2018,
       "opp_pts_off_tov_rate": 18.3553,
-      "live_tov_rate": 8.3001
+      "live_tov_rate": 8.3001,
+      "recent_game_dates": [
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "dal": {
       "team_id": "dal",
@@ -3209,7 +3257,7 @@
       "return_rust": 0.0,
       "b2b_adj_missing_par": 6.7068,
       "b2b_adj_active_par": 15.36209,
-      "last_game_date": "2026-12-17",
+      "last_game_date": "2026-12-19",
       "last_venue": "phi",
       "rest_days": 0,
       "is_b2b": true,
@@ -3234,7 +3282,15 @@
       "iso_unassisted_rate": 0.23568,
       "pts_off_tov_rate": 18.9951,
       "opp_pts_off_tov_rate": 16.7801,
-      "live_tov_rate": 8.1214
+      "live_tov_rate": 8.1214,
+      "recent_game_dates": [
+        "2026-12-04",
+        "2026-12-10",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-19"
+      ]
     },
     "den": {
       "team_id": "den",
@@ -3666,7 +3722,7 @@
       "return_rust": 0.0,
       "b2b_adj_missing_par": 0.77477,
       "b2b_adj_active_par": 26.29781,
-      "last_game_date": "2026-12-17",
+      "last_game_date": "2026-12-19",
       "last_venue": "den",
       "rest_days": 0,
       "is_b2b": true,
@@ -3691,7 +3747,15 @@
       "iso_unassisted_rate": 0.24052,
       "pts_off_tov_rate": 17.2452,
       "opp_pts_off_tov_rate": 17.7275,
-      "live_tov_rate": 7.9377
+      "live_tov_rate": 7.9377,
+      "recent_game_dates": [
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-15",
+        "2026-12-17",
+        "2026-12-19"
+      ]
     },
     "det": {
       "team_id": "det",
@@ -4148,7 +4212,15 @@
       "iso_unassisted_rate": 0.2231,
       "pts_off_tov_rate": 19.4896,
       "opp_pts_off_tov_rate": 17.7435,
-      "live_tov_rate": 8.7029
+      "live_tov_rate": 8.7029,
+      "recent_game_dates": [
+        "2026-12-05",
+        "2026-12-10",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "gsw": {
       "team_id": "gsw",
@@ -4605,7 +4677,15 @@
       "iso_unassisted_rate": 0.22451,
       "pts_off_tov_rate": 18.6537,
       "opp_pts_off_tov_rate": 21.8351,
-      "live_tov_rate": 9.1803
+      "live_tov_rate": 9.1803,
+      "recent_game_dates": [
+        "2026-12-07",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "hou": {
       "team_id": "hou",
@@ -5062,7 +5142,15 @@
       "iso_unassisted_rate": 0.2517,
       "pts_off_tov_rate": 18.6758,
       "opp_pts_off_tov_rate": 17.8379,
-      "live_tov_rate": 8.4594
+      "live_tov_rate": 8.4594,
+      "recent_game_dates": [
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "ind": {
       "team_id": "ind",
@@ -5519,7 +5607,15 @@
       "iso_unassisted_rate": 0.23325,
       "pts_off_tov_rate": 17.499,
       "opp_pts_off_tov_rate": 16.4489,
-      "live_tov_rate": 7.7358
+      "live_tov_rate": 7.7358,
+      "recent_game_dates": [
+        "2026-12-02",
+        "2026-12-07",
+        "2026-12-10",
+        "2026-12-13",
+        "2026-12-16",
+        "2026-12-17"
+      ]
     },
     "lac": {
       "team_id": "lac",
@@ -5976,7 +6072,15 @@
       "iso_unassisted_rate": 0.25185,
       "pts_off_tov_rate": 18.439,
       "opp_pts_off_tov_rate": 19.695,
-      "live_tov_rate": 8.4814
+      "live_tov_rate": 8.4814,
+      "recent_game_dates": [
+        "2026-12-02",
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-13",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "lal": {
       "team_id": "lal",
@@ -6408,7 +6512,7 @@
       "return_rust": 0.0,
       "b2b_adj_missing_par": 8.22985,
       "b2b_adj_active_par": 19.20789,
-      "last_game_date": "2026-12-18",
+      "last_game_date": "2026-12-19",
       "last_venue": "min",
       "rest_days": 0,
       "is_b2b": true,
@@ -6433,7 +6537,15 @@
       "iso_unassisted_rate": 0.28007,
       "pts_off_tov_rate": 21.1752,
       "opp_pts_off_tov_rate": 18.9858,
-      "live_tov_rate": 8.9818
+      "live_tov_rate": 8.9818,
+      "recent_game_dates": [
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18",
+        "2026-12-19"
+      ]
     },
     "mem": {
       "team_id": "mem",
@@ -6890,7 +7002,15 @@
       "iso_unassisted_rate": 0.26447,
       "pts_off_tov_rate": 17.3883,
       "opp_pts_off_tov_rate": 19.7989,
-      "live_tov_rate": 8.3018
+      "live_tov_rate": 8.3018,
+      "recent_game_dates": [
+        "2026-12-05",
+        "2026-12-08",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "mia": {
       "team_id": "mia",
@@ -7347,7 +7467,15 @@
       "iso_unassisted_rate": 0.21794,
       "pts_off_tov_rate": 18.2953,
       "opp_pts_off_tov_rate": 16.7438,
-      "live_tov_rate": 7.758
+      "live_tov_rate": 7.758,
+      "recent_game_dates": [
+        "2026-12-07",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "mil": {
       "team_id": "mil",
@@ -7804,7 +7932,15 @@
       "iso_unassisted_rate": 0.25233,
       "pts_off_tov_rate": 16.3831,
       "opp_pts_off_tov_rate": 19.8262,
-      "live_tov_rate": 8.9243
+      "live_tov_rate": 8.9243,
+      "recent_game_dates": [
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "min": {
       "team_id": "min",
@@ -8261,7 +8397,15 @@
       "iso_unassisted_rate": 0.2625,
       "pts_off_tov_rate": 18.6959,
       "opp_pts_off_tov_rate": 18.5419,
-      "live_tov_rate": 8.3254
+      "live_tov_rate": 8.3254,
+      "recent_game_dates": [
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "nop": {
       "team_id": "nop",
@@ -8718,7 +8862,15 @@
       "iso_unassisted_rate": 0.27614,
       "pts_off_tov_rate": 18.6082,
       "opp_pts_off_tov_rate": 17.7663,
-      "live_tov_rate": 7.957
+      "live_tov_rate": 7.957,
+      "recent_game_dates": [
+        "2026-12-07",
+        "2026-12-10",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "nyk": {
       "team_id": "nyk",
@@ -9175,7 +9327,15 @@
       "iso_unassisted_rate": 0.24145,
       "pts_off_tov_rate": 17.9141,
       "opp_pts_off_tov_rate": 16.6143,
-      "live_tov_rate": 7.288
+      "live_tov_rate": 7.288,
+      "recent_game_dates": [
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "okc": {
       "team_id": "okc",
@@ -9632,7 +9792,15 @@
       "iso_unassisted_rate": 0.30413,
       "pts_off_tov_rate": 18.9412,
       "opp_pts_off_tov_rate": 15.4433,
-      "live_tov_rate": 7.1787
+      "live_tov_rate": 7.1787,
+      "recent_game_dates": [
+        "2026-12-02",
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-13",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "orl": {
       "team_id": "orl",
@@ -10064,7 +10232,7 @@
       "return_rust": 0.0,
       "b2b_adj_missing_par": 6.26564,
       "b2b_adj_active_par": 18.20252,
-      "last_game_date": "2026-12-18",
+      "last_game_date": "2026-12-19",
       "last_venue": "bkn",
       "rest_days": 0,
       "is_b2b": true,
@@ -10089,7 +10257,15 @@
       "iso_unassisted_rate": 0.24025,
       "pts_off_tov_rate": 18.4537,
       "opp_pts_off_tov_rate": 17.4981,
-      "live_tov_rate": 8.7919
+      "live_tov_rate": 8.7919,
+      "recent_game_dates": [
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18",
+        "2026-12-19"
+      ]
     },
     "phi": {
       "team_id": "phi",
@@ -10546,7 +10722,15 @@
       "iso_unassisted_rate": 0.26239,
       "pts_off_tov_rate": 18.1194,
       "opp_pts_off_tov_rate": 15.9197,
-      "live_tov_rate": 6.9689
+      "live_tov_rate": 6.9689,
+      "recent_game_dates": [
+        "2026-12-02",
+        "2026-12-04",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-17"
+      ]
     },
     "phx": {
       "team_id": "phx",
@@ -11003,7 +11187,15 @@
       "iso_unassisted_rate": 0.29024,
       "pts_off_tov_rate": 19.5347,
       "opp_pts_off_tov_rate": 17.237,
-      "live_tov_rate": 8.0402
+      "live_tov_rate": 8.0402,
+      "recent_game_dates": [
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "por": {
       "team_id": "por",
@@ -11435,7 +11627,7 @@
       "return_rust": 2.33558,
       "b2b_adj_missing_par": 4.92611,
       "b2b_adj_active_par": 22.2615,
-      "last_game_date": "2026-12-17",
+      "last_game_date": "2026-12-19",
       "last_venue": "ind",
       "rest_days": 0,
       "is_b2b": true,
@@ -11460,7 +11652,15 @@
       "iso_unassisted_rate": 0.25735,
       "pts_off_tov_rate": 17.6881,
       "opp_pts_off_tov_rate": 18.8308,
-      "live_tov_rate": 9.3692
+      "live_tov_rate": 9.3692,
+      "recent_game_dates": [
+        "2026-12-05",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-15",
+        "2026-12-17",
+        "2026-12-19"
+      ]
     },
     "sac": {
       "team_id": "sac",
@@ -11917,7 +12117,15 @@
       "iso_unassisted_rate": 0.26309,
       "pts_off_tov_rate": 16.7578,
       "opp_pts_off_tov_rate": 19.0803,
-      "live_tov_rate": 8.3222
+      "live_tov_rate": 8.3222,
+      "recent_game_dates": [
+        "2026-12-02",
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-13",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "sas": {
       "team_id": "sas",
@@ -12374,7 +12582,15 @@
       "iso_unassisted_rate": 0.23013,
       "pts_off_tov_rate": 17.68,
       "opp_pts_off_tov_rate": 15.8569,
-      "live_tov_rate": 7.4262
+      "live_tov_rate": 7.4262,
+      "recent_game_dates": [
+        "2026-12-08",
+        "2026-12-11",
+        "2026-12-13",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "tor": {
       "team_id": "tor",
@@ -12831,7 +13047,15 @@
       "iso_unassisted_rate": 0.22513,
       "pts_off_tov_rate": 20.5684,
       "opp_pts_off_tov_rate": 17.3422,
-      "live_tov_rate": 7.678
+      "live_tov_rate": 7.678,
+      "recent_game_dates": [
+        "2026-12-07",
+        "2026-12-10",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "uta": {
       "team_id": "uta",
@@ -13288,7 +13512,15 @@
       "iso_unassisted_rate": 0.2373,
       "pts_off_tov_rate": 16.1164,
       "opp_pts_off_tov_rate": 20.7484,
-      "live_tov_rate": 9.3788
+      "live_tov_rate": 9.3788,
+      "recent_game_dates": [
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     },
     "was": {
       "team_id": "was",
@@ -13745,7 +13977,15 @@
       "iso_unassisted_rate": 0.25879,
       "pts_off_tov_rate": 16.8325,
       "opp_pts_off_tov_rate": 18.0437,
-      "live_tov_rate": 8.4059
+      "live_tov_rate": 8.4059,
+      "recent_game_dates": [
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-18"
+      ]
     }
   }
 }

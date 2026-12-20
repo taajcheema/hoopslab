@@ -2,7 +2,7 @@
   "schema_version": 1,
   "season": 2027,
   "as_of_date": "2026-12-20",
-  "updated_at": "2026-12-20T05:53:23.308781Z",
+  "updated_at": "2026-12-20T07:15:30.308110Z",
   "source": "espn_nba_injuries",
   "team_count": 30,
   "total_injuries": 117,
@@ -1132,7 +1132,7 @@
         "injury_note": "Kennard (back) is questionable to play Sunday against the Grizzlies.",
         "body_part": "Back Sprain",
         "return_date": "2026-12-20",
-        "updated_at": "2026-12-20T05:01Z"
+        "updated_at": "2026-12-20T07:01Z"
       },
       {
         "player_id": "5041953",

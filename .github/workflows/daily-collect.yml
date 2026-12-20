@@ -1,15 +1,23 @@
-name: Daily NBA Data Collection & Weekly Scorecard
+name: Daily NBA Data Collection, Pre-Tip Freeze & Nightly Grading
 
 on:
   schedule:
-    # 14:30 UTC daily snapshot refresh
+    # 14:30 UTC: morning SDV/ratings refresh + grade yesterday's frozen pre-tip games
     - cron: "30 14 * * *"
+    # 22:15 UTC (5:15 PM ET): NBA official injury report refresh + pre-tip freeze
+    - cron: "15 22 * * *"
+    # 00:15 UTC (7:15 PM ET): closing line & confirmed starters pre-tip lock
+    - cron: "15 0 * * *"
   workflow_dispatch:
     inputs:
       run_weekly:
         description: "Force weekly forward scorecard refresh"
         required: false
         default: "false"
+      run_grade:
+        description: "Force pre-tip grading ledger run"
+        required: false
+        default: "true"
 
 permissions:
   contents: write
@@ -43,13 +51,23 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run daily 2027 NBA snapshot collector
-        run: python pipelines/collect_daily.py --season 2027
+      - name: Run daily 2027 NBA snapshot collector & pre-tip freeze
+        run: python pipelines/collect_daily.py --season 2027 --refresh-sdv --freeze-pretip
+
+      - name: Grade completed frozen pre-tip games (14:30 UTC morning run or manual)
+        run: |
+          if [ "${{ github.event.schedule }}" = "30 14 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ github.event.inputs.run_grade }}" = "true" ]; then
+              python pipelines/grade_pretip.py --season 2027
+            fi
+          else
+            echo "Evening pre-tip lock run (${{ github.event.schedule }}); skipping morning grading."
+          fi
 
       - name: Run Sunday weekly forward scorecard
         run: |
           DOW="$(date -u +%u)"
-          if [ "$DOW" = "7" ] || [ "${{ github.event.inputs.run_weekly }}" = "true" ]; then
+          if { [ "${{ github.event.schedule }}" = "30 14 * * *" ] && [ "$DOW" = "7" ]; } || [ "${{ github.event.inputs.run_weekly }}" = "true" ]; then
             echo "Running weekly forward scorecard (UTC day-of-week=$DOW)"
             if [ -f "backtest/forward_scorecard.py" ]; then
               python backtest/forward_scorecard.py --season 2027
@@ -59,10 +77,10 @@ jobs:
               echo "No weekly scorecard runner found yet; skipping."
             fi
           else
-            echo "Skipping weekly scorecard (UTC day-of-week=$DOW)"
+            echo "Skipping weekly scorecard (schedule=${{ github.event.schedule }}, UTC DOW=$DOW)"
           fi
 
-      - name: Commit and push refreshed 2027 snapshots & scorecard
+      - name: Commit and push refreshed 2027 snapshots, pre-tip freeze & grades
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -70,13 +88,15 @@ jobs:
             data/snapshots/2027/ \
             data/team_map.json \
             data/local_team_stats.json \
-            data/logs/forward_2027_scorecard.json; do
+            data/logs/forward_2027_scorecard.json \
+            data/logs/live_pretip_grades.jsonl \
+            data/logs/live_pretip_summary.json; do
             [ -e "$p" ] && git add "$p"
           done
           if git diff --cached --quiet; then
-            echo "No snapshot or scorecard changes to commit."
+            echo "No snapshot, pre-tip, or scorecard changes to commit."
           else
-            git commit -m "chore(data): daily 2027 NBA snapshot & scorecard refresh ($(date -u +%Y-%m-%d))"
+            git commit -m "chore(data): 2027 NBA snapshot, pre-tip freeze & grades ($(date -u +%Y-%m-%dT%H:%MZ))"
             git push
           fi
 

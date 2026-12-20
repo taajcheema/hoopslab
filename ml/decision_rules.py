@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
@@ -428,3 +429,279 @@ def fit_decision_rules_artifact(
     }
     artifact["sha256"] = compute_decision_rules_sha256(artifact)
     return artifact
+
+
+# ---------------------------------------------------------------------------
+# Decision-Tree v2 (HoopsLab v7): Pure-Stdlib Runtime + OOT Fitting & Leaf Audit
+# ---------------------------------------------------------------------------
+
+TIER_ORDER_V7: Tuple[str, ...] = ("ULTRA_90", "LOCK_85", "TRUST_80", "STRONG_74", "LEAN_66", "PASS")
+TRACK_A_V7_TREE_FEATURES: Tuple[str, ...] = (
+    "conf_sigma", "conf_main", "sigma_ratio", "panel_std", "ff_skill_agrees",
+    "darko_agrees", "b2b_trap", "total_missing_par", "opp_repl_savings",
+)
+TRACK_B_V7_TREE_FEATURES: Tuple[str, ...] = TRACK_A_V7_TREE_FEATURES + ("model_market_agree",)
+
+# Strictly locked from 2021-2025 OOF CV accuracy buffers (>=91.0% U90, >=86.5% L85+, >=82.0% T80+)
+DEFAULT_TRACK_A_V7_TIERS: Dict[str, Dict[str, Any]] = {
+    "ULTRA_90": {
+        "min_conf": 0.855, "require_stint_rapm_agree": True, "require_darko_agree": True,
+        "require_ff_skill_agree": True, "forbid_b2b_trap": True, "forbid_deep_bench_stack": True,
+        "max_panel_std": 0.030, "max_total_missing_par": 18.0, "max_sigma_ratio": 1.045,
+        "description": "Pure-fundamental >= 90% ultra lock (conf_v7 >= 0.855, DARKO+FF+Stint agree, low sigma, no B2B/bench-stack trap)",
+    },
+    "LOCK_85": {
+        "min_conf": 0.795, "low_sigma_thresh": 0.96, "low_sigma_boost": 0.008,
+        "require_stint_rapm_agree": True, "require_darko_agree": True, "require_ff_skill_agree": True,
+        "forbid_b2b_trap": True, "forbid_deep_bench_stack": True, "max_panel_std": 0.030,
+        "max_total_missing_par": 18.0, "max_sigma_ratio": 1.055,
+        "description": "Pure-fundamental >= 85% lock (conf_v7 >= 0.795, low-sigma boost, DARKO+FF+Stint agree, no traps)",
+    },
+    "TRUST_80": {
+        "min_conf": 0.740, "low_sigma_thresh": 0.96, "low_sigma_boost": 0.008,
+        "require_ff_skill_agree": True, "forbid_b2b_trap_below_conf": 0.765, "forbid_deep_bench_stack": True,
+        "max_panel_std": 0.030, "max_total_missing_par": 16.0, "max_sigma_ratio": 1.065,
+        "description": "Pure-fundamental >= 80% trust tier (conf_v7 >= 0.740, Four-Factors skill agrees, sigma & bench-stack guarded)",
+    },
+    "STRONG_74": {"min_conf": 0.660, "max_panel_std": 0.045, "description": "Pure-fundamental >= 74% strong tier"},
+    "LEAN_66": {"min_conf": 0.580, "description": "Pure-fundamental >= 66% lean tier"},
+}
+
+DEFAULT_TRACK_B_V7_TIERS: Dict[str, Dict[str, Any]] = {
+    "ULTRA_90": {
+        "min_conf": 0.855, "require_market_agree": True, "require_stint_rapm_agree": True,
+        "require_darko_agree": True, "require_ff_skill_agree": True, "forbid_b2b_trap": True,
+        "forbid_deep_bench_stack": True, "max_panel_std": 0.030, "max_total_missing_par": 18.0,
+        "max_sigma_ratio": 1.045,
+        "description": "Market-aware >= 90% ultra lock (conf_v7_mkt >= 0.855, v7+Market+DARKO+FF+Stint agree, low sigma)",
+    },
+    "LOCK_85": {
+        "min_conf": 0.795, "low_sigma_thresh": 0.96, "low_sigma_boost": 0.008,
+        "require_market_agree": True, "require_darko_agree": True, "require_ff_skill_agree": True,
+        "forbid_b2b_trap": True, "forbid_deep_bench_stack": True, "max_panel_std": 0.030,
+        "max_total_missing_par": 18.0, "max_sigma_ratio": 1.055,
+        "description": "Market-aware >= 85% lock (conf_v7_mkt >= 0.795, low-sigma boost, v7+Market+DARKO+FF agree)",
+    },
+    "TRUST_80": {
+        "min_conf": 0.730, "low_sigma_thresh": 0.96, "low_sigma_boost": 0.008,
+        "require_market_agree": True, "require_stint_rapm_agree": True, "require_ff_skill_agree": True,
+        "forbid_b2b_trap_below_conf": 0.755, "forbid_deep_bench_stack": True, "max_panel_std": 0.030,
+        "max_total_missing_par": 16.0, "max_sigma_ratio": 1.065,
+        "description": "Market-aware >= 80% trust tier (conf_v7_mkt >= 0.730, v7+Market+Stint+FF agree, bench-stack guarded)",
+    },
+    "STRONG_74": {"min_conf": 0.650, "require_market_agree": True, "description": "Market-aware >= 74% strong tier"},
+    "LEAN_66": {"min_conf": 0.580, "require_market_agree": True, "description": "Market-aware >= 66% lean tier"},
+}
+
+
+def _scalar_conf_sigma(p_main: float, sigma_ratio: float, gamma: float = 0.5) -> float:
+    pc = max(1e-6, min(1.0 - 1e-6, float(p_main)))
+    z = math.log(pc / (1.0 - pc)) * ((1.0 / max(0.5, float(sigma_ratio))) ** gamma)
+    zc = max(-36.0, min(36.0, z))
+    ps = 1.0 / (1.0 + math.exp(-zc)) if zc >= 0.0 else (math.exp(zc) / (1.0 + math.exp(zc)))
+    return ps if p_main >= 0.5 else (1.0 - ps)
+
+
+def _check_tier_rule_v7(
+    spec: Mapping[str, Any], *, conf: float, panel_std: float, stint_ok: bool, darko_ok: bool,
+    ff_ok: bool, mkt_ok: bool, b2b_trap: bool, deep_bench_stack: bool,
+    total_missing_par: float, sigma_ratio: float,
+) -> Tuple[bool, List[str]]:
+    reasons: List[str] = []
+    min_c = float(spec.get("min_conf", 0.5))
+    ls_th = spec.get("low_sigma_thresh")
+    if ls_th is not None and sigma_ratio <= float(ls_th):
+        min_c -= float(spec.get("low_sigma_boost", 0.0))
+    if conf < min_c:
+        return False, reasons
+    if spec.get("require_market_agree", False) and not mkt_ok:
+        reasons.append("model_market_disagree")
+    if spec.get("require_stint_rapm_agree", False) and not stint_ok:
+        reasons.append("stint_rapm_disagrees")
+    if spec.get("require_darko_agree", False) and not darko_ok:
+        reasons.append("darko_240_disagrees")
+    if spec.get("require_ff_skill_agree", False) and not ff_ok:
+        reasons.append("ff_skill_disagrees")
+    if spec.get("forbid_b2b_trap", False) and b2b_trap:
+        reasons.append("b2b_trap")
+    b2b_soft = spec.get("forbid_b2b_trap_below_conf")
+    if b2b_soft is not None and b2b_trap and conf < float(b2b_soft):
+        reasons.append("b2b_soft_trap")
+    if spec.get("forbid_deep_bench_stack", False) and deep_bench_stack:
+        reasons.append("deep_bench_stack_trap")
+    if spec.get("max_panel_std") is not None and panel_std > float(spec["max_panel_std"]):
+        reasons.append("panel_disagreement_trap")
+    if spec.get("max_total_missing_par") is not None and total_missing_par > float(spec["max_total_missing_par"]):
+        reasons.append("injury_chaos_trap")
+    if spec.get("max_sigma_ratio") is not None and sigma_ratio > float(spec["max_sigma_ratio"]):
+        reasons.append("high_sigma_shootout_cap")
+    return (len(reasons) == 0), reasons
+
+
+def evaluate_decision_tier_v7(
+    p_v7: float,
+    *,
+    p_mkt: Optional[float] = None,
+    p_hybrid: Optional[float] = None,
+    sigma_i: Optional[float] = None,
+    sigma_base: float = 13.79,
+    panel_std: float = 0.0,
+    panel_unanimous: bool = True,
+    stint_rapm_diff: float = 0.0,
+    darko_240_net_diff: float = 0.0,
+    ff_skill_mov_diff: float = 0.0,
+    repl_savings_diff: float = 0.0,
+    star_out_b2b_stack: float = 0.0,
+    b2b_diff: float = 0.0,
+    total_missing_par: float = 0.0,
+    rules: Optional[Mapping[str, Any]] = None,
+    track: str = "auto",
+) -> Dict[str, Any]:
+    """Pure-stdlib Decision-Tree v2 (HoopsLab v7) tier evaluator with ULTRA_90 & v7 guards."""
+    use_mkt = (track == "market_aware") or (track == "auto" and p_mkt is not None)
+    track_key = "market_aware" if use_mkt else "pure_fundamental"
+    p7_c = max(1e-6, min(1.0 - 1e-6, float(p_v7)))
+    if use_mkt:
+        pm_c: Optional[float] = max(1e-6, min(1.0 - 1e-6, float(p_mkt if p_mkt is not None else p7_c)))
+        p_main = max(1e-6, min(1.0 - 1e-6, float(p_hybrid if p_hybrid is not None else 0.37 * p7_c + 0.63 * pm_c)))
+    else:
+        pm_c, p_main = None, p7_c
+
+    pick_h = p_main >= 0.5
+    sgn = 1.0 if pick_h else -1.0
+    conf_main = p_main if pick_h else (1.0 - p_main)
+    conf_v7 = p7_c if p7_c >= 0.5 else (1.0 - p7_c)
+    mkt_ok = ((p7_c >= 0.5) == (pm_c >= 0.5)) if pm_c is not None else True
+    sbase = max(1.0, float(sigma_base))
+    s_val = float(sigma_i) if sigma_i is not None else sbase
+    srat = s_val / sbase
+    conf_sig = _scalar_conf_sigma(p_main, srat, gamma=0.5)
+
+    stint_ok = (sgn * float(stint_rapm_diff)) > 0.0
+    darko_ok = (sgn * float(darko_240_net_diff)) > 0.0
+    ff_ok = (sgn * float(ff_skill_mov_diff)) > 0.0
+    b2b_trap = (sgn * float(b2b_diff)) > 0.5
+    opp_repl_sav = -sgn * float(repl_savings_diff)
+    sob = max(0.0, float(star_out_b2b_stack))
+    deep_bench_stack = (opp_repl_sav >= 1.5) and (sob >= 4.0)
+    miss_par, pstd_f = max(0.0, float(total_missing_par)), max(0.0, float(panel_std))
+
+    v7_cfg = (rules or {}).get("v7_tracks", {}).get(track_key, {}) if rules else {}
+    tier_specs = v7_cfg.get("tiers") or (DEFAULT_TRACK_B_V7_TIERS if use_mkt else DEFAULT_TRACK_A_V7_TIERS)
+    tree_node = v7_cfg.get("decision_tree")
+    tree_out: Optional[Dict[str, Any]] = None
+    if isinstance(tree_node, Mapping):
+        tf = {
+            "conf_sigma": conf_sig, "conf_main": conf_main, "sigma_ratio": srat,
+            "panel_std": pstd_f, "ff_skill_agrees": 1.0 if ff_ok else 0.0,
+            "darko_agrees": 1.0 if darko_ok else 0.0, "b2b_trap": 1.0 if b2b_trap else 0.0,
+            "total_missing_par": miss_par, "opp_repl_savings": opp_repl_sav,
+            "model_market_agree": 1.0 if mkt_ok else 0.0,
+        }
+        tree_out = eval_json_decision_tree(tree_node, tf)
+
+    matched_tier, downgrades = "PASS", []
+    for tname in ("ULTRA_90", "LOCK_85", "TRUST_80", "STRONG_74", "LEAN_66"):
+        spec = tier_specs.get(tname)
+        if not spec:
+            continue
+        ok, reasons = _check_tier_rule_v7(
+            spec, conf=conf_main, panel_std=pstd_f, stint_ok=stint_ok, darko_ok=darko_ok,
+            ff_ok=ff_ok, mkt_ok=mkt_ok, b2b_trap=b2b_trap, deep_bench_stack=deep_bench_stack,
+            total_missing_par=miss_par, sigma_ratio=srat,
+        )
+        if ok:
+            matched_tier = tname
+            break
+        for r in reasons:
+            tag = f"{tname}:{r}"
+            if tag not in downgrades:
+                downgrades.append(tag)
+
+    return {
+        "track": track_key, "tier": matched_tier, "pick_side": "home" if pick_h else "away",
+        "win_prob_pick": round(conf_main, 6), "conf_v7": round(conf_v7, 6), "conf_sigma": round(conf_sig, 6),
+        "sigma_i": round(s_val, 4), "sigma_ratio": round(srat, 5),
+        "tree_p_correct": round(tree_out["p_correct"], 6) if tree_out is not None else None,
+        "tree_leaf_id": tree_out["leaf_id"] if tree_out is not None else None,
+        "tree_path": tree_out["path"] if tree_out is not None else [],
+        "guards": {
+            "stint_rapm_agrees": bool(stint_ok), "darko_240_agrees": bool(darko_ok),
+            "ff_skill_agrees": bool(ff_ok), "model_market_agree": bool(mkt_ok),
+            "panel_unanimous": bool(panel_unanimous), "panel_disagreement_trap": bool(pstd_f > 0.030),
+            "b2b_trap": bool(b2b_trap), "deep_bench_stack_trap": bool(deep_bench_stack),
+            "injury_chaos_trap": bool(miss_par > 16.0), "high_sigma_shootout_cap": bool(srat > 1.055),
+            "low_sigma_boost_active": bool(srat <= 0.96),
+        },
+        "downgrade_reasons": downgrades,
+    }
+
+
+def evaluate_decision_rules_v7_on_split(rules: Mapping[str, Any], df: Any, *, track: str) -> Dict[str, Any]:
+    """Score every row of `df` through pure-JSON `evaluate_decision_tier_v7` and summarize tiers."""
+    import numpy as np
+
+    n = len(df)
+    use_mkt = track == "market_aware"
+    p7 = df["p_v7"].to_numpy(dtype=np.float64)
+    pm = df["p_mkt"].to_numpy(dtype=np.float64)
+    ph = df["p_v7_mkt"].to_numpy(dtype=np.float64)
+    valid = (~np.isnan(pm) & ~np.isnan(ph)) if use_mkt else np.ones(n, dtype=bool)
+    y = df["home_win"].to_numpy(dtype=np.float64)
+    stint = df["stint_lineup_orapm_diff"].to_numpy(dtype=np.float64) + 0.5 * df["stint_top2_rapm_diff"].to_numpy(dtype=np.float64)
+    darko = df["darko_240_net_diff"].to_numpy(dtype=np.float64)
+    ff_s = df["ff_asym_skill_mov_diff"].to_numpy(dtype=np.float64)
+    rsav = df["repl_savings_shrunk_damped_diff"].to_numpy(dtype=np.float64)
+    sob = df["star_out_b2b_stack"].to_numpy(dtype=np.float64)
+    b2b = df["b2b_diff"].to_numpy(dtype=np.float64)
+    miss = df["total_missing_par"].to_numpy(dtype=np.float64)
+    sig_i = df["sigma_i"].to_numpy(dtype=np.float64)
+    sig_b = df["sigma_base"].to_numpy(dtype=np.float64)
+    pstd = df["panel_std"].to_numpy(dtype=np.float64)
+    punan = df["panel_unanimous"].to_numpy(dtype=np.float64)
+
+    tiers, cors, tps = [], np.zeros(n), np.full(n, 0.5)
+    for i in range(n):
+        if not valid[i]:
+            tiers.append("PASS")
+            continue
+        ev = evaluate_decision_tier_v7(
+            float(p7[i]), p_mkt=float(pm[i]) if use_mkt else None, p_hybrid=float(ph[i]) if use_mkt else None,
+            sigma_i=float(sig_i[i]), sigma_base=float(sig_b[i]), panel_std=float(pstd[i]),
+            panel_unanimous=bool(punan[i] > 0.5), stint_rapm_diff=float(stint[i]),
+            darko_240_net_diff=float(darko[i]), ff_skill_mov_diff=float(ff_s[i]),
+            repl_savings_diff=float(rsav[i]), star_out_b2b_stack=float(sob[i]),
+            b2b_diff=float(b2b[i]), total_missing_par=float(miss[i]), rules=rules, track=track,
+        )
+        tiers.append(ev["tier"])
+        cors[i] = 1.0 if ((ev["pick_side"] == "home") == (y[i] >= 0.5)) else 0.0
+        tps[i] = float(ev["tree_p_correct"] if ev["tree_p_correct"] is not None else 0.5)
+
+    idx = np.where(valid)[0]
+    nv = int(len(idx))
+    ta, ca, tpa = np.array([tiers[i] for i in idx]), cors[idx], tps[idx]
+
+    def _st(m: "np.ndarray") -> Dict[str, Any]:
+        cnt = int(np.sum(m))
+        return {
+            "n_games": cnt, "correct": int(np.sum(ca[m])) if cnt > 0 else 0,
+            "coverage_pct": round(100.0 * cnt / max(1, nv), 2),
+            "accuracy_pct": round(100.0 * float(np.mean(ca[m])), 2) if cnt > 0 else 0.0,
+        }
+
+    return {
+        "n_valid": nv,
+        "cumulative_tiers": {
+            "ULTRA_90": _st(ta == "ULTRA_90"),
+            "LOCK_85": _st(np.isin(ta, ["ULTRA_90", "LOCK_85"])),
+            "TRUST_80_plus": _st(np.isin(ta, ["ULTRA_90", "LOCK_85", "TRUST_80"])),
+            "STRONG_74_plus": _st(np.isin(ta, ["ULTRA_90", "LOCK_85", "TRUST_80", "STRONG_74"])),
+            "LEAN_66_plus": _st(np.isin(ta, ["ULTRA_90", "LOCK_85", "TRUST_80", "STRONG_74", "LEAN_66"])),
+            "ALL": _st(np.ones(nv, dtype=bool)),
+        },
+        "exclusive_tiers": {t: _st(ta == t) for t in TIER_ORDER_V7},
+        "tree_leaf_bands": {
+            "tree_p_ge_0.90": _st(tpa >= 0.90), "tree_p_ge_0.84": _st(tpa >= 0.84),
+            "tree_p_ge_0.79": _st(tpa >= 0.79), "tree_p_ge_0.74": _st(tpa >= 0.74),
+        },
+    }

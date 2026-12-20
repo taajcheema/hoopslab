@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "season": 2027,
+  "updated_at": "2026-12-20T07:18:42.420385Z",
+  "n_games_graded": 0,
+  "dates_covered": [],
+  "models": {
+    "v6": {
+      "n_games": 0,
+      "su_wins": 0,
+      "su_losses": 0,
+      "su_accuracy_pct": null,
+      "ats_wins": 0,
+      "ats_losses": 0,
+      "ats_pushes": 0,
+      "ats_win_pct": null,
+      "log_loss": null,
+      "brier": null,
+      "margin_mae": null
+    },
+    "v6_market": {
+      "n_games": 0,
+      "su_wins": 0,
+      "su_losses": 0,
+      "su_accuracy_pct": null,
+      "ats_wins": 0,
+      "ats_losses": 0,
+      "ats_pushes": 0,
+      "ats_win_pct": null,
+      "log_loss": null,
+      "brier": null,
+      "margin_mae": null
+    },
+    "draftkings_close": {
+      "n_games": 0,
+      "su_wins": 0,
+      "su_losses": 0,
+      "su_accuracy_pct": null,
+      "ats_wins": 0,
+      "ats_losses": 0,
+      "ats_pushes": 0,
+      "ats_win_pct": null,
+      "log_loss": null,
+      "brier": null,
+      "margin_mae": null
+    },
+    "kalshi_pretip": {
+      "n_games": 0,
+      "su_wins": 0,
+      "su_losses": 0,
+      "su_accuracy_pct": null,
+      "ats_wins": 0,
+      "ats_losses": 0,
+      "ats_pushes": 0,
+      "ats_win_pct": null,
+      "log_loss": null,
+      "brier": null,
+      "margin_mae": null
+    }
+  },
+  "decision_tiers": {
+    "track_a": {
+      "exclusive": {
+        "LOCK_85": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "TRUST_80": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "STRONG_74": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "LEAN_66": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "PASS": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        }
+      },
+      "cumulative": {
+        "LOCK_85": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "TRUST_80_plus": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "STRONG_74_plus": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "LEAN_66_plus": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        }
+      }
+    },
+    "track_b": {
+      "exclusive": {
+        "LOCK_85": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "TRUST_80": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "STRONG_74": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "LEAN_66": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "PASS": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        }
+      },
+      "cumulative": {
+        "LOCK_85": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "TRUST_80_plus": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "STRONG_74_plus": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        },
+        "LEAN_66_plus": {
+          "n_games": 0,
+          "wins": 0,
+          "losses": 0,
+          "accuracy_pct": null
+        }
+      }
+    }
+  }
+}

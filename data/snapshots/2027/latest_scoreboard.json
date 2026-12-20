@@ -1,58 +1,162 @@
 {
   "schema_version": 1,
   "date": "2026-12-20",
-  "updated_at": "2026-12-20T05:53:23.543202Z",
-  "games_count": 4,
+  "updated_at": "2026-12-20T07:15:30.625504Z",
+  "games_count": 10,
   "games": [
     {
-      "event_id": "401910145",
-      "game_date": "2026-12-19",
-      "start_time": "2026-12-19T23:00Z",
-      "state": "post",
-      "completed": true,
-      "status_detail": "Final/OT",
-      "period": 5,
+      "event_id": "401910149",
+      "game_date": "2026-12-20",
+      "start_time": "2026-12-20T20:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/20 - 3:00 PM EST",
+      "period": 0,
       "display_clock": "0.0",
       "neutral_site": false,
       "home": {
-        "team_id": "cha",
-        "espn_id": "30",
-        "abbr": "CHA",
-        "name": "Charlotte Hornets",
-        "score": 108,
+        "team_id": "bkn",
+        "espn_id": "17",
+        "abbr": "BKN",
+        "name": "Brooklyn Nets",
+        "score": 0,
         "record": "9-18",
-        "linescores": [
-          20,
-          36,
-          27,
-          23,
-          2
-        ]
+        "linescores": []
       },
       "away": {
-        "team_id": "por",
-        "espn_id": "22",
-        "abbr": "POR",
-        "name": "Portland Trail Blazers",
-        "score": 119,
-        "record": "17-11",
-        "linescores": [
-          26,
-          23,
-          32,
-          25,
-          13
-        ]
+        "team_id": "was",
+        "espn_id": "27",
+        "abbr": "WSH",
+        "name": "Washington Wizards",
+        "score": 0,
+        "record": "10-18",
+        "linescores": []
       }
     },
     {
-      "event_id": "401910146",
+      "event_id": "401910150",
       "game_date": "2026-12-20",
-      "start_time": "2026-12-20T00:00Z",
-      "state": "post",
-      "completed": true,
-      "status_detail": "Final",
-      "period": 4,
+      "start_time": "2026-12-20T20:30Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/20 - 3:30 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "tor",
+        "espn_id": "28",
+        "abbr": "TOR",
+        "name": "Toronto Raptors",
+        "score": 0,
+        "record": "11-16",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "hou",
+        "espn_id": "10",
+        "abbr": "HOU",
+        "name": "Houston Rockets",
+        "score": 0,
+        "record": "21-7",
+        "linescores": []
+      }
+    },
+    {
+      "event_id": "401910151",
+      "game_date": "2026-12-20",
+      "start_time": "2026-12-20T21:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/20 - 4:00 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "mem",
+        "espn_id": "29",
+        "abbr": "MEM",
+        "name": "Memphis Grizzlies",
+        "score": 0,
+        "record": "19-10",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "phx",
+        "espn_id": "21",
+        "abbr": "PHX",
+        "name": "Phoenix Suns",
+        "score": 0,
+        "record": "13-14",
+        "linescores": []
+      }
+    },
+    {
+      "event_id": "401910152",
+      "game_date": "2026-12-20",
+      "start_time": "2026-12-20T23:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/20 - 6:00 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "cle",
+        "espn_id": "5",
+        "abbr": "CLE",
+        "name": "Cleveland Cavaliers",
+        "score": 0,
+        "record": "11-17",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "uta",
+        "espn_id": "26",
+        "abbr": "UTAH",
+        "name": "Utah Jazz",
+        "score": 0,
+        "record": "7-22",
+        "linescores": []
+      }
+    },
+    {
+      "event_id": "401910153",
+      "game_date": "2026-12-20",
+      "start_time": "2026-12-20T23:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/20 - 6:00 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "mia",
+        "espn_id": "14",
+        "abbr": "MIA",
+        "name": "Miami Heat",
+        "score": 0,
+        "record": "18-9",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "sac",
+        "espn_id": "23",
+        "abbr": "SAC",
+        "name": "Sacramento Kings",
+        "score": 0,
+        "record": "4-22",
+        "linescores": []
+      }
+    },
+    {
+      "event_id": "401910154",
+      "game_date": "2026-12-20",
+      "start_time": "2026-12-21T00:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/20 - 7:00 PM EST",
+      "period": 0,
       "display_clock": "0.0",
       "neutral_site": false,
       "home": {
@@ -60,106 +164,134 @@
         "espn_id": "1",
         "abbr": "ATL",
         "name": "Atlanta Hawks",
-        "score": 99,
+        "score": 0,
         "record": "17-10",
-        "linescores": [
-          18,
-          39,
-          20,
-          22
-        ]
+        "linescores": []
       },
       "away": {
-        "team_id": "orl",
-        "espn_id": "19",
-        "abbr": "ORL",
-        "name": "Orlando Magic",
-        "score": 91,
+        "team_id": "okc",
+        "espn_id": "25",
+        "abbr": "OKC",
+        "name": "Oklahoma City Thunder",
+        "score": 0,
         "record": "14-13",
-        "linescores": [
-          22,
-          28,
-          21,
-          20
-        ]
+        "linescores": []
       }
     },
     {
-      "event_id": "401910147",
+      "event_id": "401910155",
       "game_date": "2026-12-20",
-      "start_time": "2026-12-20T01:00Z",
-      "state": "post",
-      "completed": true,
-      "status_detail": "Final",
-      "period": 4,
+      "start_time": "2026-12-21T00:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/20 - 7:00 PM EST",
+      "period": 0,
       "display_clock": "0.0",
       "neutral_site": false,
       "home": {
-        "team_id": "dal",
-        "espn_id": "6",
-        "abbr": "DAL",
-        "name": "Dallas Mavericks",
-        "score": 128,
+        "team_id": "nop",
+        "espn_id": "3",
+        "abbr": "NO",
+        "name": "New Orleans Pelicans",
+        "score": 0,
+        "record": "8-21",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "sas",
+        "espn_id": "24",
+        "abbr": "SA",
+        "name": "San Antonio Spurs",
+        "score": 0,
+        "record": "23-6",
+        "linescores": []
+      }
+    },
+    {
+      "event_id": "401910156",
+      "game_date": "2026-12-20",
+      "start_time": "2026-12-21T01:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/20 - 8:00 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "bos",
+        "espn_id": "2",
+        "abbr": "BOS",
+        "name": "Boston Celtics",
+        "score": 0,
+        "record": "20-8",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "det",
+        "espn_id": "8",
+        "abbr": "DET",
+        "name": "Detroit Pistons",
+        "score": 0,
         "record": "16-11",
-        "linescores": [
-          33,
-          27,
-          30,
-          38
-        ]
-      },
-      "away": {
-        "team_id": "chi",
-        "espn_id": "4",
-        "abbr": "CHI",
-        "name": "Chicago Bulls",
-        "score": 107,
-        "record": "12-16",
-        "linescores": [
-          19,
-          26,
-          31,
-          31
-        ]
+        "linescores": []
       }
     },
     {
-      "event_id": "401910148",
+      "event_id": "401910157",
       "game_date": "2026-12-20",
-      "start_time": "2026-12-20T02:00Z",
-      "state": "post",
-      "completed": true,
-      "status_detail": "Final",
-      "period": 4,
+      "start_time": "2026-12-21T01:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/20 - 8:00 PM EST",
+      "period": 0,
       "display_clock": "0.0",
       "neutral_site": false,
       "home": {
-        "team_id": "den",
-        "espn_id": "7",
-        "abbr": "DEN",
-        "name": "Denver Nuggets",
-        "score": 106,
-        "record": "14-12",
-        "linescores": [
-          34,
-          26,
-          26,
-          20
-        ]
+        "team_id": "mil",
+        "espn_id": "15",
+        "abbr": "MIL",
+        "name": "Milwaukee Bucks",
+        "score": 0,
+        "record": "5-24",
+        "linescores": []
       },
       "away": {
-        "team_id": "lal",
-        "espn_id": "13",
-        "abbr": "LAL",
-        "name": "Los Angeles Lakers",
-        "score": 114,
-        "record": "22-6",
-        "linescores": [
-          26,
-          35,
-          23,
-          30
-        ]
+        "team_id": "gsw",
+        "espn_id": "9",
+        "abbr": "GS",
+        "name": "Golden State Warriors",
+        "score": 0,
+        "record": "14-13",
+        "linescores": []
+      }
+    },
+    {
+      "event_id": "401910158",
+      "game_date": "2026-12-20",
+      "start_time": "2026-12-21T03:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/20 - 10:00 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "lac",
+        "espn_id": "12",
+        "abbr": "LAC",
+        "name": "LA Clippers",
+        "score": 0,
+        "record": "5-21",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "ind",
+        "espn_id": "11",
+        "abbr": "IND",
+        "name": "Indiana Pacers",
+        "score": 0,
+        "record": "11-16",
+        "linescores": []
       }
     }
   ]

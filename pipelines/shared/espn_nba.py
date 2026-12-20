@@ -11,6 +11,7 @@ import logging
 import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -36,8 +37,27 @@ _ATHLETE_ID_RE = re.compile(r"/id/(\d+)")
 VALID_INJURY_STATUSES = ("Active", "Probable", "Questionable", "Doubtful", "Out")
 
 
+_ET_TZ = ZoneInfo("America/New_York")
+
+
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def nba_game_date_et(iso_str: Optional[str], fallback: str = "") -> str:
+    """Convert an ISO UTC tipoff timestamp to the official US Eastern NBA game date."""
+    s = str(iso_str or "").strip()
+    if not s:
+        return fallback
+    if len(s) == 10 and s[4] == "-" and s[7] == "-":
+        return s
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(_ET_TZ).strftime("%Y-%m-%d")
+    except ValueError:
+        return s[:10] if len(s) >= 10 else fallback
 
 
 def _get_json(
@@ -189,7 +209,7 @@ def fetch_scoreboard(
         games.append(
             {
                 "event_id": str(ev.get("id") or ""),
-                "game_date": ev_date[:10] if len(ev_date) >= 10 else "",
+                "game_date": nba_game_date_et(ev_date, fallback=str(date_str or "")[:10]),
                 "start_time": ev_date,
                 "state": state,
                 "completed": bool(stype.get("completed", False)),

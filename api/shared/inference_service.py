@@ -97,11 +97,13 @@ def _resolve_team_injuries_and_par(
     profile: Dict[str, Any],
     override_out: List[str],
     *,
+    override_active: Optional[List[str]] = None,
     replacement_bpm: float = -4.0,
 ) -> Tuple[float, float, float, float, float, float, List[PlayerImpactRow]]:
     """Compute effective (active_par, missing_par, override_delta, top3, top2, best, injury_rows)."""
     roster: List[PlayerImpactRow] = profile.get("roster", [])
     override_tokens = [str(x).strip().lower() for x in override_out if str(x).strip()]
+    active_tokens = [str(x).strip().lower() for x in (override_active or []) if str(x).strip()]
     matched_tokens = set()
     pace_sc = float(profile.get("pace", 99.0)) / 100.0
     use_custom_floor = abs(replacement_bpm - (-4.0)) > 1e-6
@@ -123,14 +125,21 @@ def _resolve_team_injuries_and_par(
         pid_l = player.player_id.strip().lower()
         name_l = player.name.strip().lower()
 
-        is_overridden = False
+        is_overridden_out = False
         for tok in override_tokens:
             if tok == pid_l or tok == name_l or (len(tok) >= 4 and tok in name_l):
-                is_overridden = True
+                is_overridden_out = True
                 matched_tokens.add(tok)
                 break
 
-        if is_overridden:
+        is_overridden_active = False
+        if not is_overridden_out and active_tokens:
+            for tok in active_tokens:
+                if tok == pid_l or tok == name_l or (len(tok) >= 4 and tok in name_l):
+                    is_overridden_active = True
+                    break
+
+        if is_overridden_out:
             eff_par = max(par, 0.5)
             effective_missing += eff_par
             eff_pars.append(0.0)
@@ -142,6 +151,9 @@ def _resolve_team_injuries_and_par(
                     }
                 )
             )
+        elif is_overridden_active:
+            effective_active += par
+            eff_pars.append(par)
         else:
             miss_p = par * base_weight
             act_p = par * (1.0 - base_weight)
@@ -174,7 +186,7 @@ def _resolve_team_injuries_and_par(
     override_delta = effective_missing - baseline_missing
     if not use_custom_floor:
         effective_active = max(0.0, float(profile["active_par"]) - override_delta)
-        if not override_tokens:
+        if not override_tokens and not active_tokens:
             top3 = float(profile.get("top3_par", sum(eff_pars[:3])))
             top2 = float(profile.get("top2_par", sum(eff_pars[:2])))
             best = float(profile.get("best_par", eff_pars[0] if eff_pars else 0.0))
@@ -190,14 +202,27 @@ def _build_matchup_context(
     away_prof: Dict[str, Any],
     req: PredictionRequest,
     storage: LocalStorageService,
+    *,
+    home_active_players: Optional[List[str]] = None,
+    away_active_players: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Assemble antisymmetric matchup features and explicit contextual adjustments."""
     repl_floor = -2.0 if req.mode == "playoffs" else -4.0
     h_active_par, h_missing_par, h_override_par, h_top3, h_top2, h_best, h_inj_rows = (
-        _resolve_team_injuries_and_par(home_prof, req.home_out_players, replacement_bpm=repl_floor)
+        _resolve_team_injuries_and_par(
+            home_prof,
+            req.home_out_players,
+            override_active=home_active_players,
+            replacement_bpm=repl_floor,
+        )
     )
     a_active_par, a_missing_par, a_override_par, a_top3, a_top2, a_best, a_inj_rows = (
-        _resolve_team_injuries_and_par(away_prof, req.away_out_players, replacement_bpm=repl_floor)
+        _resolve_team_injuries_and_par(
+            away_prof,
+            req.away_out_players,
+            override_active=away_active_players,
+            replacement_bpm=repl_floor,
+        )
     )
     h_roster_par_net = float(home_prof.get("roster_par_net", home_prof["adj_net"])) - 0.85 * h_override_par
     a_roster_par_net = float(away_prof.get("roster_par_net", away_prof["adj_net"])) - 0.85 * a_override_par
@@ -551,7 +576,17 @@ class InferenceService:
         mean_p = sum(probs) / len(probs)
         return math.sqrt(sum((p - mean_p) ** 2 for p in probs) / len(probs))
 
-    def predict_matchup(self, req: PredictionRequest) -> PredictionResponse:
+    def predict_matchup(
+        self,
+        req: PredictionRequest,
+        *,
+        home_active_players: Optional[List[str]] = None,
+        away_active_players: Optional[List[str]] = None,
+        market_prob_override: Optional[float] = None,
+        steam_override: Optional[Any] = None,
+        disable_market: bool = False,
+        game_date: Optional[str] = None,
+    ) -> PredictionResponse:
         """Predict single-game win probabilities, fair spread, injuries, steam, and decision tier."""
         home_id = self.storage.resolve_team_id(req.home_team)
         if not home_id:
@@ -566,8 +601,21 @@ class InferenceService:
         home_prof = profiles[home_id]
         away_prof = profiles[away_id]
 
-        steam = self.storage.get_kalshi_game_steam(home_id, away_id)
-        mkt_prob_home = steam.market_home_prob if (steam and steam.market_home_prob is not None) else None
+        if disable_market:
+            steam = None
+            mkt_prob_home = None
+        else:
+            steam = (
+                steam_override
+                if steam_override is not None
+                else self.storage.get_kalshi_game_steam(
+                    home_id, away_id, game_date=game_date, prefer_pretip=True
+                )
+            )
+            if market_prob_override is not None:
+                mkt_prob_home = float(market_prob_override)
+            else:
+                mkt_prob_home = steam.market_home_prob if (steam and steam.market_home_prob is not None) else None
 
         artifact = self.storage.load_model_artifact(req.mode, version=req.model_version)
         is_market_hybrid = bool(artifact is not None and artifact.kind == "nba_regseason_v6_market")
@@ -585,9 +633,23 @@ class InferenceService:
 
         model_version = f"{artifact.kind}:{artifact.version}" if artifact is not None else f"nba_{req.mode}_baseline_v1"
 
-        ctx_ab = _build_matchup_context(home_prof, away_prof, req, self.storage)
+        ctx_ab = _build_matchup_context(
+            home_prof,
+            away_prof,
+            req,
+            self.storage,
+            home_active_players=home_active_players,
+            away_active_players=away_active_players,
+        )
         ctx_ba = (
-            _build_matchup_context(away_prof, home_prof, _swap_request(req, home_id, away_id), self.storage)
+            _build_matchup_context(
+                away_prof,
+                home_prof,
+                _swap_request(req, home_id, away_id),
+                self.storage,
+                home_active_players=away_active_players,
+                away_active_players=home_active_players,
+            )
             if req.neutral
             else None
         )
