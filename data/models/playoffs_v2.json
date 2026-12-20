@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "kind": "nba_playoffs_v2",
+  "version": "2.0.0",
+  "trained_at": "2026-12-20T03:36:16.743370Z",
+  "train_seasons": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "val_seasons": [],
+  "holdout_seasons": [
+    2026
+  ],
+  "link": "logit",
+  "sigma_margin": 14.096,
+  "linear": {
+    "features": [
+      "adj_net_diff",
+      "active_par_diff",
+      "injury_adj_pts",
+      "last10_net_diff",
+      "win_pct_diff",
+      "rest_diff",
+      "altitude_shock",
+      "pace_diff",
+      "is_home",
+      "top2_par_diff",
+      "best_par_diff",
+      "prev_winner_home",
+      "prior_round_games_g12_diff"
+    ],
+    "coef": [
+      0.137479,
+      0.356046,
+      0.051953,
+      0.065162,
+      0.081981,
+      0.10776,
+      0.144704,
+      -0.082297,
+      0.290763,
+      0.139242,
+      0.084464,
+      -0.137858,
+      -0.061795
+    ],
+    "mean": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "std": [
+      2.827072,
+      4.285834,
+      1.41898,
+      7.613893,
+      0.124412,
+      0.745054,
+      1.0,
+      2.688988,
+      1.0,
+      2.120129,
+      1.354152,
+      1.0,
+      0.763201
+    ],
+    "intercept": 0.0
+  },
+  "margin_linear": {
+    "features": [
+      "adj_net_diff",
+      "active_par_diff",
+      "injury_adj_pts",
+      "last10_net_diff",
+      "win_pct_diff",
+      "rest_diff",
+      "altitude_shock",
+      "pace_diff",
+      "is_home",
+      "top2_par_diff",
+      "best_par_diff",
+      "prev_winner_home",
+      "prior_round_games_g12_diff"
+    ],
+    "coef": [
+      1.107204,
+      2.538573,
+      0.407554,
+      0.294039,
+      0.377539,
+      0.510752,
+      0.683346,
+      -0.164746,
+      2.795753,
+      1.582956,
+      -0.866098,
+      -1.108778,
+      -0.847942
+    ],
+    "mean": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "std": [
+      2.827072,
+      4.285834,
+      1.41898,
+      7.613893,
+      0.124412,
+      0.745054,
+      1.0,
+      2.688988,
+      1.0,
+      2.120129,
+      1.354152,
+      1.0,
+      0.763201
+    ],
+    "intercept": 0.0
+  },
+  "calibration": {
+    "home": {
+      "temp": 1.0,
+      "intercept": 0.0
+    },
+    "neutral": {
+      "temp": 1.0,
+      "intercept": 0.0
+    }
+  },
+  "metrics": {
+    "cv_2019_2025": {
+      "n_games": 612.0,
+      "accuracy_pct": 66.01,
+      "log_loss": 0.6325,
+      "brier": 0.22,
+      "delta_ll_vs_bench": -0.0172,
+      "delta_ll_vs_elo": -0.0223,
+      "delta_ll_vs_vegas": -0.0055,
+      "delta_ll_vs_v1": -0.0056
+    },
+    "holdout_2026": {
+      "n_games": 91.0,
+      "accuracy_pct": 59.34,
+      "log_loss": 0.6683,
+      "brier": 0.2378,
+      "delta_ll_vs_bench": 0.0207,
+      "delta_ll_vs_elo": 0.0124,
+      "delta_ll_vs_vegas": 0.008,
+      "delta_ll_vs_v1": 0.0276
+    },
+    "pooled_2024_2026": {
+      "n_games": 269.0,
+      "accuracy_pct": 63.2,
+      "log_loss": 0.6391,
+      "brier": 0.2236,
+      "delta_ll_vs_bench": -0.0046,
+      "delta_ll_vs_elo": -0.0106,
+      "delta_ll_vs_vegas": -0.0016,
+      "delta_ll_vs_v1": -0.0016
+    },
+    "pooled": {
+      "n_games": 703.0,
+      "accuracy_pct": 65.15,
+      "log_loss": 0.6371,
+      "brier": 0.2223,
+      "delta_ll_vs_bench": -0.0123,
+      "delta_ll_vs_elo": -0.0178,
+      "delta_ll_vs_vegas": -0.0038,
+      "delta_ll_vs_v1": -0.0013
+    },
+    "pooled_2019_2026": {
+      "n_games": 703.0,
+      "accuracy_pct": 65.15,
+      "log_loss": 0.6371,
+      "brier": 0.2223,
+      "delta_ll_vs_bench": -0.0123,
+      "delta_ll_vs_elo": -0.0178,
+      "delta_ll_vs_vegas": -0.0038,
+      "delta_ll_vs_v1": -0.0013
+    },
+    "baseline_2026_elo": {
+      "n_games": 91.0,
+      "accuracy_pct": 62.64,
+      "log_loss": 0.6559,
+      "brier": 0.2297
+    },
+    "baseline_2026_regseason_net": {
+      "n_games": 91.0,
+      "accuracy_pct": 62.64,
+      "log_loss": 0.6476,
+      "brier": 0.2271
+    },
+    "baseline_2026_vegas": {
+      "n_games": 91.0,
+      "accuracy_pct": 58.24,
+      "log_loss": 0.6603,
+      "brier": 0.2354
+    },
+    "baseline_pooled_elo": {
+      "n_games": 703.0,
+      "accuracy_pct": 62.3,
+      "log_loss": 0.6549,
+      "brier": 0.2309
+    },
+    "baseline_pooled_regseason_net": {
+      "n_games": 703.0,
+      "accuracy_pct": 65.01,
+      "log_loss": 0.6494,
+      "brier": 0.2284
+    },
+    "baseline_pooled_vegas": {
+      "n_games": 703.0,
+      "accuracy_pct": 63.87,
+      "log_loss": 0.6409,
+      "brier": 0.2247
+    },
+    "integrity": {
+      "max_neutral_symmetry_err": 1.1102230246251565e-16,
+      "zigzag_logit_shift": 0.18,
+      "sigma_series": 0.25
+    },
+    "series_2019_2026": {
+      "n_series": 120.0,
+      "winner_log_loss": 0.5675,
+      "winner_brier": 0.1926,
+      "winner_accuracy_pct": 70.0,
+      "length_nll": 1.3273,
+      "length_brier": 0.7211,
+      "expected_games_mae": 0.822,
+      "delta_win_ll_vs_v1": -0.0368
+    }
+  },
+  "metadata": {
+    "architecture": "bayesian_transfer_v2",
+    "window_mode": "exp_decay",
+    "season_age_decay": 0.85,
+    "rs_prior_features": [
+      "adj_net_diff",
+      "active_par_diff",
+      "injury_adj_pts",
+      "last10_net_diff",
+      "win_pct_diff",
+      "rest_diff",
+      "altitude_shock",
+      "pace_diff",
+      "is_home"
+    ],
+    "playoff_delta_features": [
+      "top2_par_diff",
+      "best_par_diff",
+      "pace_diff",
+      "prev_winner_home",
+      "prior_round_games_g12_diff"
+    ],
+    "zigzag_logit_shift": 0.18,
+    "sigma_series": 0.25,
+    "oot_temp_fit_2019_2025": 1.080888,
+    "oot_temp_adopted": false,
+    "selected_temp": 1.0,
+    "alpha_prior": 0.9884,
+    "hca_logit": 0.2908
+  },
+  "sha256": "6d529c83bcb72f038362d038fb9e26ae1c37d081929f728c7de695339d350d05"
+}

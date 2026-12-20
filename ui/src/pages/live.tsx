@@ -234,7 +234,7 @@ export function LivePage() {
             </h2>
           </div>
           <span className="font-mono text-[11px] text-fg-muted">
-            {calc?.model_tag ?? 'nba_live_48m_v1'} · Antisymmetric Brownian + 3PT Regression + 6-Foul PAR
+            {calc?.model_tag ?? 'nba_live_48m_v2'} · Antisymmetric Power-Law OU + Possession + 6-Foul PAR
           </span>
         </div>
 

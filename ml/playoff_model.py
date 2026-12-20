@@ -1,11 +1,18 @@
-"""Separate NBA Playoffs pure-JSON win-probability & spread model (`nba_playoffs_v1`).
+"""NBA Playoffs v2 pure-JSON win-probability & spread model (`nba_playoffs_v2`).
 
-Runtime inference uses ZERO pickle / ZERO sklearn / ZERO scipy — pure stdlib math
-with exact neutral-site antisymmetry |P(A,B) + P(B,A) - 1| <= 1e-12.
-Training uses regularized MAP estimation with regular-season prior shrinkage,
-walk-forward temporal validation (2018-2024 train, 2025 val, 2026 holdout, plus
-3-year pooled OOT 2024-2026), and honest benchmarking against Elo and Regular-Season
-Net-Rating baselines.
+Runtime inference uses ZERO pickle / ZERO sklearn / ZERO scipy / ZERO numpy — pure
+stdlib math with exact neutral-site antisymmetry |P(A,B) + P(B,A) - 1| <= 1e-12.
+
+Training implements the winning Phase 4 Bayesian Transfer architecture:
+  - Stage 1: Regular-season prior logit with `exp_decay=0.85` on In-Ridge
+    3P%-luck-adjusted NetRtg (`adj_net_diff`), Playoff-G1-fixed PAR/injury,
+    recent form, win%, rest, altitude, pace, and HCA.
+  - Stage 2: Tightly regularized Playoff Delta (`top2_par_diff`, `best_par_diff`,
+    half-court `pace_diff`, binary `prev_winner_home` zigzag, and
+    `prior_round_games_g12_diff` G1-G2 fatigue) algebraically collapsed into a
+    single flat pure-JSON `LinearBlock` (`kind="nba_playoffs_v2"`, `version="2.0.0"`).
+  - Strictly OOT temperature calibration gate evaluated exclusively on 2019-2025
+    OOT predictions (zero 2026 peeking).
 """
 
 from __future__ import annotations
@@ -29,48 +36,43 @@ from api.shared.contracts import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_PLAYOFFS_ARTIFACT_PATH = REPO_ROOT / "data" / "models" / "playoffs_v1.json"
+RAW_DATA_DIR = REPO_ROOT / "data" / "raw"
+DEFAULT_PLAYOFFS_V1_ARTIFACT_PATH = REPO_ROOT / "data" / "models" / "playoffs_v1.json"
+DEFAULT_PLAYOFFS_V2_ARTIFACT_PATH = REPO_ROOT / "data" / "models" / "playoffs_v2.json"
+DEFAULT_PLAYOFFS_ARTIFACT_PATH = DEFAULT_PLAYOFFS_V2_ARTIFACT_PATH
 
 _SQRT_2 = math.sqrt(2.0)
 
-# Strictly antisymmetric or neutral-zero canonical features from api/shared/inference_service.py:220-249
+# Legacy v1 canonical feature list (preserved for backward compatibility)
 PLAYOFF_MODEL_FEATURES: Tuple[str, ...] = (
-    "adj_net_diff",
-    "adj_ortg_diff",
-    "adj_drtg_diff",
-    "pace_diff",
-    "playoff_top8_net_diff",
-    "last10_net_diff",
-    "active_par_diff",
-    "injury_adj_pts",
-    "win_pct_diff",
-    "rest_diff",
-    "is_home",
-    "series_lead_diff",
-    "travel_miles",
-    "altitude_shock",
+    "adj_net_diff", "adj_ortg_diff", "adj_drtg_diff", "pace_diff",
+    "playoff_top8_net_diff", "last10_net_diff", "active_par_diff", "injury_adj_pts",
+    "win_pct_diff", "rest_diff", "is_home", "series_lead_diff", "travel_miles", "altitude_shock",
 )
 
-# Domain-consistent sign bounds (prevent noisy sign flips on small playoff samples)
-_FEATURE_SIGN_BOUNDS: Dict[str, Tuple[Optional[float], Optional[float]]] = {
-    "adj_net_diff": (0.04, None),
-    "adj_ortg_diff": (0.0, None),
-    "adj_drtg_diff": (None, 0.0),
-    "pace_diff": (-0.08, 0.08),
-    "playoff_top8_net_diff": (0.04, None),
-    "last10_net_diff": (0.0, 0.15),
-    "active_par_diff": (0.02, None),
-    "injury_adj_pts": (0.03, None),
-    "win_pct_diff": (0.0, None),
-    "rest_diff": (0.0, 0.15),
-    "is_home": (0.10, None),
-    "series_lead_diff": (-0.12, 0.12),
-    "travel_miles": (0.0, 0.12),
-    "altitude_shock": (0.0, 0.25),
-}
+# Winning Phase 4 Playoffs v2 specification (locked strictly on 2019-2025 OOT CV)
+PLAYOFF_V2_RS_FEATURES: Tuple[str, ...] = (
+    "adj_net_diff", "active_par_diff", "injury_adj_pts", "last10_net_diff",
+    "win_pct_diff", "rest_diff", "altitude_shock", "pace_diff",
+)
+PLAYOFF_V2_DELTA_FEATURES: Tuple[str, ...] = (
+    "top2_par_diff", "best_par_diff", "pace_diff", "prev_winner_home", "prior_round_games_g12_diff",
+)
+PLAYOFF_V2_FEATURES: Tuple[str, ...] = tuple(
+    dict.fromkeys(list(PLAYOFF_V2_RS_FEATURES) + ["is_home"] + list(PLAYOFF_V2_DELTA_FEATURES))
+)
+
+CV_SEASONS: Tuple[int, ...] = (2019, 2020, 2021, 2022, 2023, 2024, 2025)
+ALL_EVAL_SEASONS: Tuple[int, ...] = (2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026)
+DEFAULT_SIGMA_SERIES = 0.25
 
 # Features strictly 0 on neutral courts
-_NEUTRAL_ZERO_FEATURES = frozenset({"is_home", "hca", "travel_miles", "tz_delta", "altitude_shock"})
+_NEUTRAL_ZERO_FEATURES = frozenset(
+    {"is_home", "is_home_playin", "hca", "travel_miles", "tz_delta", "altitude_shock"}
+)
+_UNIT_SCALE_FEATURES = frozenset(
+    {"is_home", "is_home_playin", "altitude_shock", "prev_winner_home"}
+)
 
 
 def _student_t_cdf_even(x: float, df: int) -> float:
@@ -105,7 +107,7 @@ def apply_link_scalar(z: float, link: LinkType = "logit") -> float:
 
 
 def _apply_link_vec(z: "np.ndarray", link: LinkType = "logit") -> "np.ndarray":
-    """Vectorized NumPy/SciPy link CDF (training only; runtime uses pure-stdlib apply_link_scalar)."""
+    """Vectorized link CDF (training only; runtime uses pure-stdlib apply_link_scalar)."""
     import numpy as np
 
     zc = np.clip(np.asarray(z, dtype=np.float64), -36.0, 36.0)
@@ -148,39 +150,49 @@ def _link_pdf_vec(z: "np.ndarray", link: LinkType = "logit") -> "np.ndarray":
 
 
 def compute_artifact_sha256(artifact: ModelArtifact) -> str:
-    """Compute canonical SHA-256 hex digest of a validated ModelArtifact (excluding `sha256`)."""
-    validated = ModelArtifact.model_validate(artifact.model_dump())
-    payload = validated.model_dump()
-    payload["sha256"] = None
-    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    """Compute canonical SHA-256 hex digest matching `ml.inference.verify_artifact_sha256`."""
+    validated = ModelArtifact.model_validate(artifact.model_dump(mode="json"))
+    payload = validated.model_dump(mode="json")
+    payload.pop("sha256", None)
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
     return hashlib.sha256(canonical).hexdigest()
 
 
 def verify_artifact_sha256(artifact: ModelArtifact) -> bool:
-    """Verify stored SHA-256 digest matches artifact payload."""
+    """Verify stored SHA-256 digest matches canonical payload (supports v2 and legacy v1)."""
     if not artifact.sha256:
         return False
-    return artifact.sha256 == compute_artifact_sha256(artifact)
+    if artifact.sha256 == compute_artifact_sha256(artifact):
+        return True
+    validated = ModelArtifact.model_validate(artifact.model_dump(mode="json"))
+    payload = validated.model_dump(mode="json")
+    payload["sha256"] = None
+    alt = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    ).hexdigest()
+    return artifact.sha256 == alt
 
 
-def load_playoff_artifact(path: Path = DEFAULT_PLAYOFFS_ARTIFACT_PATH) -> Optional[ModelArtifact]:
-    """Load pure-JSON `playoffs_v1.json` with zero sklearn/pickle dependency."""
-    if not path.is_file():
-        return None
-    with path.open("r", encoding="utf-8") as fh:
-        raw = json.load(fh)
-    return ModelArtifact.model_validate(raw)
+def load_playoff_artifact(path: Optional[Path] = None) -> Optional[ModelArtifact]:
+    """Load pure-JSON playoffs artifact (defaults to `playoffs_v2.json`, fallback `playoffs_v1.json`)."""
+    candidates = [path] if path is not None else [DEFAULT_PLAYOFFS_V2_ARTIFACT_PATH, DEFAULT_PLAYOFFS_V1_ARTIFACT_PATH]
+    for cand in candidates:
+        if cand is not None and cand.is_file():
+            with cand.open("r", encoding="utf-8") as fh:
+                raw = json.load(fh)
+            return ModelArtifact.model_validate(raw)
+    return None
 
 
 def save_playoff_artifact(
     artifact: ModelArtifact, path: Path = DEFAULT_PLAYOFFS_ARTIFACT_PATH
 ) -> Path:
-    """Stamp SHA-256 and atomically save pure-JSON `playoffs_v1.json`."""
+    """Stamp canonical SHA-256 and atomically save pure-JSON playoffs artifact."""
     stamped = artifact.model_copy(update={"sha256": compute_artifact_sha256(artifact)})
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".json.tmp")
     with tmp.open("w", encoding="utf-8") as fh:
-        json.dump(stamped.model_dump(), fh, indent=2)
+        json.dump(stamped.model_dump(mode="json"), fh, indent=2)
         fh.write("\n")
     tmp.replace(path)
     return path
@@ -228,7 +240,7 @@ def score_playoff_features(
 
 
 # ---------------------------------------------------------------------------
-# Metrics & Training Utilities (scipy imported lazily only during training)
+# Metrics & Training Utilities (numpy/scipy imported lazily during training)
 # ---------------------------------------------------------------------------
 
 
@@ -252,396 +264,223 @@ def binary_metrics(y_true: "np.ndarray", p_pred: "np.ndarray") -> Dict[str, floa
     }
 
 
+def _calibration_buckets(y_true: "np.ndarray", p_pred: "np.ndarray") -> List[Dict[str, Any]]:
+    import numpy as np
+
+    y = np.asarray(y_true, dtype=np.float64)
+    p = np.clip(np.asarray(p_pred, dtype=np.float64), 1e-6, 1.0 - 1e-6)
+    conf = np.maximum(p, 1.0 - p)
+    corr = ((p >= 0.5) == (y >= 0.5)).astype(np.float64)
+    out: List[Dict[str, Any]] = []
+    for lo, hi in ((0.50, 0.60), (0.60, 0.70), (0.70, 0.80), (0.80, 1.01)):
+        m = (conf >= lo) & (conf < hi)
+        if int(m.sum()) > 0:
+            out.append(
+                {
+                    "bucket": f"[{lo:.2f},{min(1.0, hi):.2f})",
+                    "n": int(m.sum()),
+                    "pred_mean": round(float(conf[m].mean()), 4),
+                    "actual_acc": round(float(corr[m].mean()), 4),
+                }
+            )
+    return out
+
+
 def _standardize_matrix(
     df: "pd.DataFrame", features: Sequence[str], stds: Optional["np.ndarray"] = None
 ) -> Tuple["np.ndarray", "np.ndarray"]:
-    """Scale features by zero-centered stds (mean=0.0 strictly for neutral antisymmetry)."""
     import numpy as np
 
     X_raw = df[list(features)].to_numpy(dtype=np.float64)
     if stds is None:
         stds = np.std(X_raw, axis=0)
-        # Keep indicator features (`is_home`, `altitude_shock`) at scale 1.0 for clean interpretation
         for j, fname in enumerate(features):
-            if fname in ("is_home", "altitude_shock"):
+            if fname in _UNIT_SCALE_FEATURES or stds[j] < 1e-6:
                 stds[j] = 1.0
-            elif stds[j] < 1e-6:
-                stds[j] = 1.0
-    X_scaled = X_raw / stds[None, :]
-    return X_scaled, stds
+    return X_raw / stds[None, :], stds
 
 
-def _fit_link_map(
+def _fit_glm(
     X: "np.ndarray",
     y: "np.ndarray",
-    link: LinkType,
-    features: Sequence[str],
-    l2_reg: float = 2.0,
-    prior_coef: Optional["np.ndarray"] = None,
-    prior_strength: float = 0.0,
+    link: LinkType = "logit",
+    l2_vec: Optional["np.ndarray"] = None,
+    prior: Optional["np.ndarray"] = None,
     sample_weight: Optional["np.ndarray"] = None,
-    use_bounds: bool = True,
 ) -> "np.ndarray":
-    """Fit zero-intercept link model via L-BFGS-B with Bayesian shrinkage toward regular-season prior."""
     import numpy as np
     from scipy.optimize import minimize
 
     n, d = X.shape
-    w_s = np.ones(n, dtype=np.float64) if sample_weight is None else np.asarray(sample_weight, dtype=np.float64)
-    w_s = w_s / max(1e-9, float(np.mean(w_s)))
-    prior_w = np.zeros(d, dtype=np.float64) if prior_coef is None else np.asarray(prior_coef, dtype=np.float64)
-
-    # Prior applies only to shared team-strength features (exclude playoff-only series_lead_diff & is_home)
-    prior_mask = np.array(
-        [0.0 if f in ("is_home", "series_lead_diff", "travel_miles", "altitude_shock") else 1.0 for f in features],
-        dtype=np.float64,
-    )
-
+    w = np.ones(n, dtype=np.float64) if sample_weight is None else np.asarray(sample_weight, dtype=np.float64)
+    w = w / max(1e-9, float(np.mean(w)))
+    l2 = np.zeros(d, dtype=np.float64) if l2_vec is None else np.asarray(l2_vec, dtype=np.float64)
+    pr = np.zeros(d, dtype=np.float64) if prior is None else np.asarray(prior, dtype=np.float64)
     inv_n = 1.0 / max(1.0, float(n))
 
-    def obj_and_grad(coef: np.ndarray) -> Tuple[float, np.ndarray]:
+    def obj(coef: np.ndarray) -> Tuple[float, np.ndarray]:
         z = X @ coef
         p = np.clip(_apply_link_vec(z, link), 1e-12, 1.0 - 1e-12)
-        nll = -float(np.mean(w_s * (y * np.log(p) + (1.0 - y) * np.log(1.0 - p))))
-        pen_l2 = 0.5 * (l2_reg * inv_n) * float(np.sum(coef * coef))
-        diff = (coef - prior_w) * prior_mask
-        pen_prior = 0.5 * (prior_strength * inv_n) * float(np.sum(diff * diff))
-
+        nll = -float(np.mean(w * (y * np.log(p) + (1.0 - y) * np.log(1.0 - p))))
+        diff = coef - pr
+        pen = 0.5 * inv_n * float(np.sum(l2 * diff * diff))
         if link == "logit":
-            d_z = w_s * (p - y) * inv_n
+            dz = w * (p - y) * inv_n
         else:
-            pdf = _link_pdf_vec(z, link)
-            d_z = w_s * ((p - y) / np.maximum(p * (1.0 - p), 1e-12)) * pdf * inv_n
-        grad = (X.T @ d_z) + (l2_reg * inv_n) * coef + (prior_strength * inv_n) * (diff * prior_mask)
-        return nll + pen_l2 + pen_prior, grad
+            dz = w * ((p - y) / np.maximum(p * (1.0 - p), 1e-12)) * _link_pdf_vec(z, link) * inv_n
+        return nll + pen, (X.T @ dz) + inv_n * (l2 * diff)
 
-    bounds = [_FEATURE_SIGN_BOUNDS.get(f, (None, None)) for f in features] if use_bounds else None
-    x0 = prior_w.copy()
-    if use_bounds and bounds is not None:
-        for j, (lo, hi) in enumerate(bounds):
-            if lo is not None:
-                x0[j] = max(lo, x0[j])
-            if hi is not None:
-                x0[j] = min(hi, x0[j])
-
-    res = minimize(
-        obj_and_grad,
-        x0,
-        method="L-BFGS-B",
-        jac=True,
-        bounds=bounds,
-        options={"maxiter": 400, "ftol": 1e-11},
-    )
+    res = minimize(obj, pr.copy(), method="L-BFGS-B", jac=True, options={"maxiter": 400, "ftol": 1e-12})
     return np.asarray(res.x, dtype=np.float64)
 
 
-def _fit_temperature_calibration(
-    z_val: "np.ndarray",
-    y_val: "np.ndarray",
-    link: LinkType,
-    damp: float = 0.015,
+def _fit_oot_temperature(
+    z_oot: "np.ndarray",
+    y_oot: "np.ndarray",
+    link: LinkType = "logit",
+    damp: float = 0.01,
+    bounds: Tuple[float, float] = (1.0, 1.5),
 ) -> float:
-    """Fit damped scalar temperature `temp` in [0.75, 1.85] on validation set (zero intercept)."""
+    """Fit damped scalar temperature strictly on out-of-fold logits (zero intercept)."""
     import numpy as np
     from scipy.optimize import minimize_scalar
 
-    def obj(temp: float) -> float:
-        p = np.clip(_apply_link_vec(z_val / temp, link), 1e-12, 1.0 - 1e-12)
-        nll = -float(np.mean(y_val * np.log(p) + (1.0 - y_val) * np.log(1.0 - p)))
-        # Mild shrinkage toward temp=1.0 prevents overfitting a single ~90-game playoff val year
-        return nll + damp * ((temp - 1.0) ** 2)
+    zv = np.asarray(z_oot, dtype=np.float64)
+    yv = np.asarray(y_oot, dtype=np.float64)
 
-    res = minimize_scalar(obj, bounds=(0.75, 1.85), method="bounded")
+    def obj(t: float) -> float:
+        p = np.clip(_apply_link_vec(zv / t, link), 1e-12, 1.0 - 1e-12)
+        return -float(np.mean(yv * np.log(p) + (1.0 - yv) * np.log(1.0 - p))) + damp * ((t - 1.0) ** 2)
+
+    res = minimize_scalar(obj, bounds=bounds, method="bounded")
     return float(res.x)
 
 
-def _fit_margin_ridge_with_prior(
-    X_po: "np.ndarray",
-    y_po: "np.ndarray",
-    X_rs: "np.ndarray",
-    y_rs: "np.ndarray",
-    features: Sequence[str],
-    l2_reg: float = 25.0,
-    rs_weight: float = 0.15,
-) -> Tuple["np.ndarray", float]:
-    """Fit zero-intercept margin linear model using playoff games + downweighted reg-season prior."""
-    import numpy as np
-    from scipy.optimize import minimize
-
-    d = X_po.shape[1]
-    X_comb = np.vstack([X_po, X_rs]) if len(X_rs) > 0 and rs_weight > 0 else X_po
-    y_comb = np.concatenate([y_po, y_rs]) if len(X_rs) > 0 and rs_weight > 0 else y_po
-    w_comb = (
-        np.concatenate([np.ones(len(y_po)), np.full(len(y_rs), rs_weight)])
-        if len(X_rs) > 0 and rs_weight > 0
-        else np.ones(len(y_po))
-    )
-
-    # Margin space bounds (points per std)
-    m_bounds: List[Tuple[Optional[float], Optional[float]]] = []
-    for f in features:
-        if f in ("adj_net_diff", "playoff_top8_net_diff", "active_par_diff", "injury_adj_pts", "is_home"):
-            m_bounds.append((0.1, None))
-        elif f in ("adj_ortg_diff", "win_pct_diff", "last10_net_diff", "rest_diff", "travel_miles", "altitude_shock"):
-            m_bounds.append((0.0, None))
-        elif f == "adj_drtg_diff":
-            m_bounds.append((None, 0.0))
-        else:
-            m_bounds.append((None, None))
-
-    def obj(coef: np.ndarray) -> float:
-        resid = X_comb @ coef - y_comb
-        mse = float(np.sum(w_comb * resid * resid)) / max(1.0, float(np.sum(w_comb)))
-        return 0.5 * mse + 0.5 * (l2_reg / max(1.0, float(len(y_po)))) * float(np.sum(coef * coef))
-
-    res = minimize(obj, np.zeros(d), method="L-BFGS-B", bounds=m_bounds, options={"maxiter": 400})
-    coef = np.asarray(res.x, dtype=np.float64)
-    po_resid = y_po - (X_po @ coef)
-    sigma = float(np.clip(np.std(po_resid), 10.5, 14.5))
-    return coef, sigma
-
-
-def _fit_joint_playoff_model(
-    X_po: "np.ndarray",
-    y_po: "np.ndarray",
-    X_rs: "np.ndarray",
-    y_rs: "np.ndarray",
-    link: LinkType,
-    features: Sequence[str],
-    rs_prior: "np.ndarray",
-    prior_scale: float,
-    prior_strength: float,
-    l2_reg: float,
-    rs_joint_weight: float = 0.0,
-) -> "np.ndarray":
-    """Fit playoff link model combining Bayesian prior shrinkage + optional downweighted reg-season data."""
-    import numpy as np
-    if rs_joint_weight > 0.0 and len(y_rs) > 0:
-        X_comb = np.vstack([X_po, X_rs])
-        y_comb = np.concatenate([y_po, y_rs])
-        w_comb = np.concatenate([np.ones(len(y_po)), np.full(len(y_rs), rs_joint_weight)])
-        return _fit_link_map(
-            X_comb,
-            y_comb,
-            link=link,
-            features=features,
-            l2_reg=l2_reg,
-            prior_coef=rs_prior * prior_scale,
-            prior_strength=prior_strength,
-            sample_weight=w_comb,
-        )
-    return _fit_link_map(
-        X_po,
-        y_po,
-        link=link,
-        features=features,
-        l2_reg=l2_reg,
-        prior_coef=rs_prior * prior_scale,
-        prior_strength=prior_strength,
-    )
-
-
-def _fit_single_fold(
-    df_all: "pd.DataFrame",
-    train_seasons: Sequence[int],
-    val_seasons: Sequence[int],
-    features: Sequence[str] = PLAYOFF_MODEL_FEATURES,
-) -> Tuple[ModelArtifact, Dict[str, Any]]:
-    """Train & tune link/shrinkage/calibration strictly on train_seasons & val_seasons."""
-    import numpy as np
-    tr_list = sorted(int(s) for s in train_seasons)
-    va_list = sorted(int(s) for s in val_seasons)
-    tr_mask = df_all["season"].isin(set(tr_list))
-    va_mask = df_all["season"].isin(set(va_list))
-
-    po_tr = df_all[tr_mask & (df_all["season_type"] == 3)].copy()
-    rs_tr = df_all[tr_mask & (df_all["season_type"] == 2)].copy()
-    po_va = df_all[va_mask & (df_all["season_type"] == 3)].copy()
-
-    X_po_tr, stds = _standardize_matrix(po_tr, features)
-    X_rs_tr, _ = _standardize_matrix(rs_tr, features, stds=stds)
-    X_po_va, _ = _standardize_matrix(po_va, features, stds=stds)
-
-    y_po_tr = po_tr["home_win"].to_numpy(dtype=np.float64)
-    y_rs_tr = rs_tr["home_win"].to_numpy(dtype=np.float64)
-    y_po_va = po_va["home_win"].to_numpy(dtype=np.float64)
-
-    # Inner temporal split: evaluate last 2 seasons of train_seasons out-of-time for variance control
-    inner_val_seasons = tr_list[-2:] if len(tr_list) >= 4 else tr_list[-1:]
-    inner_tr_seasons = [s for s in tr_list if s not in set(inner_val_seasons)]
-    po_itr = po_tr[po_tr["season"].isin(set(inner_tr_seasons))]
-    rs_itr = rs_tr[rs_tr["season"].isin(set(inner_tr_seasons))]
-    po_iva = po_tr[po_tr["season"].isin(set(inner_val_seasons))]
-    X_po_itr, _ = _standardize_matrix(po_itr, features, stds=stds)
-    X_rs_itr, _ = _standardize_matrix(rs_itr, features, stds=stds)
-    X_po_iva, _ = _standardize_matrix(po_iva, features, stds=stds)
-    y_po_itr = po_itr["home_win"].to_numpy(dtype=np.float64)
-    y_rs_itr = rs_itr["home_win"].to_numpy(dtype=np.float64)
-    y_po_iva = po_iva["home_win"].to_numpy(dtype=np.float64)
-
-    best_score = float("inf")
-    best_cfg: Dict[str, Any] = {}
-
-    for link in ("logit", "probit", "t20"):
-        rs_prior_full = _fit_link_map(
-            X_rs_tr, y_rs_tr, link=link, features=features, l2_reg=250.0, prior_strength=0.0
-        )
-        rs_prior_inner = _fit_link_map(
-            X_rs_itr, y_rs_itr, link=link, features=features, l2_reg=250.0, prior_strength=0.0
-        )
-        for prior_strength in (120.0, 320.0, 700.0):
-            for l2_reg in (60.0, 180.0, 420.0):
-                for rs_jw in (0.0, 0.04, 0.10):
-                    c_inner = _fit_joint_playoff_model(
-                        X_po_itr, y_po_itr, X_rs_itr, y_rs_itr,
-                        link=link, features=features, rs_prior=rs_prior_inner,
-                        prior_scale=0.90, prior_strength=prior_strength, l2_reg=l2_reg, rs_joint_weight=rs_jw,
-                    )
-                    z_iva = X_po_iva @ c_inner
-                    ll_iva = binary_metrics(y_po_iva, _apply_link_vec(z_iva, link))["log_loss"]
-
-                    c_full = _fit_joint_playoff_model(
-                        X_po_tr, y_po_tr, X_rs_tr, y_rs_tr,
-                        link=link, features=features, rs_prior=rs_prior_full,
-                        prior_scale=0.90, prior_strength=prior_strength, l2_reg=l2_reg, rs_joint_weight=rs_jw,
-                    )
-                    z_va = X_po_va @ c_full
-                    ll_va_raw = binary_metrics(y_po_va, _apply_link_vec(z_va, link))["log_loss"]
-
-                    comb_ll = 0.60 * ll_iva + 0.40 * ll_va_raw
-                    if comb_ll < best_score:
-                        best_score = comb_ll
-                        temp = _fit_temperature_calibration(
-                            np.concatenate([z_iva, z_va]), np.concatenate([y_po_iva, y_po_va]), link=link, damp=0.025
-                        )
-                        p_va = _apply_link_vec(z_va / temp, link=link)
-                        best_cfg = {
-                            "link": link, "coef": c_full, "temp": temp, "prior_scale": 0.90,
-                            "prior_strength": prior_strength, "l2_reg": l2_reg, "rs_joint_weight": rs_jw,
-                            "inner_oot_ll": round(ll_iva, 4), "val_metrics": binary_metrics(y_po_va, p_va),
-                        }
-
-    margin_coef, sigma_margin = _fit_margin_ridge_with_prior(
-        X_po_tr, po_tr["margin_home"].to_numpy(dtype=np.float64),
-        X_rs_tr, rs_tr["margin_home"].to_numpy(dtype=np.float64),
-        features=features, l2_reg=120.0, rs_weight=0.12,
-    )
-
-    # Empirically estimate zigzag shift from training playoffs (prev_winner_home after controlling for z)
-    z_tr = (X_po_tr @ best_cfg["coef"]) / best_cfg["temp"]
-    zigzag_shift = estimate_zigzag_logit_shift(po_tr, z_tr, best_cfg["link"])
-
-    artifact = ModelArtifact(
-        schema_version=1,
-        kind="nba_playoffs_v1",
-        version="1.0.0",
-        trained_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        train_seasons=tr_list,
-        val_seasons=va_list,
-        holdout_seasons=[],
-        link=best_cfg["link"],
-        sigma_margin=round(float(sigma_margin), 3),
-        linear=LinearBlock(
-            features=list(features),
-            coef=[round(float(c), 6) for c in best_cfg["coef"]],
-            mean=[0.0] * len(features),
-            std=[round(float(s), 6) for s in stds],
-            intercept=0.0,
-        ),
-        margin_linear=LinearBlock(
-            features=list(features),
-            coef=[round(float(c), 6) for c in margin_coef],
-            mean=[0.0] * len(features),
-            std=[round(float(s), 6) for s in stds],
-            intercept=0.0,
-        ),
-        calibration={
-            "home": CalibrationBlock(temp=round(float(best_cfg["temp"]), 6), intercept=0.0),
-            "neutral": CalibrationBlock(temp=round(float(best_cfg["temp"]), 6), intercept=0.0),
-        },
-        metrics={},
-    )
-    info = {
-        "best_link": best_cfg["link"],
-        "best_temp": round(float(best_cfg["temp"]), 4),
-        "prior_scale": best_cfg["prior_scale"],
-        "prior_strength": best_cfg["prior_strength"],
-        "l2_reg": best_cfg["l2_reg"],
-        "rs_joint_weight": best_cfg["rs_joint_weight"],
-        "inner_oot_ll": best_cfg["inner_oot_ll"],
-        "val_metrics": best_cfg["val_metrics"],
-        "zigzag_logit_shift": round(float(zigzag_shift), 4),
-    }
-    return artifact, info
-
-
 def estimate_zigzag_logit_shift(
-    po_df: "pd.DataFrame", base_z: "np.ndarray", link: LinkType
+    po_df: "pd.DataFrame",
+    base_z: "np.ndarray",
+    link: LinkType = "logit",
+    sample_weight: Optional["np.ndarray"] = None,
 ) -> float:
     """Estimate antisymmetric NBA playoff zigzag bounce-back shift on G2+ series games."""
     import numpy as np
     from scipy.optimize import minimize_scalar
 
-    mask = (po_df["series_game_num"] >= 2.0) & (po_df["prev_winner_home"] != 0.0)
+    mask = ((po_df["series_game_num"] >= 2.0) & (po_df["prev_winner_home"] != 0.0)).to_numpy()
     if int(mask.sum()) < 40:
         return 0.10
-    sub_z = np.asarray(base_z, dtype=np.float64)[mask.to_numpy()]
+    sub_z = np.asarray(base_z, dtype=np.float64)[mask]
     sub_pw = po_df.loc[mask, "prev_winner_home"].to_numpy(dtype=np.float64)
     sub_y = po_df.loc[mask, "home_win"].to_numpy(dtype=np.float64)
+    wb = np.ones(len(sub_y), dtype=np.float64) if sample_weight is None else np.asarray(sample_weight, dtype=np.float64)[mask]
+    wb = wb / max(1e-9, float(np.mean(wb)))
 
-    # Positive shift means previous winner is penalized (`-shift * prev_winner_home`)
     def obj(shift: float) -> float:
         p = np.clip(_apply_link_vec(sub_z - shift * sub_pw, link), 1e-12, 1.0 - 1e-12)
-        return -float(np.mean(sub_y * np.log(p) + (1.0 - sub_y) * np.log(1.0 - p))) + 0.002 * shift * shift
+        return -float(np.mean(wb * (sub_y * np.log(p) + (1.0 - sub_y) * np.log(1.0 - p)))) + 0.004 * ((shift - 0.08) ** 2)
 
-    res = minimize_scalar(obj, bounds=(0.0, 0.28), method="bounded")
+    res = minimize_scalar(obj, bounds=(0.03, 0.18), method="bounded")
     return float(res.x)
 
 
-def _eval_baseline_elo(
-    df_all: "pd.DataFrame", train_seasons: Sequence[int], test_po: "pd.DataFrame"
-) -> "np.ndarray":
-    """Strictly PIT Seed/Elo baseline fit on training playoffs."""
+def fit_bayesian_transfer_model(
+    tr_df: "pd.DataFrame",
+    target_season: int,
+    rs_feats: Sequence[str] = PLAYOFF_V2_RS_FEATURES,
+    delta_feats: Sequence[str] = PLAYOFF_V2_DELTA_FEATURES,
+    *,
+    link: LinkType = "logit",
+    decay: float = 0.85,
+    rs_l2: float = 60.0,
+    alpha_l2: float = 250.0,
+    hca_l2: float = 250.0,
+    delta_l2: float = 80.0,
+) -> Dict[str, Any]:
+    """2-stage Bayesian Transfer algebraically collapsed into a single pure-JSON linear vector."""
     import numpy as np
 
-    po_tr = df_all[df_all["season"].isin(set(train_seasons)) & (df_all["season_type"] == 3)]
-    feats = ("elo_diff", "is_home")
-    X_tr, stds = _standardize_matrix(po_tr, feats)
-    X_te, _ = _standardize_matrix(test_po, feats, stds=stds)
-    coef = _fit_link_map(
-        X_tr,
-        po_tr["home_win"].to_numpy(dtype=np.float64),
-        link="logit",
-        features=feats,
-        l2_reg=5.0,
-        use_bounds=False,
-    )
-    return _apply_link_vec(X_te @ coef, link="logit")
+    rs = tr_df[tr_df["season_type"] == 2]
+    po = tr_df[tr_df["season_type"] == 3]
+    rs_cols = tuple(rs_feats) + ("is_home",)
+
+    X_rs, stds_rs = _standardize_matrix(rs, rs_cols)
+    X_po_rs, _ = _standardize_matrix(po, rs_cols, stds=stds_rs)
+
+    w_rs = np.power(decay, (target_season - 1) - rs["season"].to_numpy(dtype=np.float64)) if decay < 1.0 else None
+    w_po = np.power(decay, (target_season - 1) - po["season"].to_numpy(dtype=np.float64)) if decay < 1.0 else None
+
+    l2_rs = np.full(len(rs_cols), rs_l2, dtype=np.float64)
+    l2_rs[-1] = 1.0
+    c_rs = _fit_glm(X_rs, rs["home_win"].to_numpy(dtype=np.float64), link, l2_rs, sample_weight=w_rs)
+    z_rs_po = X_po_rs[:, :-1] @ c_rs[:-1]
+    hca_rs = float(c_rs[-1])
+
+    po_parts = [z_rs_po[:, None], po["is_home"].to_numpy(dtype=np.float64)[:, None]]
+    stds_d = np.array([], dtype=np.float64)
+    if delta_feats:
+        Xd_po, stds_d = _standardize_matrix(po, delta_feats)
+        po_parts.append(Xd_po)
+    X2 = np.hstack(po_parts)
+
+    prior2 = np.zeros(X2.shape[1], dtype=np.float64)
+    prior2[0], prior2[1] = 1.0, hca_rs
+    l2_2 = np.full(X2.shape[1], delta_l2, dtype=np.float64)
+    l2_2[0], l2_2[1] = alpha_l2, hca_l2
+    c2 = _fit_glm(X2, po["home_win"].to_numpy(dtype=np.float64), link, l2_2, prior=prior2, sample_weight=w_po)
+
+    slopes: Dict[str, float] = {}
+    for f, c, s in zip(rs_feats, c_rs[:-1], stds_rs[:-1]):
+        slopes[f] = slopes.get(f, 0.0) + float(c2[0] * c / s)
+    slopes["is_home"] = float(c2[1])
+    for f, c, s in zip(delta_feats, c2[2:], stds_d):
+        slopes[f] = slopes.get(f, 0.0) + float(c / s)
+
+    ordered = list(dict.fromkeys(list(rs_feats) + ["is_home"] + list(delta_feats)))
+    X_mp, po_stds = _standardize_matrix(po, ordered)
+    X_mr, _ = _standardize_matrix(rs, ordered, stds=po_stds)
+    linear_coef = [float(slopes[f] * s) for f, s in zip(ordered, po_stds)]
+
+    wm = np.concatenate([np.ones(len(po)), np.full(len(rs), 0.15)])
+    Xm_w = np.vstack([X_mp, X_mr]) * np.sqrt(wm)[:, None]
+    y_mw = np.concatenate([po["margin_home"].to_numpy(dtype=np.float64), rs["margin_home"].to_numpy(dtype=np.float64)]) * np.sqrt(wm)
+    pen_m = np.eye(len(ordered), dtype=np.float64) * 40.0
+    pen_m[ordered.index("is_home"), ordered.index("is_home")] = 1.0
+    margin_coef = np.linalg.solve(Xm_w.T @ Xm_w + pen_m, Xm_w.T @ y_mw)
+    sigma_margin = float(np.clip(np.std(po["margin_home"].to_numpy(dtype=np.float64) - X_mp @ margin_coef), 11.0, 15.0))
+
+    zb = np.zeros(len(po), dtype=np.float64)
+    for f, wv in slopes.items():
+        if f != "prev_winner_home":
+            zb += wv * po[f].to_numpy(dtype=np.float64)
+    zz_shift = estimate_zigzag_logit_shift(po, zb, link=link, sample_weight=w_po)
+
+    return {
+        "link": link,
+        "features": ordered,
+        "coef": linear_coef,
+        "std": [float(s) for s in po_stds],
+        "margin_coef": [float(c) for c in margin_coef],
+        "sigma_margin": round(sigma_margin, 3),
+        "slopes": slopes,
+        "alpha_prior": round(float(c2[0]), 4),
+        "hca_logit": round(float(c2[1]), 4),
+        "zigzag_logit_shift": round(float(zz_shift), 4),
+    }
 
 
-def _eval_baseline_regseason_net(
-    df_all: "pd.DataFrame", train_seasons: Sequence[int], test_po: "pd.DataFrame"
-) -> "np.ndarray":
-    """Strictly PIT Regular-Season Net-Rating baseline fit on regular-season games of train_seasons."""
+def _score_model_logits(model: Dict[str, Any], df: "pd.DataFrame") -> "np.ndarray":
     import numpy as np
 
-    rs_tr = df_all[df_all["season"].isin(set(train_seasons)) & (df_all["season_type"] == 2)]
-    feats = ("adj_net_diff", "is_home")
-    X_tr, stds = _standardize_matrix(rs_tr, feats)
-    X_te, _ = _standardize_matrix(test_po, feats, stds=stds)
-    coef = _fit_link_map(
-        X_tr,
-        rs_tr["home_win"].to_numpy(dtype=np.float64),
-        link="logit",
-        features=feats,
-        l2_reg=5.0,
-        use_bounds=False,
-    )
-    return _apply_link_vec(X_te @ coef, link="logit")
+    z = np.zeros(len(df), dtype=np.float64)
+    neut = df["is_neutral"].to_numpy(dtype=bool)
+    for f, c, s in zip(model["features"], model["coef"], model["std"]):
+        v = df[f].to_numpy(dtype=np.float64)
+        z += (c / s) * (np.where(neut, 0.0, v) if f in _NEUTRAL_ZERO_FEATURES else v)
+    return z
 
 
 def score_dataframe(artifact: ModelArtifact, df: "pd.DataFrame") -> "np.ndarray":
-    """Vectorized scoring of a playoff DataFrame with `ModelArtifact`."""
+    """Score a playoff DataFrame row-by-row with pure-JSON `ModelArtifact`."""
     import numpy as np
 
     probs = np.empty(len(df), dtype=np.float64)
@@ -653,138 +492,295 @@ def score_dataframe(artifact: ModelArtifact, df: "pd.DataFrame") -> "np.ndarray"
     return probs
 
 
+def _eval_baseline_glm(tr_df: "pd.DataFrame", te_df: "pd.DataFrame", stype: int, col: str) -> Tuple["np.ndarray", "np.ndarray", "np.ndarray"]:
+    import numpy as np
+
+    sub = tr_df[tr_df["season_type"] == stype]
+    X_tr, stds = _standardize_matrix(sub, (col, "is_home"))
+    coef = _fit_glm(X_tr, sub["home_win"].to_numpy(dtype=np.float64), "logit", np.array([5.0, 2.0]))
+    X_te, _ = _standardize_matrix(te_df, (col, "is_home"), stds=stds)
+    neut = te_df["is_neutral"].to_numpy(dtype=bool)
+    X_te[:, 1] = np.where(neut, 0.0, X_te[:, 1])
+    return _apply_link_vec(X_te @ coef, "logit"), coef, stds
+
+
+def _eval_vegas_oot(tr_df: "pd.DataFrame", te_df: "pd.DataFrame") -> "np.ndarray":
+    import numpy as np
+    from scipy.optimize import minimize_scalar
+
+    po_m = tr_df[(tr_df["season_type"] == 3) & (tr_df["home_team_spread"].notna())]
+    if len(po_m) >= 60:
+        s_tr = po_m["home_team_spread"].to_numpy(dtype=np.float64)
+        y_tr = po_m["home_win"].to_numpy(dtype=np.float64)
+
+        def obj(kv: float) -> float:
+            p = np.clip(_apply_link_vec(s_tr / kv, "logit"), 1e-12, 1.0 - 1e-12)
+            return -float(np.mean(y_tr * np.log(p) + (1.0 - y_tr) * np.log(1.0 - p)))
+
+        k = float(minimize_scalar(obj, bounds=(5.0, 14.0), method="bounded").x)
+    else:
+        k = 8.2
+    spreads = te_df["home_team_spread"].fillna(0.0).to_numpy(dtype=np.float64)
+    return _apply_link_vec(spreads / k, "logit")
+
+
+def _score_v1_on_df(v1_art: ModelArtifact, df: "pd.DataFrame") -> "np.ndarray":
+    import numpy as np
+    alias = {"adj_net_diff": "raw_adj_net_diff", "active_par_diff": "active_par_raw_diff", "injury_adj_pts": "injury_adj_raw_pts"}
+    return np.array([
+        score_playoff_features(
+            v1_art,
+            {f: float(getattr(row, alias.get(f, f), getattr(row, f, 0.0))) for f in v1_art.linear.features},
+            neutral=bool(row.is_neutral),
+        )[0]
+        for row in df.itertuples(index=False)
+    ], dtype=np.float64)
+
+
+def _build_playoffs_v2_artifact(
+    model: Dict[str, Any], temp: float, train_seasons: List[int], holdout_seasons: List[int],
+    metrics_payload: Dict[str, Dict[str, float]], metadata_payload: Dict[str, Any],
+) -> ModelArtifact:
+    n_f, stds_r = len(model["features"]), [round(float(s), 6) for s in model["std"]]
+    art = ModelArtifact(
+        schema_version=1, kind="nba_playoffs_v2", version="2.0.0",
+        trained_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        train_seasons=train_seasons, val_seasons=[], holdout_seasons=holdout_seasons,
+        link=model["link"], sigma_margin=float(model["sigma_margin"]),
+        linear=LinearBlock(features=list(model["features"]), coef=[round(float(c), 6) for c in model["coef"]], mean=[0.0] * n_f, std=stds_r, intercept=0.0),
+        margin_linear=LinearBlock(features=list(model["features"]), coef=[round(float(c), 6) for c in model["margin_coef"]], mean=[0.0] * n_f, std=stds_r, intercept=0.0),
+        calibration={"home": CalibrationBlock(temp=round(float(temp), 6), intercept=0.0), "neutral": CalibrationBlock(temp=round(float(temp), 6), intercept=0.0)},
+        metrics=metrics_payload, metadata=metadata_payload,
+    )
+    return art.model_copy(update={"sha256": compute_artifact_sha256(art)})
+
+
 def train_and_evaluate_playoffs(
     pit_df: "pd.DataFrame",
-    features: Sequence[str] = PLAYOFF_MODEL_FEATURES,
+    raw_dir: Path = RAW_DATA_DIR,
 ) -> Tuple[ModelArtifact, Dict[str, Any]]:
-    """Train frozen 2018-2024 -> val 2025 -> holdout 2026 playoff model + 3-year pooled OOT (2024-2026)."""
+    """Train & evaluate Playoffs v2 (Bayesian Transfer + OOT temp gate + benchmarks)."""
     import numpy as np
-    # 1. Primary production split: train 2018-2024, val 2025, holdout 2026
-    train_seasons = [2018, 2019, 2020, 2021, 2022, 2023, 2024]
-    val_seasons = [2025]
+    import pandas as pd
+
+    df = pit_df.copy()
+    mkt_path = raw_dir / "historical_market_spreads.parquet"
+    has_vegas = mkt_path.is_file()
+    if has_vegas and "home_team_spread" not in df.columns:
+        mkt_df = pd.read_parquet(mkt_path)
+        df = df.merge(mkt_df[["game_id", "home_team_spread"]], on="game_id", how="left")
+    elif "home_team_spread" not in df.columns:
+        df["home_team_spread"] = np.nan
+
+    v1_frozen = load_playoff_artifact(DEFAULT_PLAYOFFS_V1_ARTIFACT_PATH)
+    hc_v1_path = REPO_ROOT / "hillclimb" / "hc_playoffs_series_results.json"
+    hc_v1_ref: Optional[Dict[str, Any]] = json.loads(hc_v1_path.read_text(encoding="utf-8")) if hc_v1_path.is_file() else None
+
+    v2_folds: Dict[int, Dict[str, Any]] = {}
+    z_v2: Dict[int, np.ndarray] = {}
+    y_by_s: Dict[int, np.ndarray] = {}
+    p_rsnet: Dict[int, np.ndarray] = {}
+    p_elo: Dict[int, np.ndarray] = {}
+    p_vegas: Dict[int, np.ndarray] = {}
+    rsnet_folds: Dict[int, Tuple[np.ndarray, np.ndarray]] = {}
+    elo_folds: Dict[int, Tuple[np.ndarray, np.ndarray]] = {}
+
+    for y_s in ALL_EVAL_SEASONS:
+        tr = df[df["season"] < y_s]
+        te = df[(df["season"] == y_s) & (df["season_type"] == 3)].reset_index(drop=True)
+        y_by_s[y_s] = te["home_win"].to_numpy(dtype=np.float64)
+
+        m_v2 = fit_bayesian_transfer_model(tr, y_s, PLAYOFF_V2_RS_FEATURES, PLAYOFF_V2_DELTA_FEATURES, link="logit", decay=0.85)
+        v2_folds[y_s] = m_v2
+        z_v2[y_s] = _score_model_logits(m_v2, te)
+
+        p_rs, c_rs, s_rs = _eval_baseline_glm(tr, te, 2, "raw_adj_net_diff")
+        p_el, c_el, s_el = _eval_baseline_glm(tr, te, 3, "elo_diff")
+        p_rsnet[y_s], rsnet_folds[y_s] = p_rs, (c_rs, s_rs)
+        p_elo[y_s], elo_folds[y_s] = p_el, (c_el, s_el)
+        p_vegas[y_s] = _eval_vegas_oot(tr, te)
+
+    # Strictly OOT Tail Temperature Calibration Gate (ONLY 2019-2025, ZERO 2026 peeking!)
+    z_cv_all = np.concatenate([z_v2[s] for s in CV_SEASONS])
+    y_cv_all = np.concatenate([y_by_s[s] for s in CV_SEASONS])
+    t_oof_1925 = _fit_oot_temperature(z_cv_all, y_cv_all, link="logit", damp=0.01, bounds=(1.0, 1.5))
+
+    exp_temps: Dict[int, float] = {}
+    p_cv_exp_list: List[np.ndarray] = []
+    for y_s in CV_SEASONS:
+        if y_s <= 2020:
+            ty = 1.0
+        else:
+            zp = np.concatenate([z_v2[s] for s in CV_SEASONS if s < y_s])
+            yp = np.concatenate([y_by_s[s] for s in CV_SEASONS if s < y_s])
+            ty = _fit_oot_temperature(zp, yp, link="logit", damp=0.01, bounds=(1.0, 1.5))
+        exp_temps[y_s] = round(ty, 4)
+        p_cv_exp_list.append(_apply_link_vec(z_v2[y_s] / ty, "logit"))
+
+    cv_raw_m = binary_metrics(y_cv_all, _apply_link_vec(z_cv_all, "logit"))
+    cv_exp_m = binary_metrics(y_cv_all, np.concatenate(p_cv_exp_list))
+    cv_in_oof_m = binary_metrics(y_cv_all, _apply_link_vec(z_cv_all / t_oof_1925, "logit"))
+    adopt_oof_temp = bool(cv_exp_m["log_loss"] < cv_raw_m["log_loss"])
+    selected_temp = t_oof_1925 if adopt_oof_temp else 1.0
+
+    # Score every season using selected_temp (for 2026: temp fit strictly <=2025; for CV: expanding temp if adopted else 1.0)
+    p_v2_sel: Dict[int, np.ndarray] = {}
+    p_v2_raw: Dict[int, np.ndarray] = {}
+    p_v2_ooft: Dict[int, np.ndarray] = {}
+    for y_s in ALL_EVAL_SEASONS:
+        p_v2_raw[y_s] = _apply_link_vec(z_v2[y_s], "logit")
+        t_use_diag = t_oof_1925 if y_s == 2026 else exp_temps[y_s]
+        p_v2_ooft[y_s] = _apply_link_vec(z_v2[y_s] / t_use_diag, "logit")
+        p_v2_sel[y_s] = p_v2_ooft[y_s] if adopt_oof_temp else p_v2_raw[y_s]
+
+    def _agg(seasons: Sequence[int]) -> Dict[str, Any]:
+        yc = np.concatenate([y_by_s[s] for s in seasons])
+        m_v2 = binary_metrics(yc, np.concatenate([p_v2_sel[s] for s in seasons]))
+        m_raw = binary_metrics(yc, np.concatenate([p_v2_raw[s] for s in seasons]))
+        m_ot = binary_metrics(yc, np.concatenate([p_v2_ooft[s] for s in seasons]))
+        m_rs = binary_metrics(yc, np.concatenate([p_rsnet[s] for s in seasons]))
+        m_el = binary_metrics(yc, np.concatenate([p_elo[s] for s in seasons]))
+        m_vg = binary_metrics(yc, np.concatenate([p_vegas[s] for s in seasons]))
+        m_v2["delta_ll_vs_bench"] = round(m_v2["log_loss"] - m_rs["log_loss"], 4)
+        m_v2["delta_ll_vs_elo"] = round(m_v2["log_loss"] - m_el["log_loss"], 4)
+        m_v2["delta_ll_vs_vegas"] = round(m_v2["log_loss"] - m_vg["log_loss"], 4)
+        out = {
+            "playoffs_v2": m_v2,
+            "playoffs_v2_uncalibrated": m_raw,
+            "playoffs_v2_oof_temp": m_ot,
+            "baseline_regseason_net": m_rs,
+            "baseline_elo": m_el,
+            "baseline_vegas_oot": m_vg,
+        }
+        return out
+
+    agg_cv = _agg(CV_SEASONS)
+    agg_2026 = _agg([2026])
+    agg_2426 = _agg([2024, 2025, 2026])
+    agg_1926 = _agg(ALL_EVAL_SEASONS)
+
+    # Attach honest frozen playoffs_v1 references across splits
+    v1_refs: Dict[str, Dict[str, float]] = {}
+    if v1_frozen is not None:
+        v1_26 = dict(v1_frozen.metrics.get("holdout_2026", {}))
+        v1_2426 = dict(v1_frozen.metrics.get("pooled", {}))
+        if v1_26:
+            v1_refs["holdout_2026"] = v1_26
+            agg_2026["playoffs_v1"] = v1_26
+            agg_2026["playoffs_v2"]["delta_ll_vs_v1"] = round(agg_2026["playoffs_v2"]["log_loss"] - float(v1_26["log_loss"]), 4)
+        if v1_2426:
+            v1_refs["pooled_2024_2026"] = v1_2426
+            agg_2426["playoffs_v1"] = v1_2426
+            agg_2426["playoffs_v2"]["delta_ll_vs_v1"] = round(agg_2426["playoffs_v2"]["log_loss"] - float(v1_2426["log_loss"]), 4)
+    if hc_v1_ref is not None:
+        fe = hc_v1_ref.get("final_eval", {})
+        for k_hc, tgt in (("pooled_2019_2025_oot_n612", agg_cv), ("pooled_2019_2026_oot_n703", agg_1926)):
+            blk = fe.get(k_hc, {}).get("v1_exact")
+            if isinstance(blk, dict):
+                tgt["playoffs_v1"] = blk
+                tgt["playoffs_v2"]["delta_ll_vs_v1"] = round(tgt["playoffs_v2"]["log_loss"] - float(blk["log_loss"]), 4)
+
+    # Frozen production artifact trained strictly on 2015-2025 (2026 strictly untouched holdout!)
+    m_final = v2_folds[2026]
+    train_seasons = list(range(2015, 2026))
     holdout_seasons = [2026]
 
-    artifact, train_info = _fit_single_fold(
-        pit_df, train_seasons=train_seasons, val_seasons=val_seasons, features=features
+    # Build artifact first with placeholder integrity to run exact neutral-site antisymmetry check
+    po_2026 = df[(df["season"] == 2026) & (df["season_type"] == 3)].reset_index(drop=True)
+    tmp_art = _build_playoffs_v2_artifact(
+        m_final, selected_temp, train_seasons, holdout_seasons, {}, {}
     )
-
-    po_val = pit_df[(pit_df["season"] == 2025) & (pit_df["season_type"] == 3)].copy()
-    po_2026 = pit_df[(pit_df["season"] == 2026) & (pit_df["season_type"] == 3)].copy()
-
-    p_val = score_dataframe(artifact, po_val)
-    p_2026 = score_dataframe(artifact, po_2026)
-    p_2026_elo = _eval_baseline_elo(pit_df, train_seasons + val_seasons, po_2026)
-    p_2026_rsnet = _eval_baseline_regseason_net(pit_df, train_seasons + val_seasons, po_2026)
-
-    y_2026 = po_2026["home_win"].to_numpy(dtype=np.float64)
-    m_2026 = binary_metrics(y_2026, p_2026)
-    m_2026_elo = binary_metrics(y_2026, p_2026_elo)
-    m_2026_rsnet = binary_metrics(y_2026, p_2026_rsnet)
-    m_2026["delta_ll_vs_bench"] = round(m_2026["log_loss"] - m_2026_rsnet["log_loss"], 4)
-    m_2026["delta_ll_vs_elo"] = round(m_2026["log_loss"] - m_2026_elo["log_loss"], 4)
-
-    # 2. Honest 3-year expanding-window walk-forward OOT (2024, 2025, 2026 = 269 games)
-    pooled_y: List[np.ndarray] = []
-    pooled_p: List[np.ndarray] = []
-    pooled_elo: List[np.ndarray] = []
-    pooled_rsnet: List[np.ndarray] = []
-    per_season_oot: Dict[str, Any] = {}
-
-    folds = [
-        ([2018, 2019, 2020, 2021, 2022], [2023], 2024),
-        ([2018, 2019, 2020, 2021, 2022, 2023], [2024], 2025),
-        ([2018, 2019, 2020, 2021, 2022, 2023, 2024], [2025], 2026),
-    ]
-    for f_tr, f_va, f_te in folds:
-        te_po = pit_df[(pit_df["season"] == f_te) & (pit_df["season_type"] == 3)].copy()
-        y_te = te_po["home_win"].to_numpy(dtype=np.float64)
-        if f_te == 2026:
-            p_te = p_2026
-            p_elo = p_2026_elo
-            p_rs = p_2026_rsnet
-            fold_link = artifact.link
-        else:
-            f_art, _ = _fit_single_fold(pit_df, train_seasons=f_tr, val_seasons=f_va, features=features)
-            p_te = score_dataframe(f_art, te_po)
-            p_elo = _eval_baseline_elo(pit_df, f_tr + f_va, te_po)
-            p_rs = _eval_baseline_regseason_net(pit_df, f_tr + f_va, te_po)
-            fold_link = f_art.link
-
-        pooled_y.append(y_te)
-        pooled_p.append(p_te)
-        pooled_elo.append(p_elo)
-        pooled_rsnet.append(p_rs)
-        per_season_oot[str(f_te)] = {
-            "link": fold_link,
-            "playoffs_v1": binary_metrics(y_te, p_te),
-            "baseline_elo": binary_metrics(y_te, p_elo),
-            "baseline_regseason_net": binary_metrics(y_te, p_rs),
-        }
-
-    all_y = np.concatenate(pooled_y)
-    all_p = np.concatenate(pooled_p)
-    all_elo = np.concatenate(pooled_elo)
-    all_rs = np.concatenate(pooled_rsnet)
-
-    m_pooled = binary_metrics(all_y, all_p)
-    m_pooled_elo = binary_metrics(all_y, all_elo)
-    m_pooled_rs = binary_metrics(all_y, all_rs)
-    m_pooled["delta_ll_vs_bench"] = round(m_pooled["log_loss"] - m_pooled_rs["log_loss"], 4)
-    m_pooled["delta_ll_vs_elo"] = round(m_pooled["log_loss"] - m_pooled_elo["log_loss"], 4)
-
-    # Neutral symmetry verification on real 2026 playoff matchups
     max_sym_err = 0.0
     for row in po_2026.itertuples(index=False):
-        f_ab = {f: float(getattr(row, f, 0.0)) for f in features}
+        f_ab = {f: float(getattr(row, f, 0.0)) for f in PLAYOFF_V2_FEATURES}
         f_ba = {f: (0.0 if f in _NEUTRAL_ZERO_FEATURES else -v) for f, v in f_ab.items()}
-        p_ab, _, _ = score_playoff_features(artifact, f_ab, neutral=True)
-        p_ba, _, _ = score_playoff_features(artifact, f_ba, neutral=True)
-        max_sym_err = max(max_sym_err, abs((p_ab + p_ba) - 1.0))
+        p_ab, s_ab, _ = score_playoff_features(tmp_art, f_ab, neutral=True)
+        p_ba, s_ba, _ = score_playoff_features(tmp_art, f_ba, neutral=True)
+        max_sym_err = max(max_sym_err, abs((p_ab + p_ba) - 1.0), abs(s_ab + s_ba))
+    if max_sym_err > 1e-12:
+        raise RuntimeError(f"Playoffs v2 neutral antisymmetry violated: {max_sym_err}")
 
-    m_val = binary_metrics(po_val["home_win"].to_numpy(dtype=np.float64), p_val)
-    final_artifact = artifact.model_copy(
-        update={
-            "holdout_seasons": holdout_seasons,
-            "metrics": {
-                "val_2025": m_val,
-                "holdout_2026": m_2026,
-                "pooled": m_pooled,
-                "baseline_2026_elo": m_2026_elo,
-                "baseline_2026_regseason_net": m_2026_rsnet,
-                "baseline_pooled_elo": m_pooled_elo,
-                "baseline_pooled_regseason_net": m_pooled_rs,
-                "integrity": {
-                    "max_neutral_symmetry_err": float(max_sym_err),
-                    "zigzag_logit_shift": float(train_info["zigzag_logit_shift"]),
-                },
-            },
-        }
-    )
-    final_artifact = final_artifact.model_copy(
-        update={"sha256": compute_artifact_sha256(final_artifact)}
-    )
-
-    eval_report = {
-        "model_kind": final_artifact.kind,
-        "version": final_artifact.version,
-        "link": final_artifact.link,
-        "sigma_margin": final_artifact.sigma_margin,
-        "train_seasons": train_seasons,
-        "val_seasons": val_seasons,
-        "holdout_seasons": holdout_seasons,
-        "selection": train_info,
-        "max_neutral_symmetry_err": float(max_sym_err),
-        "holdout_2026": {
-            "playoffs_v1": m_2026,
-            "baseline_elo": m_2026_elo,
-            "baseline_regseason_net": m_2026_rsnet,
+    metrics_payload: Dict[str, Dict[str, float]] = {
+        "cv_2019_2025": {k: float(v) for k, v in agg_cv["playoffs_v2"].items()},
+        "holdout_2026": {k: float(v) for k, v in agg_2026["playoffs_v2"].items()},
+        "pooled_2024_2026": {k: float(v) for k, v in agg_2426["playoffs_v2"].items()},
+        "pooled": {k: float(v) for k, v in agg_1926["playoffs_v2"].items()},
+        "pooled_2019_2026": {k: float(v) for k, v in agg_1926["playoffs_v2"].items()},
+        "baseline_2026_elo": {k: float(v) for k, v in agg_2026["baseline_elo"].items()},
+        "baseline_2026_regseason_net": {k: float(v) for k, v in agg_2026["baseline_regseason_net"].items()},
+        "baseline_2026_vegas": {k: float(v) for k, v in agg_2026["baseline_vegas_oot"].items()},
+        "baseline_pooled_elo": {k: float(v) for k, v in agg_1926["baseline_elo"].items()},
+        "baseline_pooled_regseason_net": {k: float(v) for k, v in agg_1926["baseline_regseason_net"].items()},
+        "baseline_pooled_vegas": {k: float(v) for k, v in agg_1926["baseline_vegas_oot"].items()},
+        "integrity": {
+            "max_neutral_symmetry_err": float(max_sym_err),
+            "zigzag_logit_shift": float(m_final["zigzag_logit_shift"]),
+            "sigma_series": float(DEFAULT_SIGMA_SERIES),
         },
-        "pooled_oot_2024_2026": {
-            "playoffs_v1": m_pooled,
-            "baseline_elo": m_pooled_elo,
-            "baseline_regseason_net": m_pooled_rs,
-            "by_season": per_season_oot,
+    }
+    metadata_payload: Dict[str, Any] = {
+        "architecture": "bayesian_transfer_v2",
+        "window_mode": "exp_decay",
+        "season_age_decay": 0.85,
+        "rs_prior_features": list(PLAYOFF_V2_RS_FEATURES) + ["is_home"],
+        "playoff_delta_features": list(PLAYOFF_V2_DELTA_FEATURES),
+        "zigzag_logit_shift": float(m_final["zigzag_logit_shift"]),
+        "sigma_series": float(DEFAULT_SIGMA_SERIES),
+        "oot_temp_fit_2019_2025": round(float(t_oof_1925), 6),
+        "oot_temp_adopted": adopt_oof_temp,
+        "selected_temp": round(float(selected_temp), 6),
+        "alpha_prior": float(m_final["alpha_prior"]),
+        "hca_logit": float(m_final["hca_logit"]),
+    }
+    final_artifact = _build_playoffs_v2_artifact(
+        m_final, selected_temp, train_seasons, holdout_seasons, metrics_payload, metadata_payload
+    )
+
+    # Verify exact parity between pure-JSON artifact scoring and fold model on 2026 holdout
+    p_art_26 = score_dataframe(final_artifact, po_2026)
+    parity_err = float(np.max(np.abs(p_art_26 - p_v2_sel[2026])))
+
+    per_season = {
+        str(y): {
+            "playoffs_v2": binary_metrics(y_by_s[y], p_v2_sel[y]),
+            "playoffs_v2_oof_temp": binary_metrics(y_by_s[y], p_v2_ooft[y]),
+            "baseline_regseason_net": binary_metrics(y_by_s[y], p_rsnet[y]),
+            "baseline_elo": binary_metrics(y_by_s[y], p_elo[y]),
+            "baseline_vegas_oot": binary_metrics(y_by_s[y], p_vegas[y]),
+        }
+        for y in ALL_EVAL_SEASONS
+    }
+
+    y_all = np.concatenate([y_by_s[s] for s in ALL_EVAL_SEASONS])
+    p_all_sel = np.concatenate([p_v2_sel[s] for s in ALL_EVAL_SEASONS])
+    p_all_ooft = np.concatenate([p_v2_ooft[s] for s in ALL_EVAL_SEASONS])
+
+    eval_report: Dict[str, Any] = {
+        "model_kind": final_artifact.kind, "version": final_artifact.version, "link": final_artifact.link,
+        "sigma_margin": final_artifact.sigma_margin, "train_seasons": train_seasons, "val_seasons": [],
+        "holdout_seasons": holdout_seasons,
+        "selection": {
+            "architecture": "bayesian_transfer_exp_decay_0.85",
+            "alpha_prior": m_final["alpha_prior"], "hca_logit": m_final["hca_logit"],
+            "zigzag_logit_shift": m_final["zigzag_logit_shift"], "sigma_series": DEFAULT_SIGMA_SERIES,
+            "oot_temperature_check": {
+                "cv_2019_2025_raw": cv_raw_m, "cv_2019_2025_expanding_oot_temp": cv_exp_m,
+                "cv_2019_2025_in_oof_temp": cv_in_oof_m, "t_oof_1925": round(float(t_oof_1925), 6),
+                "expanding_temps_by_season": {str(k): v for k, v in exp_temps.items()},
+                "adopted_on_cv": adopt_oof_temp, "selected_temp": round(float(selected_temp), 6),
+            },
+        },
+        "max_neutral_symmetry_err": float(max_sym_err), "pure_json_parity_err_2026": parity_err,
+        "cv_oot_2019_2025": agg_cv, "holdout_2026": agg_2026,
+        "pooled_oot_2024_2026": agg_2426, "pooled_oot_2019_2026": agg_1926,
+        "by_season_2019_2026": per_season,
+        "calibration_diagnostics": {
+            "cv_2019_2025_selected": _calibration_buckets(y_cv_all, np.concatenate([p_v2_sel[s] for s in CV_SEASONS])),
+            "cv_2019_2025_oof_temp": _calibration_buckets(y_cv_all, _apply_link_vec(z_cv_all / t_oof_1925, "logit")),
+            "pooled_2019_2026_selected": _calibration_buckets(y_all, p_all_sel),
+            "pooled_2019_2026_oof_temp": _calibration_buckets(y_all, p_all_ooft),
         },
         "feature_weights": dict(zip(final_artifact.linear.features, final_artifact.linear.coef)),
+        "_folds_internal": {"v2_folds": v2_folds, "rsnet_folds": rsnet_folds, "elo_folds": elo_folds, "selected_temp": selected_temp},
     }
     return final_artifact, eval_report

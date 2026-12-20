@@ -6,7 +6,7 @@ parallel swarm workers can build independently without interface drift.
 
 from __future__ import annotations
 
-from typing import Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 SCHEMA_VERSION = 1
@@ -32,7 +32,14 @@ class LinearBlock(BaseModel):
 
 class ModelArtifact(BaseModel):
     schema_version: int = SCHEMA_VERSION
-    kind: Literal["nba_regseason_v1", "nba_playoffs_v1", "nba_live_48m_v1"]
+    kind: Literal[
+        "nba_regseason_v1",
+        "nba_playoffs_v1",
+        "nba_live_48m_v1",
+        "nba_regseason_v2",
+        "nba_playoffs_v2",
+        "nba_live_48m_v2",
+    ]
     version: str = "1.0.0"
     trained_at: str
     train_seasons: List[int]
@@ -49,6 +56,7 @@ class ModelArtifact(BaseModel):
         }
     )
     metrics: Dict[str, Dict[str, float]] = Field(default_factory=dict)
+    metadata: Dict[str, Any] = Field(default_factory=dict)
     sha256: Optional[str] = None
 
 
@@ -110,6 +118,8 @@ class PredictionRequest(BaseModel):
     away_out_players: List[str] = Field(default_factory=list)
     series_home_wins: int = 0
     series_away_wins: int = 0
+    prev_winner_home: float = 0.0
+    prior_round_games_diff: float = 0.0
 
 
 class SteamSignal(BaseModel):
@@ -226,6 +236,11 @@ class LiveCalculateRequest(BaseModel):
     away_foul_trouble_par: float = 0.0
     home_in_bonus: bool = False
     away_in_bonus: bool = False
+    possession_home: float = 0.0
+    next_quarter_poss_home: float = 0.0
+    live_ftm_diff: float = 0.0
+    live_pf_diff: float = 0.0
+    is_playoffs: bool = False
 
 
 class LiveProbOutput(BaseModel):

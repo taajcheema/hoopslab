@@ -480,6 +480,26 @@ def run_daily_collect(
     rosters_map = compute_player_rosters(pbox_s, injuries_payload["teams"], paces, adj_nets)
     upcoming_map = build_upcoming_schedules(sched_s, max_games=10)
 
+    # Overlay exact v2 PIT team scalars (3P-luck-regressed Ridge + Joint RAPM PAR) when canonical history exists
+    v2_map: Dict[str, Dict[str, Any]] = {}
+    canon_games_path = raw_dir / "canonical_games.parquet"
+    canon_pbox_path = raw_dir / "canonical_player_box.parquet"
+    if canon_games_path.is_file() and canon_pbox_path.is_file():
+        try:
+            from ml.features_pit import export_latest_team_v2_snapshot
+
+            all_games = pd.read_parquet(canon_games_path)
+            all_pbox = pd.read_parquet(canon_pbox_path)
+            v2_map = export_latest_team_v2_snapshot(
+                all_games,
+                all_pbox,
+                int(season),
+                injuries_by_team=injuries_payload["teams"],
+            )
+            logger.info("Computed v2 PIT snapshot scalars for %d teams", len(v2_map))
+        except Exception as exc:
+            logger.warning("Falling back to v1 daily team stats (v2 export failed: %s)", exc)
+
     standings_teams = standings_payload["teams"]
     now_iso = _utc_now_iso()
     as_of_date = str(games_s["game_date"].max()) if not games_s.empty else now_iso[:10]
@@ -490,7 +510,8 @@ def run_daily_collect(
         st = standings_teams.get(tid, {})
         eff = eff_map[tid]
         rost = rosters_map[tid]
-        teams_stats[tid] = {
+        v2 = v2_map.get(tid, {})
+        entry: Dict[str, Any] = {
             "team_id": tid,
             "espn_id": meta["espn_id"],
             "name": meta["name"],
@@ -514,6 +535,14 @@ def run_daily_collect(
             "roster": rost["roster"],
             "upcoming_schedule": upcoming_map[tid],
         }
+        if v2:
+            for k, val in v2.items():
+                if k in ("wins", "losses"):
+                    continue
+                if k == "roster" and not val:
+                    continue
+                entry[k] = val
+        teams_stats[tid] = entry
 
     local_payload = {
         "schema_version": 1,

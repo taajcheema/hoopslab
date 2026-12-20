@@ -94,25 +94,28 @@ def _try_ml_inference():
 def _resolve_team_injuries_and_par(
     profile: Dict[str, Any],
     override_out: List[str],
-) -> Tuple[float, float, List[PlayerImpactRow]]:
-    """Compute effective missing PAR, incremental override PAR, and injury display list.
-
-    Returns:
-      - effective_missing_par: total expected PAR missing (existing injuries U user overrides)
-      - override_delta_par: incremental PAR added solely by override_out players
-      - injury_rows: PlayerImpactRow list of injured or overridden players (copies, non-mutating)
-    """
+    *,
+    replacement_bpm: float = -4.0,
+) -> Tuple[float, float, float, float, float, float, List[PlayerImpactRow]]:
+    """Compute effective (active_par, missing_par, override_delta, top3, top2, best, injury_rows)."""
     roster: List[PlayerImpactRow] = profile.get("roster", [])
     override_tokens = [str(x).strip().lower() for x in override_out if str(x).strip()]
     matched_tokens = set()
+    pace_sc = float(profile.get("pace", 99.0)) / 100.0
+    use_custom_floor = abs(replacement_bpm - (-4.0)) > 1e-6
 
+    effective_active = 0.0
     effective_missing = 0.0
     baseline_missing = 0.0
+    eff_pars: List[float] = []
     injury_rows: List[PlayerImpactRow] = []
 
     for player in roster:
         base_weight = INJURY_WEIGHTS.get(player.injury_status, 0.0)
-        par = max(0.0, float(player.par_pts))
+        if use_custom_floor:
+            par = max(0.0, float(player.bpm_pit) - replacement_bpm) * pace_sc * (float(player.mpg) / 48.0)
+        else:
+            par = max(0.0, float(player.par_pts))
         baseline_missing += par * base_weight
 
         pid_l = player.player_id.strip().lower()
@@ -128,6 +131,7 @@ def _resolve_team_injuries_and_par(
         if is_overridden:
             eff_par = max(par, 0.5)
             effective_missing += eff_par
+            eff_pars.append(0.0)
             injury_rows.append(
                 player.model_copy(
                     update={
@@ -137,14 +141,18 @@ def _resolve_team_injuries_and_par(
                 )
             )
         else:
-            effective_missing += par * base_weight
+            miss_p = par * base_weight
+            act_p = par * (1.0 - base_weight)
+            effective_missing += miss_p
+            effective_active += act_p
+            eff_pars.append(act_p)
             if player.injury_status != "Active":
                 injury_rows.append(player.model_copy())
 
-    # Any unmatched override tokens still incur a conservative rotation PAR adjustment
     unmatched = [tok for tok in override_tokens if tok not in matched_tokens]
     for tok in unmatched:
         effective_missing += _UNKNOWN_OUT_PLAYER_FALLBACK_PAR
+        effective_active = max(0.0, effective_active - _UNKNOWN_OUT_PLAYER_FALLBACK_PAR)
         injury_rows.append(
             PlayerImpactRow(
                 player_id=f"{profile['team_id']}_override_{tok}",
@@ -160,8 +168,19 @@ def _resolve_team_injuries_and_par(
             )
         )
 
+    eff_pars.sort(reverse=True)
     override_delta = effective_missing - baseline_missing
-    return effective_missing, override_delta, injury_rows
+    if not use_custom_floor:
+        effective_active = max(0.0, float(profile["active_par"]) - override_delta)
+        if not override_tokens:
+            top3 = float(profile.get("top3_par", sum(eff_pars[:3])))
+            top2 = float(profile.get("top2_par", sum(eff_pars[:2])))
+            best = float(profile.get("best_par", eff_pars[0] if eff_pars else 0.0))
+        else:
+            top3, top2, best = sum(eff_pars[:3]), sum(eff_pars[:2]), (eff_pars[0] if eff_pars else 0.0)
+    else:
+        top3, top2, best = sum(eff_pars[:3]), sum(eff_pars[:2]), (eff_pars[0] if eff_pars else 0.0)
+    return effective_active, effective_missing, override_delta, top3, top2, best, injury_rows
 
 
 def _build_matchup_context(
@@ -171,15 +190,15 @@ def _build_matchup_context(
     storage: LocalStorageService,
 ) -> Dict[str, Any]:
     """Assemble antisymmetric matchup features and explicit contextual adjustments."""
-    h_missing_par, h_override_par, h_inj_rows = _resolve_team_injuries_and_par(
-        home_prof, req.home_out_players
+    repl_floor = -2.0 if req.mode == "playoffs" else -4.0
+    h_active_par, h_missing_par, h_override_par, h_top3, h_top2, h_best, h_inj_rows = (
+        _resolve_team_injuries_and_par(home_prof, req.home_out_players, replacement_bpm=repl_floor)
     )
-    a_missing_par, a_override_par, a_inj_rows = _resolve_team_injuries_and_par(
-        away_prof, req.away_out_players
+    a_active_par, a_missing_par, a_override_par, a_top3, a_top2, a_best, a_inj_rows = (
+        _resolve_team_injuries_and_par(away_prof, req.away_out_players, replacement_bpm=repl_floor)
     )
-
-    h_active_par = max(0.0, float(home_prof["active_par"]) - h_override_par)
-    a_active_par = max(0.0, float(away_prof["active_par"]) - a_override_par)
+    h_roster_par_net = float(home_prof.get("roster_par_net", home_prof["adj_net"])) - 0.85 * h_override_par
+    a_roster_par_net = float(away_prof.get("roster_par_net", away_prof["adj_net"])) - 0.85 * a_override_par
 
     # Positive injury_adj_pts favors home (away is missing more PAR than home)
     # Dampen slightly (0.85) to account for bench minute replacement elasticity
@@ -209,19 +228,27 @@ def _build_matchup_context(
     rest_pts = 0.40 * float(rest_diff)
     rest_travel_adj_pts = rest_pts + b2b_pts + travel_pts + altitude_pts
 
-    h_gp = max(1, int(home_prof["wins"]) + int(home_prof["losses"]))
-    a_gp = max(1, int(away_prof["wins"]) + int(away_prof["losses"]))
-    h_wpct = float(home_prof["wins"]) / h_gp
-    a_wpct = float(away_prof["wins"]) / a_gp
+    h_gp = int(home_prof.get("gp", int(home_prof["wins"]) + int(home_prof["losses"])))
+    a_gp = int(away_prof.get("gp", int(away_prof["wins"]) + int(away_prof["losses"])))
+    min_gp = float(min(h_gp, a_gp))
+    h_wpct = float(home_prof.get("win_pct", float(home_prof["wins"]) / max(1, h_gp)))
+    a_wpct = float(away_prof.get("win_pct", float(away_prof["wins"]) / max(1, a_gp)))
 
     series_lead_diff = float(req.series_home_wins - req.series_away_wins)
     series_game_num = float(req.series_home_wins + req.series_away_wins + 1)
+    prior_round_g12 = float(req.prior_round_games_diff) if series_game_num <= 2.0 else 0.0
+    early_prior_net_diff = math.exp(-max(0.0, min_gp) / 10.0) * (
+        float(home_prof.get("prior_net", 0.0)) - float(away_prof.get("prior_net", 0.0))
+    )
 
     features: Dict[str, float] = {
         "adj_net_diff": float(home_prof["adj_net"]) - float(away_prof["adj_net"]),
         "net_rtg_diff": float(home_prof["adj_net"]) - float(away_prof["adj_net"]),
         "adj_ortg_diff": float(home_prof["adj_ortg"]) - float(away_prof["adj_ortg"]),
         "adj_drtg_diff": float(home_prof["adj_drtg"]) - float(away_prof["adj_drtg"]),
+        "def_3opp_luck_slow": float(home_prof.get("def_3opp_luck_slow", 0.0)) - float(away_prof.get("def_3opp_luck_slow", 0.0)),
+        "fast_drtg_3opp_delta": float(home_prof.get("fast_drtg_3opp_delta", 0.0)) - float(away_prof.get("fast_drtg_3opp_delta", 0.0)),
+        "fast_def_3luck_delta": float(home_prof.get("fast_def_3luck_delta", 0.0)) - float(away_prof.get("fast_def_3luck_delta", 0.0)),
         "pace_diff": float(home_prof["pace"]) - float(away_prof["pace"]),
         "pace_sum": float(home_prof["pace"]) + float(away_prof["pace"]),
         "playoff_top8_net_diff": float(home_prof["playoff_top8_net"]) - float(away_prof["playoff_top8_net"]),
@@ -232,6 +259,15 @@ def _build_matchup_context(
         "missing_par_diff": h_missing_par - a_missing_par,
         "injury_par_diff": a_missing_par - h_missing_par,
         "injury_adj_pts": injury_adj_pts,
+        "roster_par_net_diff": h_roster_par_net - a_roster_par_net,
+        "lineup_med_diff": float(home_prof.get("lineup_med_net", 0.0)) - float(away_prof.get("lineup_med_net", 0.0)),
+        "lineup_upgrade_diff": float(home_prof.get("lineup_upgrade", 0.0)) - float(away_prof.get("lineup_upgrade", 0.0)),
+        "top3_par_diff": h_top3 - a_top3,
+        "top2_par_diff": h_top2 - a_top2,
+        "best_par_diff": h_best - a_best,
+        "tank_diff": float(home_prof.get("tank_flag", 0.0)) - float(away_prof.get("tank_flag", 0.0)),
+        "early_prior_net_diff": early_prior_net_diff,
+        "min_gp": min_gp,
         "win_pct_diff": h_wpct - a_wpct,
         "rest_diff": float(rest_diff),
         "rest_days_diff": float(rest_diff),
@@ -246,6 +282,8 @@ def _build_matchup_context(
         "hca": 0.0 if req.neutral else 1.0,
         "series_lead_diff": series_lead_diff,
         "series_game_num": series_game_num,
+        "prev_winner_home": float(req.prev_winner_home),
+        "prior_round_games_g12_diff": prior_round_g12,
     }
 
     return {
@@ -394,6 +432,8 @@ def _swap_request(req: PredictionRequest, home_id: str, away_id: str) -> Predict
         away_out_players=list(req.home_out_players),
         series_home_wins=req.series_away_wins,
         series_away_wins=req.series_home_wins,
+        prev_winner_home=-float(req.prev_winner_home),
+        prior_round_games_diff=-float(req.prior_round_games_diff),
     )
 
 

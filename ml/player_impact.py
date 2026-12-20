@@ -1,400 +1,390 @@
-"""Strictly point-in-time (PIT) NBA Player Impact (BPM & PAR) engine.
+"""Strictly point-in-time (PIT) NBA Player Impact (Bayesian Joint-RAPM, BPM & PAR) engine.
 
 Processes canonical box scores chronologically by date so every feature for a
 game on date `d` uses ONLY games strictly before `d` (`game_date < d`).
 
-Produces `active_par_diff` and `injury_adj_pts` aligned in definition and scale
-with `api/shared/inference_service.py` and `data/local_team_stats.json`.
+Upgraded for Regular Season v2 with:
+  - Empirical 2015-2020 RAPM-fitted box weights + coaches' role prior
+  - Bayesian box-prior-centered Joint Game-Margin + Staggered On-Off RAPM
+  - DNP-vs-Inactive absence curve + mid-game exit detection + trade MPG preservation
+  - 240-min unclamped `roster_par_net`, 5.0-sum EWMA `lineup_med_net` & `lineup_upgrade`,
+    and `top3_par` / `top2_par` / `best_par` star concentration metrics
+  - `export_latest_team_par_features(...)` for zero train/serve skew in live serving
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import math
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
 
-# Exact box-score weights aligned with pipelines/collect_daily.py (Myers-style BPM)
-_W_PTS = 0.86
-_W_ORB = 0.72
-_W_DRB = 0.30
-_W_AST = 0.65
-_W_STL = 1.35
-_W_BLK = 0.90
-_W_FG3M = 0.30
-_W_FGA = -0.72
-_W_FTA = -0.34
-_W_TOV = -1.15
-_W_PF = -0.25
-_W_PM = 0.14
+from ml.player_impact_helpers import (
+    INJURY_WEIGHTS,
+    SNAP_KEYS,
+    STAT_COLS,
+    W_BOX_EMP2020,
+    W_BOX_V1,
+    PlayerImpactConfig,
+    _PlayerState,
+    compute_team_par_snapshot,
+    ingest_rapm_game_equations,
+    iso_date_ordinal,
+    prepare_pbox_by_date,
+    transfer_player_team,
+    update_share_ewma,
+)
 
-_DEFAULT_LEAGUE_RAW36 = 13.5
+__all__ = [
+    "INJURY_WEIGHTS",
+    "PlayerImpactConfig",
+    "STAT_COLS",
+    "W_BOX_EMP2020",
+    "W_BOX_V1",
+    "compute_pit_player_impact",
+    "compute_pit_rosters_as_of",
+    "export_latest_team_par_features",
+]
+
 _DEFAULT_PACE = 100.0
-
-
-@dataclass(frozen=True)
-class PlayerImpactConfig:
-    """Hyperparameters for strictly PIT Ridge-shrunk BPM and PAR."""
-
-    prior_season_decay: float = 0.45
-    prior_max_eff_min: float = 1100.0
-    within_season_decay: float = 0.992
-    bpm_shrink_min: float = 240.0
-    pm_shrink_min: float = 720.0
-    bpm_scale: float = 0.72
-    bpm_prior: float = -1.5
-    replacement_bpm: float = -2.0
-    bpm_clip_low: float = -6.5
-    bpm_clip_high: float = 11.5
-    injury_dampen: float = 0.85
-    max_roster_size: int = 15
-    min_rotation_gp: int = 3
-    min_rotation_mpg: float = 10.0
-    max_injury_missed_games: int = 28
-
-
-@dataclass
-class _PlayerState:
-    player_id: str
-    name: str
-    position: str
-    team_id: str
-    last_season: int
-    # Decayed cumulative career/prior + current stats (for Ridge-shrunk BPM)
-    eff_min: float = 0.0
-    eff_box_total: float = 0.0
-    eff_pm_total: float = 0.0
-    eff_rel_pm_total: float = 0.0
-    # Prior-season snapshot for smooth early-season minutes/PAR carryover
-    prior_mpg: float = 0.0
-    prior_gp: int = 0
-    prior_team: str = ""
-    # Current-season stats on current team
-    season_gp: int = 0
-    season_min: float = 0.0
-    last_team_game_seq: int = -1
-    last_played_date: str = ""
-
-
-def _absence_probability(missed_streak: int, max_window: int) -> float:
-    """Strictly PIT probability a rotation player misses today given missed consecutive games."""
-    if missed_streak <= 0:
-        return 0.0
-    if missed_streak == 1:
-        return 0.45
-    if missed_streak == 2:
-        return 0.72
-    if missed_streak <= 6:
-        return 0.88
-    if missed_streak <= max_window:
-        return 0.92
-    # Very long absence (>28 team games): still excluded from active_par,
-    # but already absorbed into team ratings so missing_par fades out.
-    return 0.95
-
-
-def _player_bpm_pit(
-    ps: _PlayerState,
-    league_raw36: float,
-    cfg: PlayerImpactConfig,
-) -> float:
-    """Compute Ridge-shrunk PIT Box Plus-Minus for one player."""
-    if ps.eff_min <= 1e-6:
-        return cfg.bpm_prior
-
-    box_per36 = (36.0 * ps.eff_box_total) / ps.eff_min
-    pm_per36 = (36.0 * ps.eff_pm_total) / ps.eff_min
-    rel_pm_per36 = (36.0 * ps.eff_rel_pm_total) / ps.eff_min
-
-    # Extra Ridge shrinkage on high-variance +/- terms
-    pm_shrink = ps.eff_min / (ps.eff_min + cfg.pm_shrink_min)
-    raw36 = box_per36 + _W_PM * (0.65 * pm_per36 + 0.35 * rel_pm_per36) * pm_shrink
-
-    centered = (raw36 - league_raw36) * cfg.bpm_scale
-    shrink = ps.eff_min / (ps.eff_min + cfg.bpm_shrink_min)
-    bpm = centered * shrink + cfg.bpm_prior * (1.0 - shrink)
-    return float(max(cfg.bpm_clip_low, min(cfg.bpm_clip_high, bpm)))
-
-
-def _team_pit_par_snapshot(
-    team_id: str,
-    season: int,
-    team_game_seq: int,
-    team_pace: float,
-    team_players: List[_PlayerState],
-    league_raw36: float,
-    cfg: PlayerImpactConfig,
-) -> Tuple[float, float, float, float]:
-    """Return (active_par, missing_par, top8_par, star_out_par) strictly from state < date."""
-    if not team_players:
-        return 0.0, 0.0, 0.0, 0.0
-
-    candidates: List[Tuple[float, float, float, float, bool]] = []
-    # (full_par, active_par_i, recent_missing_par_i, expected_mpg, is_star_out)
-
-    for ps in team_players:
-        bpm = _player_bpm_pit(ps, league_raw36, cfg)
-        par_per_min = max(0.0, bpm - cfg.replacement_bpm) * (team_pace / 100.0) / 48.0
-
-        if ps.last_season == season and ps.season_gp > 0:
-            # Blend current-season mpg with prior mpg early in season
-            w_prior = max(0.0, 4.0 - float(ps.season_gp)) * 0.5
-            if ps.prior_gp >= 10 and ps.prior_mpg > 0.0 and w_prior > 0.0:
-                exp_mpg = (ps.season_min + w_prior * ps.prior_mpg) / (ps.season_gp + w_prior)
-            else:
-                exp_mpg = ps.season_min / max(1, ps.season_gp)
-
-            full_par = par_per_min * exp_mpg
-            missed = max(0, team_game_seq - ps.last_team_game_seq)
-            p_abs = _absence_probability(missed, cfg.max_injury_missed_games)
-            active_i = full_par * (1.0 - p_abs)
-
-            # Count toward missing_par only for established current-season rotation players
-            # within active injury window (so long-term season-enders fade as team ratings absorb)
-            if (
-                missed >= 1
-                and missed <= cfg.max_injury_missed_games
-                and ps.season_gp >= cfg.min_rotation_gp
-                and exp_mpg >= cfg.min_rotation_mpg
-            ):
-                # Mild decay after 15 missed games as team's AdjNet absorbs the absence
-                recency_wt = 1.0 if missed <= 12 else max(0.25, 1.0 - 0.05 * (missed - 12))
-                miss_i = full_par * p_abs * recency_wt
-                star_out = full_par >= 1.5 and missed >= 1
-            else:
-                miss_i = 0.0
-                star_out = False
-
-            candidates.append((full_par, active_i, miss_i, exp_mpg, star_out))
-        elif team_game_seq < 5 and ps.prior_team == team_id and ps.prior_gp >= 10:
-            # Early-season carryover from prior season before current-season roster stabilizes
-            carry_wt = max(0.0, 1.0 - 0.20 * float(team_game_seq))
-            exp_mpg = ps.prior_mpg
-            full_par = par_per_min * exp_mpg * carry_wt
-            candidates.append((full_par, full_par, 0.0, exp_mpg, False))
-
-    if not candidates:
-        return 0.0, 0.0, 0.0, 0.0
-
-    # Keep top-15 rotation players by full PAR then expected MPG (matching collect_daily.py)
-    candidates.sort(key=lambda x: (x[0], x[3]), reverse=True)
-    top15 = candidates[: cfg.max_roster_size]
-
-    active_par = float(sum(c[1] for c in top15))
-    missing_par = float(sum(c[2] for c in top15))
-    top8_par = float(sum(c[1] for c in top15[:8]))
-    star_out_par = float(sum(c[2] for c in top15 if c[4]))
-    return active_par, missing_par, top8_par, star_out_par
+_HCA_IDX = 0
+_INIT_RAPM_CAP = 2048
 
 
 class _PITPlayerImpactEngine:
-    """Chronological state machine updating player BPM/PAR strictly after each date."""
+    """Chronological state machine updating player BPM/RAPM/PAR strictly after each date."""
 
     def __init__(self, config: Optional[PlayerImpactConfig] = None) -> None:
         self.cfg = config or PlayerImpactConfig()
         self.players: Dict[str, _PlayerState] = {}
         self.team_rosters: Dict[str, set[str]] = {}
-        self.team_game_seq: Dict[Tuple[int, str], int] = {}
+        self.team_seq: Dict[Tuple[int, str], int] = {}
         self.team_pace_sum: Dict[Tuple[int, str], float] = {}
         self.team_pace_cnt: Dict[Tuple[int, str], int] = {}
-        self.league_raw_wsum: float = 0.0
-        self.league_min_wsum: float = 0.0
-        self.current_season: Optional[int] = None
+        self.team_net_ewma: Dict[str, float] = {}
+        self.share_fast: Dict[str, Dict[str, float]] = {}
+        self.share_med: Dict[str, Dict[str, float]] = {}
+        self.share_slow: Dict[str, Dict[str, float]] = {}
+        self.lg_raw_wsum: float = 0.0
+        self.lg_min_wsum: float = 0.0
+        self.cur_season: Optional[int] = None
+
+        self.use_rapm: bool = self.cfg.w_rapm > 1e-6
+        self.rapm_pids: List[str] = []
+        self.rapm_map: Dict[str, int] = {}
+        self.rapm_cap: int = _INIT_RAPM_CAP
+        self.A_r: Optional[np.ndarray] = (
+            np.zeros((self.rapm_cap + 1, self.rapm_cap + 1), dtype=np.float64)
+            if self.use_rapm
+            else None
+        )
+        self.b_r: Optional[np.ndarray] = (
+            np.zeros(self.rapm_cap + 1, dtype=np.float64) if self.use_rapm else None
+        )
+        self.rapm_vals: Dict[str, float] = {}
+        self.last_r_ord: Optional[int] = None
+        self.last_r_solve: Optional[int] = None
+
+    def _ensure_rapm_pid(self, pid: str) -> int:
+        idx = self.rapm_map.get(pid)
+        if idx is not None:
+            return idx
+        idx = 1 + len(self.rapm_pids)
+        if idx > self.rapm_cap:
+            new_cap = self.rapm_cap * 2
+            new_A = np.zeros((new_cap + 1, new_cap + 1), dtype=np.float64)
+            new_b = np.zeros(new_cap + 1, dtype=np.float64)
+            old_n = self.rapm_cap + 1
+            new_A[:old_n, :old_n] = self.A_r
+            new_b[:old_n] = self.b_r
+            self.A_r, self.b_r, self.rapm_cap = new_A, new_b, new_cap
+        self.rapm_pids.append(pid)
+        self.rapm_map[pid] = idx
+        return idx
 
     def _league_raw36(self) -> float:
-        if self.league_min_wsum < 500.0:
-            return _DEFAULT_LEAGUE_RAW36
-        return self.league_raw_wsum / self.league_min_wsum
+        if self.lg_min_wsum < 500.0:
+            return 7.5 if self.cfg.use_emp_box_weights else 13.5
+        return self.lg_raw_wsum / self.lg_min_wsum
 
-    def _team_pace(self, season: int, team_id: str) -> float:
-        cnt = self.team_pace_cnt.get((season, team_id), 0)
-        if cnt <= 0:
-            prev_cnt = self.team_pace_cnt.get((season - 1, team_id), 0)
-            if prev_cnt > 0:
-                return self.team_pace_sum[(season - 1, team_id)] / prev_cnt
-            return _DEFAULT_PACE
-        return self.team_pace_sum[(season, team_id)] / cnt
+    def _team_pace(self, season: int, tid: str) -> float:
+        cnt = self.team_pace_cnt.get((season, tid), 0)
+        if cnt > 0:
+            return self.team_pace_sum[(season, tid)] / cnt
+        prev_cnt = self.team_pace_cnt.get((season - 1, tid), 0)
+        if prev_cnt > 0:
+            return self.team_pace_sum[(season - 1, tid)] / prev_cnt
+        return _DEFAULT_PACE
 
-    def _transition_season(self, new_season: int) -> None:
-        """Apply offseason decay strictly when moving to a later season."""
-        if self.current_season is None:
-            self.current_season = new_season
-            return
-        if new_season <= self.current_season:
-            return
-
+    def _box_prior(self, ps: _PlayerState, lg_r36: float) -> float:
         cfg = self.cfg
-        # Decay league baseline so era scoring shifts adapt quickly
-        self.league_raw_wsum *= 0.25
-        self.league_min_wsum *= 0.25
-
-        for ps in self.players.values():
-            if ps.last_season == self.current_season and ps.season_gp > 0:
-                ps.prior_mpg = ps.season_min / max(1, ps.season_gp)
-                ps.prior_gp = ps.season_gp
-                ps.prior_team = ps.team_id
-            elif ps.last_season < self.current_season:
-                ps.prior_gp = int(ps.prior_gp * 0.5)
-
-            if ps.eff_min > 0.0:
-                decayed_min = min(ps.eff_min * cfg.prior_season_decay, cfg.prior_max_eff_min)
-                scale = decayed_min / ps.eff_min
-                ps.eff_min = decayed_min
-                ps.eff_box_total *= scale
-                ps.eff_pm_total *= scale
-                ps.eff_rel_pm_total *= scale
-
-            ps.season_gp = 0
-            ps.season_min = 0.0
-            ps.last_team_game_seq = -1
-
-        self.current_season = new_season
-
-    def snapshot_team(self, season: int, team_id: str) -> Tuple[float, float, float, float]:
-        """Compute strictly PIT (active_par, missing_par, top8_par, star_out_par) before today."""
-        pids = self.team_rosters.get(team_id)
-        if not pids:
-            return 0.0, 0.0, 0.0, 0.0
-        team_ps = [self.players[pid] for pid in pids if pid in self.players]
-        seq = self.team_game_seq.get((season, team_id), 0)
-        pace = self._team_pace(season, team_id)
-        return _team_pit_par_snapshot(
-            team_id=team_id,
-            season=season,
-            team_game_seq=seq,
-            team_pace=pace,
-            team_players=team_ps,
-            league_raw36=self._league_raw36(),
-            cfg=self.cfg,
+        if ps.eff_min <= 1e-6:
+            return cfg.bpm_prior
+        pm_sh = ps.eff_min / (ps.eff_min + cfg.pm_shrink_min)
+        oo = 0.0
+        if cfg.w_onoff > 0.0 and ps.eff_on_min > 1.0 and ps.eff_off_min > 1.0:
+            hm = (ps.eff_on_min * ps.eff_off_min) / (ps.eff_on_min + ps.eff_off_min)
+            oo = (
+                36.0
+                * (ps.eff_on_pm / ps.eff_on_min - ps.eff_off_pm / ps.eff_off_min)
+                * (hm / (hm + cfg.onoff_shrink_min))
+            )
+        raw36 = (
+            (36.0 / ps.eff_min)
+            * (
+                ps.eff_box
+                + (cfg.w_raw_pm * ps.eff_pm + cfg.w_rel_pm * ps.eff_rel_pm + cfg.w_adj_pm * ps.eff_adj_pm) * pm_sh
+            )
+            + cfg.w_onoff * oo
         )
+        sh = ps.eff_min / (ps.eff_min + cfg.bpm_shrink_min)
+        bpm = ((raw36 - lg_r36) * cfg.bpm_scale) * sh + cfg.bpm_prior * (1.0 - sh)
+        if cfg.w_role_mpg != 0.0 or cfg.w_role_starter != 0.0:
+            if ps.s_gp > 0:
+                wp = max(0.0, 8.0 - float(ps.s_gp)) * 0.5
+                r_mpg = (ps.s_min + wp * ps.prior_mpg) / (ps.s_gp + wp) if ps.prior_gp >= 10 else (ps.s_min / ps.s_gp)
+                r_st = (ps.s_starts + wp * ps.prior_st_rate) / (ps.s_gp + wp) if ps.prior_gp >= 10 else (ps.s_starts / ps.s_gp)
+                rc = (ps.s_gp + min(ps.prior_gp, 20)) / (ps.s_gp + min(ps.prior_gp, 20) + 10.0)
+            elif ps.prior_gp >= 5:
+                r_mpg, r_st, rc = ps.prior_mpg, ps.prior_st_rate, ps.prior_gp / (ps.prior_gp + 10.0)
+            else:
+                r_mpg, r_st, rc = 18.0, 0.25, 0.0
+            bpm += rc * (cfg.w_role_mpg * (r_mpg - 20.0) + cfg.w_role_starter * (r_st - 0.35))
+        return float(max(cfg.bpm_clip_low, min(cfg.bpm_clip_high, bpm)))
 
-    def ingest_date_games(
+    def player_bpm(self, ps: _PlayerState, lg_r36: float) -> float:
+        b0 = self._box_prior(ps, lg_r36)
+        if self.use_rapm and ps.pid in self.rapm_vals:
+            blended = (1.0 - self.cfg.w_rapm) * b0 + self.cfg.w_rapm * self.rapm_vals[ps.pid]
+            return float(max(self.cfg.bpm_clip_low, min(self.cfg.bpm_clip_high, blended)))
+        return b0
+
+    def solve_rapm(self, lg_r36: float) -> None:
+        if not self.use_rapm or self.A_r is None or self.b_r is None:
+            return
+        n_used = 1 + len(self.rapm_pids)
+        act = [i for i in range(1, n_used) if self.A_r[i, i] > 1e-3]
+        if not act:
+            return
+        sel = [_HCA_IDX] + act
+        prior = np.array(
+            [2.6] + [self._box_prior(self.players[self.rapm_pids[i - 1]], lg_r36) for i in act],
+            dtype=np.float64,
+        )
+        A_sub = self.A_r[np.ix_(sel, sel)].copy()
+        reg = np.full(len(sel), self.cfg.rapm_lambda, dtype=np.float64)
+        reg[0] = 5.0
+        A_sub[np.arange(len(sel)), np.arange(len(sel))] += reg
+        sol = np.clip(
+            np.linalg.solve(A_sub, self.b_r[sel] + reg * prior)[1:],
+            self.cfg.bpm_clip_low,
+            self.cfg.bpm_clip_high,
+        )
+        for j, i in enumerate(act):
+            self.rapm_vals[self.rapm_pids[i - 1]] = float(sol[j])
+
+    def advance_date_before_emit(self, max_season: int, d_ord: int) -> float:
+        """Apply offseason decay and RAPM time decay strictly before emitting date `d`."""
+        cfg = self.cfg
+        if self.cur_season is None:
+            self.cur_season = max_season
+        elif max_season > self.cur_season:
+            self.lg_raw_wsum *= 0.25
+            self.lg_min_wsum *= 0.25
+            for ps in self.players.values():
+                if ps.last_s == self.cur_season and ps.s_gp > 0:
+                    ps.prior_mpg = ps.role_prior_mpg = ps.s_min / ps.s_gp
+                    ps.prior_gp, ps.prior_team, ps.prior_st_rate = ps.s_gp, ps.tid, ps.s_starts / ps.s_gp
+                elif ps.last_s < self.cur_season:
+                    ps.prior_gp, ps.role_prior_mpg = int(ps.prior_gp * 0.5), ps.prior_mpg * 0.85
+                if ps.eff_min > 0.0:
+                    dm = min(ps.eff_min * cfg.prior_season_decay, cfg.prior_max_eff_min)
+                    sc = dm / ps.eff_min
+                    ps.eff_min = dm
+                    ps.eff_box *= sc
+                    ps.eff_pm *= sc
+                    ps.eff_rel_pm *= sc
+                    ps.eff_adj_pm *= sc
+                    ps.eff_on_pm *= sc
+                    ps.eff_on_min *= sc
+                    ps.eff_off_pm *= sc
+                    ps.eff_off_min *= sc
+                ps.s_gp = ps.s_starts = ps.prev_missed = 0
+                ps.s_min = ps.last_played_min = 0.0
+                ps.last_seq, ps.dnp_last, ps.games_back = -1, False, 99
+            for tid in list(self.team_net_ewma):
+                self.team_net_ewma[tid] *= 0.60
+            self.share_fast.clear()
+            self.share_med.clear()
+            for tid, sd in list(self.share_slow.items()):
+                self.share_slow[tid] = {p: v * cfg.slow_share_prior_carry for p, v in sd.items() if v > 0.05}
+            self.cur_season = max_season
+
+        lg_r36 = self._league_raw36()
+        if self.use_rapm and self.A_r is not None and self.b_r is not None:
+            if self.last_r_ord is not None and d_ord > self.last_r_ord:
+                g_dec = math.exp(-math.log(2.0) * (d_ord - self.last_r_ord) / cfg.rapm_half_life)
+                n_used = 1 + len(self.rapm_pids)
+                self.A_r[:n_used, :n_used] *= g_dec
+                self.b_r[:n_used] *= g_dec
+            self.last_r_ord = d_ord
+            if self.last_r_solve is None or (d_ord - self.last_r_solve) >= cfg.rapm_solve_days:
+                self.solve_rapm(lg_r36)
+                self.last_r_solve = d_ord
+        return lg_r36
+
+    def _share_net(self, tid: str, sd_map: Dict[str, Dict[str, float]], lg_r36: float, pace_sc: float) -> Tuple[float, float]:
+        sd = sd_map.get(tid)
+        if not sd:
+            return 0.0, 0.0
+        tot_sh = w_bpm = 0.0
+        for pid, sh in sd.items():
+            if sh > 1e-4:
+                ps = self.players.get(pid)
+                w_bpm += sh * (self.player_bpm(ps, lg_r36) if ps is not None else self.cfg.bpm_prior)
+                tot_sh += sh
+        return ((w_bpm * (5.0 / tot_sh)) * pace_sc, tot_sh) if tot_sh > 1e-4 else (0.0, 0.0)
+
+    def snapshot_team(
         self,
         season: int,
-        game_date: str,
-        day_games: List[Tuple[str, str, str, float, float]],
-        day_pbox: List[Tuple[str, str, str, str, str, float, float, float, float]],
-    ) -> None:
-        """Ingest completed games and active player box rows AFTER emitting features for `game_date`.
-
-        day_games entries: (game_id, home_team, away_team, poss_avg, margin_home)
-        day_pbox entries: (game_id, team_id, player_id, player_name, position,
-                           minutes, box_raw_total, plus_minus, rel_plus_minus)
-        """
-        # Track team game sequence and pace for games played on `game_date`
-        for _gid, h_team, a_team, poss_avg, _margin in day_games:
-            for tid in (h_team, a_team):
-                key = (season, tid)
-                self.team_game_seq[key] = self.team_game_seq.get(key, 0) + 1
-                self.team_pace_sum[key] = self.team_pace_sum.get(key, 0.0) + poss_avg
-                self.team_pace_cnt[key] = self.team_pace_cnt.get(key, 0) + 1
-
-        cfg = self.cfg
-        decay = cfg.within_season_decay
-        for _gid, tid, pid, pname, pos, mins, box_tot, pm, rel_pm in day_pbox:
-            if mins <= 0.0:
-                continue
-
-            ps = self.players.get(pid)
-            if ps is None:
-                ps = _PlayerState(
-                    player_id=pid,
-                    name=pname,
-                    position=pos,
-                    team_id=tid,
-                    last_season=season,
-                )
-                self.players[pid] = ps
-                self.team_rosters.setdefault(tid, set()).add(pid)
-            else:
-                if ps.team_id != tid:
-                    old_set = self.team_rosters.get(ps.team_id)
-                    if old_set is not None:
-                        old_set.discard(pid)
-                    ps.team_id = tid
-                    self.team_rosters.setdefault(tid, set()).add(pid)
-                    # Reset current-season team stats on trade
-                    if ps.last_season == season:
-                        ps.season_gp = 0
-                        ps.season_min = 0.0
-                ps.name = pname or ps.name
-                ps.position = pos or ps.position
-                ps.last_season = season
-
-            # Apply mild within-season exponential decay so recent form weighs slightly more
-            ps.eff_min = ps.eff_min * decay + mins
-            ps.eff_box_total = ps.eff_box_total * decay + box_tot
-            ps.eff_pm_total = ps.eff_pm_total * decay + pm
-            ps.eff_rel_pm_total = ps.eff_rel_pm_total * decay + rel_pm
-
-            ps.season_gp += 1
-            ps.season_min += mins
-            ps.last_team_game_seq = self.team_game_seq.get((season, tid), ps.season_gp)
-            ps.last_played_date = game_date
-
-            # Update strictly PIT league minute-weighted raw36 baseline
-            raw_total = box_tot + _W_PM * pm
-            self.league_raw_wsum += 36.0 * raw_total
-            self.league_min_wsum += mins
-
-
-def _prepare_pbox_by_date(
-    games_df: pd.DataFrame,
-    player_box_df: pd.DataFrame,
-) -> Dict[str, List[Tuple[str, str, str, str, str, float, float, float, float]]]:
-    """Pre-compute per-game scalar box totals and group active rows strictly by game_date."""
-    if player_box_df.empty:
-        return {}
-
-    # Build team margin per game for team-relative plus-minus
-    margin_lookup: Dict[Tuple[str, str], float] = {}
-    for row in games_df[["game_id", "home_team", "away_team", "margin_home"]].itertuples(index=False):
-        gid = str(row.game_id)
-        m = float(row.margin_home)
-        margin_lookup[(gid, str(row.home_team))] = m
-        margin_lookup[(gid, str(row.away_team))] = -m
-
-    mask = (~player_box_df["did_not_play"].astype(bool)) & (player_box_df["minutes"].astype(float) > 0.0)
-    act = player_box_df.loc[mask].copy()
-    if act.empty:
-        return {}
-
-    mins = act["minutes"].to_numpy(dtype=np.float64)
-    box_tot = (
-        _W_PTS * act["pts"].to_numpy(dtype=np.float64)
-        + _W_ORB * act["orb"].to_numpy(dtype=np.float64)
-        + _W_DRB * act["drb"].to_numpy(dtype=np.float64)
-        + _W_AST * act["ast"].to_numpy(dtype=np.float64)
-        + _W_STL * act["stl"].to_numpy(dtype=np.float64)
-        + _W_BLK * act["blk"].to_numpy(dtype=np.float64)
-        + _W_FG3M * act["fg3m"].to_numpy(dtype=np.float64)
-        + _W_FGA * act["fga"].to_numpy(dtype=np.float64)
-        + _W_FTA * act["fta"].to_numpy(dtype=np.float64)
-        + _W_TOV * act["tov"].to_numpy(dtype=np.float64)
-        + _W_PF * act["pf"].to_numpy(dtype=np.float64)
-    )
-    pm = act["plus_minus"].to_numpy(dtype=np.float64)
-
-    dates = act["game_date"].astype(str).tolist()
-    gids = act["game_id"].astype(str).tolist()
-    tids = act["team_id"].astype(str).tolist()
-    pids = act["player_id"].astype(str).tolist()
-    pnames = act["player_name"].astype(str).tolist()
-    poses = act["position"].astype(str).tolist()
-
-    by_date: Dict[str, List[Tuple[str, str, str, str, str, float, float, float, float]]] = {}
-    for i in range(len(dates)):
-        gid = gids[i]
-        tid = tids[i]
-        m_i = float(mins[i])
-        team_m = margin_lookup.get((gid, tid), 0.0)
-        # Expected player +/- if average on team over their minutes
-        rel_pm = float(pm[i]) - team_m * (m_i / 48.0)
-        by_date.setdefault(dates[i], []).append(
-            (gid, tid, pids[i], pnames[i], poses[i], m_i, float(box_tot[i]), float(pm[i]), rel_pm)
+        tid: str,
+        lg_r36: float,
+        *,
+        live_injuries: Optional[List[Dict[str, Any]]] = None,
+        playoff_g1_mode: bool = False,
+    ) -> Tuple[Dict[str, float], List[Dict[str, Any]]]:
+        pids = self.team_rosters.get(tid)
+        if not pids:
+            return {k: 0.0 for k in SNAP_KEYS}, []
+        pace_sc = self._team_pace(season, tid) / 100.0
+        share_nets = (
+            self._share_net(tid, self.share_fast, lg_r36, pace_sc),
+            self._share_net(tid, self.share_med, lg_r36, pace_sc),
+            self._share_net(tid, self.share_slow, lg_r36, pace_sc),
         )
-    return by_date
+        return compute_team_par_snapshot(
+            season=season,
+            tid=tid,
+            seq=self.team_seq.get((season, tid), 0),
+            pace_sc=pace_sc,
+            pids=pids,
+            players=self.players,
+            bpm_fn=lambda ps: self.player_bpm(ps, lg_r36),
+            share_nets=share_nets,
+            cfg=self.cfg,
+            live_injuries=live_injuries,
+            playoff_g1_mode=playoff_g1_mode,
+        )
+
+    def ingest_date(
+        self,
+        date_str: str,
+        day_rows: List[Any],
+        day_pb: Dict[Tuple[str, str], List[Tuple[str, str, str, float, float, float, bool, bool]]],
+        tm_min_sum: Dict[Tuple[str, str], float],
+        lg_r36: float,
+    ) -> None:
+        """Ingest completed games and box rows strictly AFTER emitting features for `date_str`."""
+        cfg = self.cfg
+        pre_bpm: Dict[str, float] = {}
+
+        for r in day_rows:
+            s, gid, ht, at = int(r.season), str(r.game_id), str(r.home_team), str(r.away_team)
+            poss = float(np.clip(0.5 * (float(r.home_poss_est) + float(r.away_poss_est)), 60.0, 150.0))
+            mh, is_n = float(r.margin_home), bool(r.is_neutral)
+            hca_v, h_pit, a_pit = (0.0 if is_n else 2.6), self.team_net_ewma.get(ht, 0.0), self.team_net_ewma.get(at, 0.0)
+
+            for tid in (ht, at):
+                k = (s, tid)
+                self.team_seq[k] = self.team_seq.get(k, 0) + 1
+                self.team_pace_sum[k] = self.team_pace_sum.get(k, 0.0) + poss
+                self.team_pace_cnt[k] = self.team_pace_cnt.get(k, 0) + 1
+
+            h_rows, a_rows = day_pb.get((gid, ht), []), day_pb.get((gid, at), [])
+            t_h_r = max(48.0, tm_min_sum.get((gid, ht), 240.0) / 5.0)
+            t_a_r = max(48.0, tm_min_sum.get((gid, at), 240.0) / 5.0)
+            t_h, t_a = (t_h_r, t_a_r) if cfg.use_exact_ot_len else (48.0, 48.0)
+
+            for tid, opp_pit, sign, t_len, p_rows in ((ht, a_pit, 1.0, t_h, h_rows), (at, h_pit, -1.0, t_a, a_rows)):
+                team_m, played_bpm_m, played_tot_m = sign * mh, 0.0, 0.0
+                played_pids, dnp_pids, act_list, g_shares = set(), set(), [], {}
+
+                for pid, pname, pos, mins, box_tot, pm, is_dnp, is_st in p_rows:
+                    if not is_dnp and mins > 0.0:
+                        played_pids.add(pid)
+                        ps0 = self.players.get(pid)
+                        bp = pre_bpm.setdefault(pid, self.player_bpm(ps0, lg_r36)) if ps0 is not None else cfg.bpm_prior
+                        g_shares[pid] = mins / t_len
+                        played_bpm_m += g_shares[pid] * bp
+                        played_tot_m += mins
+                        act_list.append((pid, pname, pos, mins, box_tot, pm, is_st, bp))
+                    elif is_dnp:
+                        dnp_pids.add(pid)
+                        if (cfg.use_dnp_curve or cfg.fix_trade_mpg) and (psd := self.players.get(pid)) is not None:
+                            if cfg.fix_trade_mpg:
+                                transfer_player_team(psd, tid, s, self.team_rosters, True)
+                            psd.dnp_last = True
+
+                if g_shares:
+                    update_share_ewma(self.share_fast, tid, g_shares, cfg.share_beta_fast)
+                    update_share_ewma(self.share_med, tid, g_shares, cfg.share_beta_med)
+                    update_share_ewma(self.share_slow, tid, g_shares, cfg.share_beta_slow)
+
+                for pr in self.team_rosters.get(tid, ()):
+                    if pr not in played_pids and pr not in dnp_pids and (psr := self.players.get(pr)) is not None:
+                        psr.dnp_last = False
+
+                pnorm = ((100.0 / poss) * (t_len / 48.0)) if cfg.use_pace_norm else 1.0
+                exp_opp, c_seq, dec = sign * hca_v - opp_pit * (poss / 100.0), self.team_seq[(s, tid)], cfg.within_season_decay
+
+                for pid, pname, pos, mins, box_tot, pm, is_st, bp in act_list:
+                    ps = self.players.get(pid)
+                    if ps is None:
+                        ps = _PlayerState(pid, pname, pos, tid, s)
+                        self.players[pid] = ps
+                        self.team_rosters.setdefault(tid, set()).add(pid)
+                    else:
+                        transfer_player_team(ps, tid, s, self.team_rosters, cfg.fix_trade_mpg)
+                        if ps.last_s == s and ps.s_gp > 0:
+                            mg = max(0, (c_seq - 1) - ps.last_seq)
+                            ps.prev_missed, ps.games_back = (mg, 1) if mg >= 2 else (ps.prev_missed, min(99, ps.games_back + 1))
+                        ps.name = pname or ps.name
+                        ps.position = pos or ps.position
+                        ps.last_s = s
+
+                    tm_exp = (played_bpm_m - (mins / t_len) * bp) * (4.0 * t_len / max(1.0, played_tot_m - mins)) * (poss / 100.0)
+                    adj_pm = pm - (mins / t_len) * (exp_opp + 0.50 * tm_exp)
+                    ps.eff_min = ps.eff_min * dec + mins
+                    ps.eff_box = ps.eff_box * dec + box_tot * pnorm
+                    ps.eff_pm = ps.eff_pm * dec + pm * pnorm
+                    ps.eff_rel_pm = ps.eff_rel_pm * dec + (pm - team_m * (mins / t_len)) * pnorm
+                    ps.eff_adj_pm = ps.eff_adj_pm * dec + adj_pm * pnorm
+                    ps.eff_on_pm = ps.eff_on_pm * dec + pm * pnorm
+                    ps.eff_on_min = ps.eff_on_min * dec + mins
+                    if (off_m := max(0.0, t_len - mins)) > 0.0:
+                        ps.eff_off_pm = ps.eff_off_pm * dec + (team_m - pm) * pnorm
+                        ps.eff_off_min = ps.eff_off_min * dec + off_m
+
+                    ps.s_gp += 1
+                    ps.s_min += mins
+                    ps.s_starts += 1 if is_st else 0
+                    ps.last_played_min, ps.last_seq, ps.last_played_date, ps.dnp_last = mins, c_seq, date_str, False
+                    ps.ewma_mpg = mins if ps.ewma_mpg <= 0.0 else ((1.0 - cfg.mpg_ewma_alpha) * ps.ewma_mpg + cfg.mpg_ewma_alpha * mins)
+                    self.lg_raw_wsum += 36.0 * ((box_tot + 0.14 * pm) if cfg.legacy_v1_mode else (box_tot * pnorm))
+                    self.lg_min_wsum += mins
+
+            if self.use_rapm and self.A_r is not None and self.b_r is not None:
+                ingest_rapm_game_equations(
+                    self.A_r, self.b_r, self._ensure_rapm_pid, self.rapm_map, _HCA_IDX,
+                    h_rows, a_rows, t_h_r, t_a_r, mh, poss, is_n,
+                    cfg.rapm_use_onoff_eq, cfg.rapm_onoff_wt,
+                )
+
+            net_h = 100.0 * mh / poss
+            self.team_net_ewma[ht] = 0.90 * h_pit + 0.10 * float(np.clip(net_h - hca_v + a_pit, -25.0, 25.0))
+            self.team_net_ewma[at] = 0.90 * a_pit + 0.10 * float(np.clip(-net_h + hca_v + h_pit, -25.0, 25.0))
 
 
 def compute_pit_player_impact(
@@ -404,78 +394,126 @@ def compute_pit_player_impact(
     config: Optional[PlayerImpactConfig] = None,
     target_season_type: Optional[int] = 2,
 ) -> pd.DataFrame:
-    """Compute strictly PIT (`game_date < d`) active PAR & missing/injury PAR for games.
-
-    All games (including prior-season playoffs if present in `games_df`) advance player
-    talent state chronologically strictly AFTER each date `d`, while emitted rows are
-    filtered to `target_season_type` (default 2 = regular season; None = all games).
-    """
+    """Compute strictly PIT (`game_date < d`) Bayesian Joint-RAPM & PAR matchup features."""
     cfg = config or PlayerImpactConfig()
-    ordered = games_df.sort_values(["game_date", "game_id"]).reset_index(drop=True)
-    pbox_by_date = _prepare_pbox_by_date(ordered, player_box_df)
-
+    ordered, tm_min_sum, by_date = prepare_pbox_by_date(
+        games_df, player_box_df, use_emp_box=cfg.use_emp_box_weights
+    )
     engine = _PITPlayerImpactEngine(cfg)
     records: List[Dict[str, Any]] = []
 
-    # Group games chronologically by date so games on the SAME date never leak into each other
     for game_date, grp in ordered.groupby("game_date", sort=True):
         date_str = str(game_date)
-        # Handle season transition if this date starts a new season
-        day_seasons = grp["season"].astype(int).tolist()
-        max_season = max(day_seasons)
-        engine._transition_season(max_season)
+        d_ord = iso_date_ordinal(date_str)
+        day_rows = list(grp.itertuples(index=False))
+        max_season = max(int(r.season) for r in day_rows)
+        lg_r36 = engine.advance_date_before_emit(max_season, d_ord)
 
-        day_games_ingest: List[Tuple[str, str, str, float, float]] = []
-
-        # STEP 1: Emit pre-game PIT features strictly from state < game_date
-        for row in grp.itertuples(index=False):
-            s = int(row.season)
-            st = int(row.season_type)
-            gid = str(row.game_id)
-            h_team = str(row.home_team)
-            a_team = str(row.away_team)
-            poss_avg = float(
-                np.clip(0.5 * (float(row.home_poss_est) + float(row.away_poss_est)), 60.0, 150.0)
-            )
-            day_games_ingest.append((gid, h_team, a_team, poss_avg, float(row.margin_home)))
-
-            if target_season_type is not None and st != target_season_type:
+        for r in day_rows:
+            if target_season_type is not None and int(r.season_type) != target_season_type:
                 continue
-
-            h_act, h_miss, h_top8, h_star = engine.snapshot_team(s, h_team)
-            a_act, a_miss, a_top8, a_star = engine.snapshot_team(s, a_team)
-
+            s, gid, ht, at = int(r.season), str(r.game_id), str(r.home_team), str(r.away_team)
+            hs, _ = engine.snapshot_team(s, ht, lg_r36)
+            as_, _ = engine.snapshot_team(s, at, lg_r36)
             records.append(
                 {
-                    "game_id": gid,
-                    "season": s,
-                    "game_date": date_str,
-                    "home_team": h_team,
-                    "away_team": a_team,
-                    "home_active_par": h_act,
-                    "away_active_par": a_act,
-                    "active_par_diff": h_act - a_act,
-                    "home_missing_par": h_miss,
-                    "away_missing_par": a_miss,
-                    "missing_par_diff": h_miss - a_miss,
-                    "injury_adj_pts": cfg.injury_dampen * (a_miss - h_miss),
-                    "home_top8_par": h_top8,
-                    "away_top8_par": a_top8,
-                    "top8_par_diff": h_top8 - a_top8,
-                    "home_star_out_par": h_star,
-                    "away_star_out_par": a_star,
+                    "game_id": gid, "season": s, "game_date": date_str, "home_team": ht, "away_team": at,
+                    "home_active_par": hs["active_par"], "away_active_par": as_["active_par"],
+                    "active_par_diff": hs["active_par"] - as_["active_par"],
+                    "home_missing_par": hs["missing_par"], "away_missing_par": as_["missing_par"],
+                    "missing_par_diff": hs["missing_par"] - as_["missing_par"],
+                    "injury_adj_pts": cfg.injury_dampen * (as_["missing_par"] - hs["missing_par"]),
+                    "home_roster_par_net": hs["roster_par_net"], "away_roster_par_net": as_["roster_par_net"],
+                    "roster_par_net_diff": hs["roster_par_net"] - as_["roster_par_net"],
+                    "home_lineup_med_net": hs["lineup_med_net"], "away_lineup_med_net": as_["lineup_med_net"],
+                    "lineup_med_diff": hs["lineup_med_net"] - as_["lineup_med_net"],
+                    "home_lineup_fast_net": hs["lineup_fast_net"], "away_lineup_fast_net": as_["lineup_fast_net"],
+                    "home_lineup_slow_net": hs["lineup_slow_net"], "away_lineup_slow_net": as_["lineup_slow_net"],
+                    "home_lineup_upgrade": hs["lineup_upgrade"], "away_lineup_upgrade": as_["lineup_upgrade"],
+                    "lineup_upgrade_diff": hs["lineup_upgrade"] - as_["lineup_upgrade"],
+                    "home_top3_par": hs["top3_par"], "away_top3_par": as_["top3_par"],
+                    "top3_par_diff": hs["top3_par"] - as_["top3_par"],
+                    "home_top2_par": hs["top2_par"], "away_top2_par": as_["top2_par"],
+                    "top2_par_diff": hs["top2_par"] - as_["top2_par"],
+                    "home_best_par": hs["best_par"], "away_best_par": as_["best_par"],
+                    "best_par_diff": hs["best_par"] - as_["best_par"],
+                    "home_top8_par": hs["top8_par"], "away_top8_par": as_["top8_par"],
+                    "top8_par_diff": hs["top8_par"] - as_["top8_par"],
+                    "home_star_out_par": hs["star_out_par"], "away_star_out_par": as_["star_out_par"],
                 }
             )
 
-        # STEP 2: Only AFTER emitting all games on `game_date`, ingest today's results & box scores
-        engine.ingest_date_games(
-            season=max_season,
-            game_date=date_str,
-            day_games=day_games_ingest,
-            day_pbox=pbox_by_date.get(date_str, []),
-        )
+        engine.ingest_date(date_str, day_rows, by_date.get(date_str, {}), tm_min_sum, lg_r36)
 
     return pd.DataFrame(records)
+
+
+def _run_engine_until(
+    games_df: pd.DataFrame,
+    player_box_df: pd.DataFrame,
+    season: int,
+    *,
+    config: Optional[PlayerImpactConfig] = None,
+    as_of_date: Optional[str] = None,
+) -> Tuple[_PITPlayerImpactEngine, float]:
+    cfg = config or PlayerImpactConfig()
+    if as_of_date is not None:
+        g_sub = games_df[games_df["game_date"].astype(str) < str(as_of_date)].copy()
+        p_sub = player_box_df[player_box_df["game_date"].astype(str) < str(as_of_date)].copy()
+    else:
+        g_sub, p_sub = games_df, player_box_df
+
+    ordered, tm_min_sum, by_date = prepare_pbox_by_date(
+        g_sub, p_sub, use_emp_box=cfg.use_emp_box_weights
+    )
+    engine = _PITPlayerImpactEngine(cfg)
+    last_ord = 0
+    for game_date, grp in ordered.groupby("game_date", sort=True):
+        date_str = str(game_date)
+        last_ord = iso_date_ordinal(date_str)
+        day_rows = list(grp.itertuples(index=False))
+        max_s = max(int(r.season) for r in day_rows)
+        lg_r36 = engine.advance_date_before_emit(max_s, last_ord)
+        engine.ingest_date(date_str, day_rows, by_date.get(date_str, {}), tm_min_sum, lg_r36)
+
+    target_ord = iso_date_ordinal(as_of_date) if as_of_date is not None else last_ord
+    lg_r36 = engine.advance_date_before_emit(season, target_ord)
+    engine.solve_rapm(lg_r36)
+    return engine, lg_r36
+
+
+def export_latest_team_par_features(
+    games_df: pd.DataFrame,
+    player_box_df: pd.DataFrame,
+    season: int,
+    *,
+    config: Optional[PlayerImpactConfig] = None,
+    as_of_date: Optional[str] = None,
+    injuries_by_team: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """Export exact live per-team PAR scalars & rosters with zero train/serve skew."""
+    engine, lg_r36 = _run_engine_until(
+        games_df, player_box_df, season, config=config, as_of_date=as_of_date
+    )
+    out: Dict[str, Dict[str, Any]] = {}
+    for tid in sorted(engine.team_rosters):
+        live_inj = injuries_by_team.get(tid, []) if injuries_by_team is not None else None
+        snap, roster_rows = engine.snapshot_team(season, tid, lg_r36, live_injuries=live_inj)
+        out[tid] = {
+            "active_par": round(snap["active_par"], 4),
+            "missing_par": round(snap["missing_par"], 4),
+            "roster_par_net": round(snap["roster_par_net"], 4),
+            "lineup_med_net": round(snap["lineup_med_net"], 4),
+            "lineup_fast_net": round(snap["lineup_fast_net"], 4),
+            "lineup_slow_net": round(snap["lineup_slow_net"], 4),
+            "lineup_upgrade": round(snap["lineup_upgrade"], 4),
+            "top3_par": round(snap["top3_par"], 4),
+            "top2_par": round(snap["top2_par"], 4),
+            "best_par": round(snap["best_par"], 4),
+            "top8_par": round(snap["top8_par"], 4),
+            "roster": roster_rows,
+        }
+    return out
 
 
 def compute_pit_rosters_as_of(
@@ -488,55 +526,27 @@ def compute_pit_rosters_as_of(
 ) -> Dict[str, List[Dict[str, Any]]]:
     """Return strictly PIT (`game_date < as_of_date`) per-team player BPM & PAR rows."""
     cfg = config or PlayerImpactConfig()
-    prior_games = games_df[games_df["game_date"].astype(str) < str(as_of_date)].copy()
-    prior_pbox = player_box_df[player_box_df["game_date"].astype(str) < str(as_of_date)].copy()
-    ordered = prior_games.sort_values(["game_date", "game_id"]).reset_index(drop=True)
-    pbox_by_date = _prepare_pbox_by_date(ordered, prior_pbox)
-
-    engine = _PITPlayerImpactEngine(cfg)
-    for game_date, grp in ordered.groupby("game_date", sort=True):
-        date_str = str(game_date)
-        max_s = int(grp["season"].max())
-        engine._transition_season(max_s)
-        day_games_ingest = [
-            (
-                str(r.game_id),
-                str(r.home_team),
-                str(r.away_team),
-                float(np.clip(0.5 * (float(r.home_poss_est) + float(r.away_poss_est)), 60.0, 150.0)),
-                float(r.margin_home),
-            )
-            for r in grp.itertuples(index=False)
-        ]
-        engine.ingest_date_games(max_s, date_str, day_games_ingest, pbox_by_date.get(date_str, []))
-
-    engine._transition_season(season)
-    league_raw36 = engine._league_raw36()
+    engine, lg_r36 = _run_engine_until(
+        games_df, player_box_df, season, config=cfg, as_of_date=as_of_date
+    )
     rosters: Dict[str, List[Dict[str, Any]]] = {}
-
     for tid, pids in sorted(engine.team_rosters.items()):
         pace = engine._team_pace(season, tid)
-        seq = engine.team_game_seq.get((season, tid), 0)
+        seq = engine.team_seq.get((season, tid), 0)
         rows: List[Dict[str, Any]] = []
         for pid in pids:
             ps = engine.players[pid]
-            if ps.last_season != season or ps.season_gp <= 0:
+            if ps.last_s != season or ps.s_gp <= 0:
                 continue
-            bpm = _player_bpm_pit(ps, league_raw36, cfg)
-            mpg = ps.season_min / max(1, ps.season_gp)
+            bpm = engine.player_bpm(ps, lg_r36)
+            mpg = ps.s_min / max(1, ps.s_gp)
             par_pts = max(0.0, bpm - cfg.replacement_bpm) * (mpg / 48.0) * (pace / 100.0)
-            missed = max(0, seq - ps.last_team_game_seq)
+            missed = max(0, seq - ps.last_seq)
             rows.append(
                 {
-                    "player_id": ps.player_id,
-                    "name": ps.name,
-                    "team_id": tid,
-                    "position": ps.position,
-                    "gp": ps.season_gp,
-                    "mpg": round(mpg, 1),
-                    "bpm_pit": round(bpm, 2),
-                    "par_pts": round(par_pts, 2),
-                    "missed_streak": missed,
+                    "player_id": ps.pid, "name": ps.name, "team_id": tid, "position": ps.position,
+                    "gp": ps.s_gp, "mpg": round(mpg, 1), "bpm_pit": round(bpm, 2),
+                    "par_pts": round(par_pts, 2), "missed_streak": missed,
                 }
             )
         rows.sort(key=lambda r: (r["par_pts"], r["mpg"]), reverse=True)

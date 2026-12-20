@@ -134,7 +134,7 @@ export function HomePage() {
             <StatusDot tone="emerald" />
             <span>2026–27 LIVE</span>
             <span className="text-fg-muted">·</span>
-            <span>RegSeason v1 + Playoff v1</span>
+            <span>RegSeason v2 + Playoff v2</span>
             {rankingsQuery.data?.as_of_date && (
               <>
                 <span className="hidden text-fg-muted sm:inline">·</span>

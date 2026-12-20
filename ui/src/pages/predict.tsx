@@ -222,7 +222,7 @@ export function PredictPage() {
             Matchup &amp; Injury Lab
           </h1>
           <span className="font-mono text-[11px] text-fg-muted">
-            {pred?.model_version ?? `${mode === 'playoffs' ? 'nba_playoffs_v1' : 'nba_regseason_v1'}`}
+            {pred?.model_version ?? `${mode === 'playoffs' ? 'nba_playoffs_v2' : 'nba_regseason_v2'}`}
             {' · '}Dynamic PAR Overrides
           </span>
         </div>

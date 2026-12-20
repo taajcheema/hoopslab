@@ -1,31 +1,32 @@
 {
   "schema_version": 1,
   "date": "2026-12-20",
-  "updated_at": "2026-12-20T01:21:42.044657Z",
+  "updated_at": "2026-12-20T03:26:00.985650Z",
   "games_count": 4,
   "games": [
     {
       "event_id": "401910145",
       "game_date": "2026-12-19",
       "start_time": "2026-12-19T23:00Z",
-      "state": "in",
-      "completed": false,
-      "status_detail": "7.6 - 4th",
-      "period": 4,
-      "display_clock": "7.6",
+      "state": "post",
+      "completed": true,
+      "status_detail": "Final/OT",
+      "period": 5,
+      "display_clock": "0.0",
       "neutral_site": false,
       "home": {
         "team_id": "cha",
         "espn_id": "30",
         "abbr": "CHA",
         "name": "Charlotte Hornets",
-        "score": 106,
-        "record": "9-17",
+        "score": 108,
+        "record": "9-18",
         "linescores": [
           20,
           36,
           27,
-          23
+          23,
+          2
         ]
       },
       "away": {
@@ -33,13 +34,14 @@
         "espn_id": "22",
         "abbr": "POR",
         "name": "Portland Trail Blazers",
-        "score": 103,
-        "record": "16-11",
+        "score": 119,
+        "record": "17-11",
         "linescores": [
           26,
           23,
           32,
-          22
+          25,
+          13
         ]
       }
     },
@@ -47,10 +49,10 @@
       "event_id": "401910146",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T00:00Z",
-      "state": "in",
-      "completed": false,
-      "status_detail": "Halftime",
-      "period": 2,
+      "state": "post",
+      "completed": true,
+      "status_detail": "Final",
+      "period": 4,
       "display_clock": "0.0",
       "neutral_site": false,
       "home": {
@@ -58,11 +60,13 @@
         "espn_id": "1",
         "abbr": "ATL",
         "name": "Atlanta Hawks",
-        "score": 57,
-        "record": "16-10",
+        "score": 99,
+        "record": "17-10",
         "linescores": [
           18,
-          39
+          39,
+          20,
+          22
         ]
       },
       "away": {
@@ -70,11 +74,13 @@
         "espn_id": "19",
         "abbr": "ORL",
         "name": "Orlando Magic",
-        "score": 50,
-        "record": "14-12",
+        "score": 91,
+        "record": "14-13",
         "linescores": [
           22,
-          28
+          28,
+          21,
+          20
         ]
       }
     },
@@ -82,21 +88,24 @@
       "event_id": "401910147",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T01:00Z",
-      "state": "in",
-      "completed": false,
-      "status_detail": "5:42 - 1st",
-      "period": 1,
-      "display_clock": "5:42",
+      "state": "post",
+      "completed": true,
+      "status_detail": "Final",
+      "period": 4,
+      "display_clock": "0.0",
       "neutral_site": false,
       "home": {
         "team_id": "dal",
         "espn_id": "6",
         "abbr": "DAL",
         "name": "Dallas Mavericks",
-        "score": 22,
-        "record": "15-11",
+        "score": 128,
+        "record": "16-11",
         "linescores": [
-          22
+          33,
+          27,
+          30,
+          38
         ]
       },
       "away": {
@@ -104,10 +113,13 @@
         "espn_id": "4",
         "abbr": "CHI",
         "name": "Chicago Bulls",
-        "score": 5,
-        "record": "12-15",
+        "score": 107,
+        "record": "12-16",
         "linescores": [
-          5
+          19,
+          26,
+          31,
+          31
         ]
       }
     },
@@ -115,29 +127,37 @@
       "event_id": "401910148",
       "game_date": "2026-12-20",
       "start_time": "2026-12-20T02:00Z",
-      "state": "pre",
+      "state": "in",
       "completed": false,
-      "status_detail": "12/19 - 9:00 PM EST",
-      "period": 0,
-      "display_clock": "0.0",
+      "status_detail": "11:36 - 3rd",
+      "period": 3,
+      "display_clock": "11:36",
       "neutral_site": false,
       "home": {
         "team_id": "den",
         "espn_id": "7",
         "abbr": "DEN",
         "name": "Denver Nuggets",
-        "score": 0,
+        "score": 60,
         "record": "14-11",
-        "linescores": []
+        "linescores": [
+          34,
+          26,
+          0
+        ]
       },
       "away": {
         "team_id": "lal",
         "espn_id": "13",
         "abbr": "LAL",
         "name": "Los Angeles Lakers",
-        "score": 0,
+        "score": 61,
         "record": "21-6",
-        "linescores": []
+        "linescores": [
+          26,
+          35,
+          0
+        ]
       }
     }
   ]

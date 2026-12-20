@@ -32,7 +32,13 @@ _ANTISYMMETRIC_PAIRS: Tuple[Tuple[str, str], ...] = (
 )
 
 _INJURY_FEATURE_KEYS = frozenset(
-    {"missing_par_diff", "injury_par_diff", "injury_adj_pts", "active_par_diff"}
+    {
+        "missing_par_diff",
+        "injury_par_diff",
+        "injury_adj_pts",
+        "active_par_diff",
+        "roster_par_net_diff",
+    }
 )
 _REST_FEATURE_KEYS = frozenset(
     {"rest_diff", "rest_days_diff", "b2b_diff", "home_b2b", "away_b2b", "rest_travel_adj_pts"}
@@ -101,6 +107,8 @@ def compute_artifact_sha256(artifact: Union[ModelArtifact, Mapping[str, Any]]) -
         else dict(artifact)
     )
     payload.pop("sha256", None)
+    if payload.get("metadata") == {}:
+        payload.pop("metadata", None)
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
@@ -112,11 +120,19 @@ def verify_artifact_sha256(artifact: ModelArtifact) -> bool:
     if artifact.sha256 == compute_artifact_sha256(artifact):
         return True
     payload = artifact.model_dump(mode="json")
-    payload["sha256"] = None
-    alt = hashlib.sha256(
+    payload.pop("sha256", None)
+    alt_with_meta = hashlib.sha256(
         json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
     ).hexdigest()
-    return artifact.sha256 == alt
+    if artifact.sha256 == alt_with_meta:
+        return True
+    payload["sha256"] = None
+    if payload.get("metadata") == {}:
+        payload.pop("metadata", None)
+    alt_null_sha = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    ).hexdigest()
+    return artifact.sha256 == alt_null_sha
 
 
 def load_pure_json_artifact(
@@ -211,7 +227,7 @@ def score_pure_json_artifact(
       - `neutral=True` forces intercept=0.0, zeroes venue features, and centers odd
         features at 0.0 so |P(A,B,neutral) + P(B,A,neutral) - 1.0| <= 1e-12.
     """
-    is_playoffs = artifact.kind == "nba_playoffs_v1"
+    is_playoffs = artifact.kind in ("nba_playoffs_v1", "nba_playoffs_v2")
     default_sigma = _DEFAULT_PLAYOFFS_SIGMA if is_playoffs else _DEFAULT_REGSEASON_SIGMA
     default_hca = _DEFAULT_PLAYOFFS_HCA if is_playoffs else _DEFAULT_REGSEASON_HCA
     sigma = float(artifact.sigma_margin or default_sigma)
@@ -236,6 +252,15 @@ def score_pure_json_artifact(
     cal = artifact.calibration.get(cal_key)
     temp = max(1e-6, float(cal.temp)) if cal is not None else 1.0
     cal_intercept = 0.0 if neutral else (float(cal.intercept) if cal is not None else 0.0)
+
+    # Optional symmetric GP-gated early-season temperature (min_gp is even under swap)
+    meta = artifact.metadata if isinstance(artifact.metadata, Mapping) else {}
+    early_temp = meta.get("early_gp_temp")
+    if early_temp is not None and "min_gp" in features and features["min_gp"] is not None:
+        early_thresh = float(meta.get("early_gp_threshold", 20.0))
+        min_gp_val = float(features["min_gp"])
+        if 0.0 <= min_gp_val <= early_thresh:
+            temp *= max(1e-6, float(early_temp))
 
     link_scale = _link_point_scale(artifact.link, sigma)
     z_cal = (z_raw + cal_intercept) / temp + extra_pts * link_scale

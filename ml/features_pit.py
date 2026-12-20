@@ -1,4 +1,4 @@
-"""Strictly zero-leakage Point-in-Time (PIT) NBA Regular Season feature engine.
+"""Strictly zero-leakage Point-in-Time (PIT) NBA Regular Season feature engine (v2).
 
 Every feature emitted for a game on date `d` uses ONLY completed games and box
 scores strictly before `d` (`game_date < d`), enforced structurally by a
@@ -6,158 +6,66 @@ chronological date-by-date state machine:
   1. Emit all pre-game features for games on date `d` from state `< d`.
   2. Ingest outcomes from date `d` into state only after Step 1 completes.
 
-Produces exact canonical feature names aligned with `api/shared/inference_service.py`
-plus strictly PIT benchmark baselines (FiveThirtyEight Margin Elo and Raw NetRtg).
+Upgraded for Regular Season v2 with:
+  - Asymmetric Opponent-Skill-Aware Defensive 3P% Luck Regression
+  - Dual-Horizon Ridge (slow hl=70d, cap=14, carry=0.38, prior playoffs + fast hl=7d)
+  - Late-season tanking indicator (`gp >= 55 & raw_wp < 0.38`)
+  - GP-gated early-season prior net rating (`exp(-min_gp / 10) * prior_net_diff`)
+  - 6 upgraded Bayesian Joint-RAPM / PAR features from `ml/player_impact.py`
+  - `export_latest_team_v2_snapshot(...)` for bit-for-bit live serving parity
 """
 
 from __future__ import annotations
 
-import json
 import math
 from collections import deque
-from dataclasses import dataclass
 from datetime import date
-from pathlib import Path
 from typing import Any, Deque, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
 
-from ml.player_impact import PlayerImpactConfig, compute_pit_player_impact
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ARENAS_GEO_PATH = REPO_ROOT / "data" / "nba_arenas_geo.json"
-
-# Canonical feature names consumed by api/shared/inference_service.py
-CANONICAL_REGSEASON_FEATURES: Tuple[str, ...] = (
-    "adj_net_diff",
-    "adj_ortg_diff",
-    "adj_drtg_diff",
-    "pace_diff",
-    "last10_net_diff",
-    "active_par_diff",
-    "injury_adj_pts",
-    "win_pct_diff",
-    "rest_diff",
-    "b2b_diff",
-    "home_b2b",
-    "away_b2b",
-    "rest_travel_adj_pts",
-    "travel_miles",
-    "tz_delta",
-    "altitude_shock",
-    "is_home",
+from ml.features_pit_helpers import (
+    CANONICAL_REGSEASON_FEATURES,
+    DEFAULT_ARENAS_GEO_PATH,
+    PITFeatureConfig,
+    REPO_ROOT,
+    _compute_rest_travel_adj_pts,
+    _compute_travel_context,
+    _parse_iso_date,
+    _soft_cap_delta,
+    haversine_miles,
+    load_arenas_geo,
+    rank1_od_update,
+)
+from ml.player_impact import (
+    PlayerImpactConfig,
+    compute_pit_player_impact,
+    export_latest_team_par_features,
 )
 
-_EARTH_RADIUS_MILES = 3958.7613
+__all__ = [
+    "CANONICAL_REGSEASON_FEATURES",
+    "DEFAULT_ARENAS_GEO_PATH",
+    "PITFeatureConfig",
+    "REPO_ROOT",
+    "_compute_rest_travel_adj_pts",
+    "_compute_travel_context",
+    "_parse_iso_date",
+    "_soft_cap_delta",
+    "build_regseason_pit_features",
+    "export_latest_team_v2_snapshot",
+    "haversine_miles",
+    "load_arenas_geo",
+]
+
 _DEFAULT_LEAGUE_ORTG = 112.0
 _DEFAULT_LEAGUE_PACE = 100.0
-
-
-@dataclass(frozen=True)
-class PITFeatureConfig:
-    """Hyperparameters for strictly PIT chronological Ridge ratings & baselines."""
-
-    ridge_alpha: float = 14.0
-    hca_ridge_alpha: float = 1.0
-    pace_ridge_alpha: float = 10.0
-    decay_half_life_days: float = 160.0
-    prior_season_carry: float = 0.65
-    prior_pace_carry: float = 0.55
-    prior_win_pct_carry: float = 0.45
-    prior_win_pct_weight: float = 4.0
-    last10_window: int = 10
-    margin_soft_cap: float = 28.0
-    # FiveThirtyEight NBA Margin Elo baseline parameters
-    elo_init: float = 1500.0
-    elo_k: float = 20.0
-    elo_hca: float = 75.0
-    elo_season_carry: float = 0.75
-    # Raw Net-Rating baseline parameters
-    raw_net_prior_games: float = 8.0
-    raw_net_hca_pts: float = 2.6
-    raw_net_sigma: float = 13.0
-
-
-def haversine_miles(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Great-circle distance in miles between two (lat, lon) coordinates."""
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    dphi = math.radians(lat2 - lat1)
-    dlam = math.radians(lon2 - lon1)
-    a = math.sin(dphi * 0.5) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlam * 0.5) ** 2
-    return 2.0 * _EARTH_RADIUS_MILES * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
-
-
-def load_arenas_geo(path: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
-    """Load 30-team arena geo metadata from data/nba_arenas_geo.json."""
-    geo_path = path or DEFAULT_ARENAS_GEO_PATH
-    raw = json.loads(Path(geo_path).read_text(encoding="utf-8"))
-    return dict(raw.get("teams", {}))
-
-
-def _parse_iso_date(date_str: str) -> date:
-    return date.fromisoformat(str(date_str)[:10])
-
-
-def _soft_cap_delta(val: float, cap: float) -> float:
-    """Smoothly dampen extreme garbage-time blowouts beyond `cap`."""
-    if abs(val) <= cap:
-        return val
-    excess = abs(val) - cap
-    sign = 1.0 if val > 0.0 else -1.0
-    return sign * (cap + 6.0 * math.tanh(excess / 12.0))
-
-
-def _compute_travel_context(
-    home_id: str,
-    away_origin_id: str,
-    geo: Dict[str, Dict[str, Any]],
-) -> Tuple[float, float, float]:
-    """Compute (travel_miles, tz_delta, altitude_shock) matching api/shared/storage.py."""
-    h = geo.get(home_id, {})
-    a = geo.get(away_origin_id, {})
-    if not h or not a:
-        return 0.0, 0.0, 0.0
-    dist = haversine_miles(
-        float(h.get("lat", 0.0)),
-        float(h.get("lon", 0.0)),
-        float(a.get("lat", 0.0)),
-        float(a.get("lon", 0.0)),
-    )
-    tz_delta = abs(float(h.get("tz_offset", -5)) - float(a.get("tz_offset", -5)))
-    h_elev = float(h.get("elev_ft", 0.0))
-    a_elev = float(a.get("elev_ft", 0.0))
-    alt = max(0.0, (h_elev - a_elev) / 5280.0) if h_elev >= 4000.0 and a_elev < 3000.0 else 0.0
-    return round(dist, 1), tz_delta, round(alt, 4)
-
-
-def _compute_rest_travel_adj_pts(
-    rest_diff: float,
-    home_b2b: bool,
-    away_b2b: bool,
-    travel_miles: float,
-    tz_delta: float,
-    altitude_shock: float,
-    neutral: bool,
-) -> float:
-    """Exact rest/B2B/travel/altitude point composite matching api/shared/inference_service.py."""
-    b2b_diff = (1.0 if home_b2b else 0.0) - (1.0 if away_b2b else 0.0)
-    if neutral:
-        b2b_pts = -1.75 * b2b_diff
-        travel_pts = 0.0
-        altitude_pts = 0.0
-    else:
-        b2b_pts = (-1.60 if home_b2b else 0.0) + (1.90 if away_b2b else 0.0)
-        travel_pts = (
-            0.35 * max(0.0, (travel_miles - 1200.0) / 1000.0)
-            + 0.20 * max(0.0, tz_delta - 1.0)
-        )
-        altitude_pts = 0.85 * altitude_shock
-    return 0.40 * float(rest_diff) + b2b_pts + travel_pts + altitude_pts
+_DEFAULT_LEAGUE_3P = 0.355
 
 
 class _ChronologicalTeamState:
-    """Exact chronological state machine for opponent-adjusted ratings, Four Factors, & Elo."""
+    """Chronological state machine for Dual-Horizon 3P-Luck-Adjusted Ridge, Four Factors & Elo."""
 
     def __init__(self, team_slugs: List[str], cfg: PITFeatureConfig) -> None:
         self.cfg = cfg
@@ -167,38 +75,56 @@ class _ChronologicalTeamState:
         self.current_season: Optional[int] = None
         self.last_date: Optional[date] = None
 
-        # Incremental exponential-decay Ridge normal equations:
-        # Efficiency params: [off_0..off_{N-1}, def_0..def_{N-1}, hca]
-        dim = 2 * self.n_teams + 1
-        self.A_eff = np.zeros((dim, dim), dtype=np.float64)
-        self.b_eff = np.zeros(dim, dtype=np.float64)
-        self.prior_eff = np.zeros(dim, dtype=np.float64)
-        self.prior_eff[-1] = 2.6
+        # Multi-RHS Ridge: col 0 = raw soft-capped, col 1 = opp-skill-aware 3P% luck regressed
+        n = self.n_teams
+        dim = 2 * n + 1
+        self.n_rhs = 2
+        self.A_s = np.zeros((dim, dim), dtype=np.float64)
+        self.B_s = np.zeros((dim, self.n_rhs), dtype=np.float64)
+        self.P_s = np.zeros((dim, self.n_rhs), dtype=np.float64)
+        self.P_s[-1, :] = 2.6 if not cfg.use_3p_regressed_drtg else 2.0
 
-        # Pace params: [pace_0..pace_{N-1}]
-        self.A_pace = np.zeros((self.n_teams, self.n_teams), dtype=np.float64)
-        self.b_pace = np.zeros(self.n_teams, dtype=np.float64)
-        self.prior_pace = np.zeros(self.n_teams, dtype=np.float64)
+        self.A_f = np.zeros((dim, dim), dtype=np.float64)
+        self.B_f = np.zeros((dim, self.n_rhs), dtype=np.float64)
+
+        self.A_pace = np.zeros((n, n), dtype=np.float64)
+        self.b_pace = np.zeros(n, dtype=np.float64)
+        self.prior_pace = np.zeros(n, dtype=np.float64)
+
+        self.reg_s = np.eye(dim, dtype=np.float64) * cfg.ridge_alpha
+        self.reg_s[-1, -1] = cfg.hca_ridge_alpha
+        self.reg_f = np.eye(dim, dtype=np.float64) * cfg.ridge_alpha_fast
+        self.reg_f[-1, -1] = cfg.hca_ridge_alpha
+        self.reg_p = np.eye(n, dtype=np.float64) * cfg.pace_ridge_alpha
 
         # League baselines (exponentially decayed within season)
-        self.league_ortg_wsum = 0.0
-        self.league_poss_wsum = 0.0
-        self.league_pace_wsum = 0.0
-        self.league_pace_wt = 0.0
-        self.prev_league_ortg = _DEFAULT_LEAGUE_ORTG
-        self.prev_league_pace = _DEFAULT_LEAGUE_PACE
+        self.lg_ortg_wsum = 0.0
+        self.lg_poss_wsum = 0.0
+        self.lg_pace_wsum = 0.0
+        self.lg_pace_wt = 0.0
+        self.lg_3m = 0.0
+        self.lg_3a = 0.0
+        self.prev_lg_ortg = _DEFAULT_LEAGUE_ORTG
+        self.prev_lg_pace = _DEFAULT_LEAGUE_PACE
+        self.prev_lg_3p = _DEFAULT_LEAGUE_3P
 
-        # Cached solved ratings as of current date (< d)
-        self.off_eff = np.zeros(self.n_teams, dtype=np.float64)
-        self.def_eff = np.zeros(self.n_teams, dtype=np.float64)
-        self.pace_eff = np.zeros(self.n_teams, dtype=np.float64)
+        # Per-team shooting skill accumulators (carried across seasons with decay)
+        self.t_3m = np.zeros(n, dtype=np.float64)
+        self.t_3a = np.zeros(n, dtype=np.float64)
 
-        # Season-level team accumulators (strictly reset on new season)
+        # Cached solved ratings strictly < cur_date
+        self.off_s = np.zeros((n, self.n_rhs), dtype=np.float64)
+        self.def_s = np.zeros((n, self.n_rhs), dtype=np.float64)
+        self.off_f = np.zeros((n, self.n_rhs), dtype=np.float64)
+        self.def_f = np.zeros((n, self.n_rhs), dtype=np.float64)
+        self.pace_eff = np.zeros(n, dtype=np.float64)
+        self.prior_net = np.zeros(n, dtype=np.float64)
+
         self.prior_win_pct: Dict[str, float] = {t: 0.5 for t in self.teams}
         self.prior_raw_net: Dict[str, float] = {t: 0.0 for t in self.teams}
         self._init_season_accumulators()
 
-        # FiveThirtyEight Margin Elo (persists across seasons with 0.75 carry)
+        # FiveThirtyEight Margin Elo (regular-season games, 0.75 season carryover)
         self.elo: Dict[str, float] = {t: cfg.elo_init for t in self.teams}
 
     def _init_season_accumulators(self) -> None:
@@ -217,91 +143,95 @@ class _ChronologicalTeamState:
             t: {
                 k: 0.0
                 for k in (
-                    "fgm", "fga", "fg3m", "fta", "orb", "drb", "tov",
-                    "opp_fgm", "opp_fga", "opp_fg3m", "opp_fta", "opp_orb", "opp_drb", "opp_tov",
+                    "fgm", "fga", "fg3m", "fg3a", "fta", "orb", "drb", "tov",
+                    "opp_fgm", "opp_fga", "opp_fg3m", "opp_fg3a", "opp_fta", "opp_orb", "opp_drb", "opp_tov",
                 )
             }
             for t in self.teams
         }
 
     def _league_ortg(self) -> float:
-        if self.league_poss_wsum < 200.0:
-            return self.prev_league_ortg
-        return self.league_ortg_wsum / self.league_poss_wsum
+        return self.lg_ortg_wsum / self.lg_poss_wsum if self.lg_poss_wsum >= 200.0 else self.prev_lg_ortg
 
     def _league_pace(self) -> float:
-        if self.league_pace_wt < 5.0:
-            return self.prev_league_pace
-        return self.league_pace_wsum / self.league_pace_wt
+        return self.lg_pace_wsum / self.lg_pace_wt if self.lg_pace_wt >= 5.0 else self.prev_lg_pace
+
+    def _league_3p(self) -> float:
+        return self.lg_3m / self.lg_3a if self.lg_3a >= 500.0 else self.prev_lg_3p
 
     def _solve_ridge(self) -> None:
-        """Solve MAP/Prior-Centered Ridge equations using only accumulated games < d."""
+        """Solve slow & fast prior-centered MAP Ridge systems using only games < cur_date."""
         n = self.n_teams
-        reg_eff = np.eye(2 * n + 1, dtype=np.float64) * self.cfg.ridge_alpha
-        reg_eff[-1, -1] = self.cfg.hca_ridge_alpha
-        lhs_eff = self.A_eff + reg_eff
-        rhs_eff = self.b_eff + reg_eff @ self.prior_eff
-        beta_eff = np.linalg.solve(lhs_eff, rhs_eff)
+        bs = np.linalg.solve(self.A_s + self.reg_s, self.B_s + self.reg_s @ self.P_s)
+        self.off_s = bs[:n] - bs[:n].mean(axis=0, keepdims=True)
+        self.def_s = bs[n : 2 * n] - bs[n : 2 * n].mean(axis=0, keepdims=True)
 
-        off = beta_eff[:n]
-        deff = beta_eff[n : 2 * n]
-        self.off_eff = off - np.mean(off)
-        self.def_eff = deff - np.mean(deff)
+        p_fast = np.vstack([self.off_s, self.def_s, bs[-1:]])
+        bf = np.linalg.solve(self.A_f + self.reg_f, self.B_f + self.reg_f @ p_fast)
+        self.off_f = bf[:n] - bf[:n].mean(axis=0, keepdims=True)
+        self.def_f = bf[n : 2 * n] - bf[n : 2 * n].mean(axis=0, keepdims=True)
 
-        reg_pace = np.eye(n, dtype=np.float64) * self.cfg.pace_ridge_alpha
-        beta_pace = np.linalg.solve(
-            self.A_pace + reg_pace,
-            self.b_pace + reg_pace @ self.prior_pace,
-        )
-        self.pace_eff = beta_pace - np.mean(beta_pace)
+        bp = np.linalg.solve(self.A_pace + self.reg_p, self.b_pace + self.reg_p @ self.prior_pace)
+        self.pace_eff = bp - np.mean(bp)
 
     def _decay_to_date(self, cur_date: date) -> None:
-        """Apply exact exponential recency decay from `last_date` to `cur_date`."""
         if self.last_date is None:
             return
         dt_days = (cur_date - self.last_date).days
         if dt_days <= 0:
             return
-        gamma = math.exp(-math.log(2.0) * float(dt_days) / self.cfg.decay_half_life_days)
-        self.A_eff *= gamma
-        self.b_eff *= gamma
-        self.A_pace *= gamma
-        self.b_pace *= gamma
-        self.league_ortg_wsum *= gamma
-        self.league_poss_wsum *= gamma
-        self.league_pace_wsum *= gamma
-        self.league_pace_wt *= gamma
+        gs = math.exp(-math.log(2.0) * float(dt_days) / self.cfg.decay_half_life_days)
+        gf = math.exp(-math.log(2.0) * float(dt_days) / self.cfg.half_life_fast_days)
+        self.A_s *= gs
+        self.B_s *= gs
+        self.A_f *= gf
+        self.B_f *= gf
+        self.A_pace *= gs
+        self.b_pace *= gs
+        self.lg_ortg_wsum *= gs
+        self.lg_poss_wsum *= gs
+        self.lg_pace_wsum *= gs
+        self.lg_pace_wt *= gs
+        self.lg_3m *= gs
+        self.lg_3a *= gs
 
     def advance_to_date(self, season: int, cur_date: date) -> None:
-        """Handle season transition or within-season time decay before emitting date `cur_date`."""
+        """Handle offseason carryover or within-season exponential decay before emitting `cur_date`."""
         if self.current_season is None:
             self.current_season = season
             self._solve_ridge()
             return
 
         if season > self.current_season:
-            # Finalize prior-season ratings strictly from completed prior season
             self._solve_ridge()
-            self.prev_league_ortg = self._league_ortg()
-            self.prev_league_pace = self._league_pace()
+            self.prev_lg_ortg = self._league_ortg()
+            self.prev_lg_pace = self._league_pace()
+            self.prev_lg_3p = self._league_3p()
 
             n = self.n_teams
-            self.prior_eff[:n] = self.cfg.prior_season_carry * self.off_eff
-            self.prior_eff[n : 2 * n] = self.cfg.prior_season_carry * self.def_eff
-            self.prior_eff[-1] = 2.6
+            self.P_s[:n] = self.cfg.prior_season_carry * self.off_s
+            self.P_s[n : 2 * n] = self.cfg.prior_season_carry * self.def_s
+            self.P_s[-1, :] = 2.6 if not self.cfg.use_3p_regressed_drtg else 2.0
             self.prior_pace = self.cfg.prior_pace_carry * self.pace_eff
+            self.prior_net = (
+                (self.off_s[:, 0] - self.def_s[:, 1]).copy()
+                if self.cfg.use_3p_regressed_drtg
+                else (self.off_s[:, 0] - self.def_s[:, 0]).copy()
+            )
 
-            # Reset incremental matrices for the new regular season
-            self.A_eff.fill(0.0)
-            self.b_eff.fill(0.0)
+            sc = self.cfg.team_shoot_season_carry
+            self.t_3m *= sc
+            self.t_3a *= sc
+            self.A_s.fill(0.0)
+            self.B_s.fill(0.0)
+            self.A_f.fill(0.0)
+            self.B_f.fill(0.0)
             self.A_pace.fill(0.0)
             self.b_pace.fill(0.0)
-            self.league_ortg_wsum = 0.0
-            self.league_poss_wsum = 0.0
-            self.league_pace_wsum = 0.0
-            self.league_pace_wt = 0.0
+            self.lg_ortg_wsum = self.lg_poss_wsum = 0.0
+            self.lg_pace_wsum = self.lg_pace_wt = 0.0
+            self.lg_3m = self.lg_3a = 0.0
 
-            # Carry prior win_pct, raw_net, and FiveThirtyEight Elo mean reversion
             for t in self.teams:
                 gp = self.wins[t] + self.losses[t]
                 if gp > 0:
@@ -320,30 +250,39 @@ class _ChronologicalTeamState:
             self._solve_ridge()
             return
 
-        # Same season: decay past observations to `cur_date` and re-solve
         self._decay_to_date(cur_date)
         self._solve_ridge()
 
     def team_snapshot(self, team_id: str, cur_date: date) -> Dict[str, Any]:
-        """Return strictly PIT (`< cur_date`) team ratings, Four Factors, rest, and Elo."""
+        """Return strictly PIT (`< cur_date`) team ratings, luck deltas, Four Factors, rest & Elo."""
         i = self.idx[team_id]
         lg_ortg = self._league_ortg()
         lg_pace = self._league_pace()
 
-        adj_ortg = lg_ortg + float(self.off_eff[i])
-        adj_drtg = lg_ortg + float(self.def_eff[i])
-        adj_net = adj_ortg - adj_drtg
-        pace = lg_pace + float(self.pace_eff[i])
+        off_raw = float(self.off_s[i, 0])
+        def_raw = float(self.def_s[i, 0])
+        def_3opp = float(self.def_s[i, 1])
+        def_3luck_slow = def_raw - def_3opp
 
-        w = self.wins[team_id]
-        l = self.losses[team_id]
+        adj_ortg = lg_ortg + off_raw
+        adj_drtg_raw = lg_ortg + def_raw
+        adj_drtg_3opp = lg_ortg + def_3opp
+        adj_drtg = adj_drtg_3opp if self.cfg.use_3p_regressed_drtg else adj_drtg_raw
+        adj_net = adj_ortg - adj_drtg
+
+        fast_ortg_d = float(self.off_f[i, 0]) - off_raw
+        fast_drtg_3opp_d = float(self.def_f[i, 1]) - def_3opp
+        fast_def_3luck_d = (float(self.def_f[i, 0]) - float(self.def_f[i, 1])) - def_3luck_slow
+        fast_net = float(self.off_f[i, 0] - self.def_f[i, 1]) if self.cfg.use_3p_regressed_drtg else float(self.off_f[i, 0] - self.def_f[i, 0])
+        fast_net_delta = fast_net - adj_net
+
+        pace = lg_pace + float(self.pace_eff[i])
+        w, l = self.wins[team_id], self.losses[team_id]
         gp = w + l
-        # Smooth early-season win_pct with decayed prior; converges to wins/gp quickly
         pw = self.cfg.prior_win_pct_weight
         win_pct = (float(w) + pw * self.prior_win_pct[team_id]) / (float(gp) + pw)
         raw_win_pct = float(w) / float(gp) if gp > 0 else 0.5
 
-        # Last-10 net rating shrunk toward adj_net when < 5 games played in season
         rec = self.recent_nets[team_id]
         if len(rec) >= 5:
             last10_net = float(sum(rec) / len(rec))
@@ -353,7 +292,6 @@ class _ChronologicalTeamState:
         else:
             last10_net = adj_net
 
-        # Raw Net Rating baseline (with mild prior shrinkage for first few games)
         poss_tot = self.raw_poss[team_id]
         if gp > 0 and poss_tot > 0.0:
             raw_net_cur = 100.0 * (self.raw_pts[team_id] - self.raw_opp_pts[team_id]) / poss_tot
@@ -363,133 +301,94 @@ class _ChronologicalTeamState:
         else:
             raw_net = self.prior_raw_net[team_id]
 
-        # Rest days, B2B, and 3-in-4 nights strictly from prior game dates
         prev_d = self.last_game_date[team_id]
-        if prev_d is None:
-            rest_days = 3
-        else:
-            rest_days = max(0, min(7, (cur_date - prev_d).days - 1))
+        rest_days = 3 if prev_d is None else max(0, min(7, (cur_date - prev_d).days - 1))
         is_b2b = rest_days == 0
+        is_3in4 = sum(1 for d0 in self.recent_game_dates[team_id] if 1 <= (cur_date - d0).days <= 3) >= 2
 
-        recent_in_3d = sum(1 for d_prev in self.recent_game_dates[team_id] if 1 <= (cur_date - d_prev).days <= 3)
-        is_3in4 = recent_in_3d >= 2
-
-        # Four Factors (strictly PIT with mild league-mean prior for game 0)
         f = self.ff[team_id]
-        fga = f["fga"]
-        ofga = f["opp_fga"]
+        fga, ofga = f["fga"], f["opp_fga"]
         efg = (f["fgm"] + 0.5 * f["fg3m"] + 250.0 * 0.535) / (fga + 250.0)
         tov = (f["tov"] + 300.0 * 0.135) / (poss_tot + 300.0)
         orb = (f["orb"] + 150.0 * 0.245) / (f["orb"] + f["opp_drb"] + 150.0)
         ftr = (f["fta"] + 250.0 * 0.245) / (fga + 250.0)
-
         opp_efg = (f["opp_fgm"] + 0.5 * f["opp_fg3m"] + 250.0 * 0.535) / (ofga + 250.0)
         opp_tov = (f["opp_tov"] + 300.0 * 0.135) / (poss_tot + 300.0)
         opp_orb = (f["opp_orb"] + 150.0 * 0.245) / (f["opp_orb"] + f["drb"] + 150.0)
         opp_ftr = (f["opp_fta"] + 250.0 * 0.245) / (ofga + 250.0)
+        pre_3p_pct = (f["fg3m"] + 300.0 * 0.365) / (f["fg3a"] + 300.0)
 
-        # Late-season tanking/rest diagnostic
-        tank_flag = 1.0 if (gp >= 55 and raw_win_pct < 0.35) else 0.0
+        tank_flag = 1.0 if (gp >= self.cfg.tank_min_gp and raw_win_pct < self.cfg.tank_max_wp) else 0.0
 
         return {
             "gp": gp,
+            "wins": w,
+            "losses": l,
             "adj_ortg": adj_ortg,
             "adj_drtg": adj_drtg,
+            "adj_drtg_raw": adj_drtg_raw,
             "adj_net": adj_net,
+            "def_3opp_luck_slow": def_3luck_slow,
+            "fast_net": fast_net,
+            "fast_net_delta": fast_net_delta,
+            "fast_ortg_delta": fast_ortg_d,
+            "fast_drtg_3opp_delta": fast_drtg_3opp_d,
+            "fast_def_3luck_delta": fast_def_3luck_d,
             "pace": pace,
             "last10_net": last10_net,
+            "prior_net": float(self.prior_net[i]),
             "win_pct": win_pct,
+            "prior_win_pct": self.prior_win_pct[team_id],
             "raw_net": raw_net,
             "rest_days": rest_days,
             "is_b2b": is_b2b,
             "is_3in4": is_3in4,
             "last_venue": self.last_game_venue[team_id],
             "elo": self.elo[team_id],
-            "efg": efg,
-            "tov": tov,
-            "orb": orb,
-            "ftr": ftr,
-            "opp_efg": opp_efg,
-            "opp_tov": opp_tov,
-            "opp_orb": opp_orb,
-            "opp_ftr": opp_ftr,
+            "efg": efg, "tov": tov, "orb": orb, "ftr": ftr,
+            "opp_efg": opp_efg, "opp_tov": opp_tov, "opp_orb": opp_orb, "opp_ftr": opp_ftr,
+            "pre_3p_pct": pre_3p_pct,
             "tank_flag": tank_flag,
         }
 
     def ingest_date_games(self, cur_date: date, day_rows: List[Any]) -> None:
         """Ingest all games played on `cur_date` strictly AFTER emitting features."""
         n = self.n_teams
-        lg_ortg_ref = self._league_ortg()
-        lg_pace_ref = self._league_pace()
+        lg_ortg = self._league_ortg()
+        lg_pace = self._league_pace()
+        lg_3p = self._league_3p()
+        cap = self.cfg.margin_soft_cap
+        att_prior = self.cfg.team_3p_prior_att
 
         for row in day_rows:
-            h_team = str(row.home_team)
-            a_team = str(row.away_team)
-            hi = self.idx[h_team]
-            ai = self.idx[a_team]
+            h_team, a_team = str(row.home_team), str(row.away_team)
+            hi, ai = self.idx[h_team], self.idx[a_team]
             is_neutral = bool(row.is_neutral)
             hca_sign = 0.0 if is_neutral else 1.0
 
             poss = float(np.clip(0.5 * (float(row.home_poss_est) + float(row.away_poss_est)), 65.0, 145.0))
-            h_pts = float(row.home_score)
-            a_pts = float(row.away_score)
+            h_pts, a_pts = float(row.home_score), float(row.away_score)
             margin = h_pts - a_pts
             h_win = 1 if margin > 0 else 0
-
-            # Soft-cap extreme garbage-time blowout margins when updating opponent-adjusted ORtg/DRtg
-            eff_margin = _soft_cap_delta(margin, self.cfg.margin_soft_cap)
-            adj_shift = 0.5 * (eff_margin - margin)
-            h_ortg = 100.0 * (h_pts + adj_shift) / poss
-            a_ortg = 100.0 * (a_pts - adj_shift) / poss
             wt = poss / 100.0
 
-            # Update league averages
-            self.league_ortg_wsum += h_pts + a_pts
-            self.league_poss_wsum += 2.0 * poss / 100.0
-            self.league_pace_wsum += poss
-            self.league_pace_wt += 1.0
+            def _ortgs(p1: float, p2: float) -> Tuple[float, float]:
+                sh = 0.5 * (_soft_cap_delta(p1 - p2, cap) - (p1 - p2))
+                return 100.0 * (p1 + sh) / poss, 100.0 * (p2 - sh) / poss
 
-            # Rank-1 updates to A_eff, b_eff (Home offense vs Away defense; Away offense vs Home defense)
-            y_h = h_ortg - lg_ortg_ref
-            y_a = a_ortg - lg_ortg_ref
-            hca_idx = 2 * n
-            h_def_idx = n + hi
-            a_def_idx = n + ai
+            o0_h, o0_a = _ortgs(h_pts, a_pts)
+            h3m, h3a = float(row.home_fg3m), float(row.home_fg3a)
+            a3m, a3a = float(row.away_fg3m), float(row.away_fg3a)
+            e3_h = (self.t_3m[hi] + att_prior * lg_3p) / (self.t_3a[hi] + att_prior)
+            e3_a = (self.t_3m[ai] + att_prior * lg_3p) / (self.t_3a[ai] + att_prior)
+            o1_h, o1_a = _ortgs(h_pts - 3.0 * (h3m - h3a * e3_h), a_pts - 3.0 * (a3m - a3a * e3_a))
 
-            # Obs 1: x = e_hi + e_{n+ai} + 0.5*hca_sign*e_{2n}
-            c1 = 0.5 * hca_sign
-            self.A_eff[hi, hi] += wt
-            self.A_eff[a_def_idx, a_def_idx] += wt
-            self.A_eff[hi, a_def_idx] += wt
-            self.A_eff[a_def_idx, hi] += wt
-            if c1 != 0.0:
-                self.A_eff[hca_idx, hca_idx] += wt * c1 * c1
-                self.A_eff[hi, hca_idx] += wt * c1
-                self.A_eff[hca_idx, hi] += wt * c1
-                self.A_eff[a_def_idx, hca_idx] += wt * c1
-                self.A_eff[hca_idx, a_def_idx] += wt * c1
-            self.b_eff[hi] += wt * y_h
-            self.b_eff[a_def_idx] += wt * y_h
-            self.b_eff[hca_idx] += wt * c1 * y_h
+            yh = np.array([o0_h - lg_ortg, o1_h - lg_ortg], dtype=np.float64)
+            ya = np.array([o0_a - lg_ortg, o1_a - lg_ortg], dtype=np.float64)
+            rank1_od_update(self.A_s, self.B_s, hi, ai, n, hca_sign, wt, yh, ya)
+            rank1_od_update(self.A_f, self.B_f, hi, ai, n, hca_sign, wt, yh, ya)
 
-            # Obs 2: x = e_ai + e_{n+hi} - 0.5*hca_sign*e_{2n}
-            c2 = -0.5 * hca_sign
-            self.A_eff[ai, ai] += wt
-            self.A_eff[h_def_idx, h_def_idx] += wt
-            self.A_eff[ai, h_def_idx] += wt
-            self.A_eff[h_def_idx, ai] += wt
-            if c2 != 0.0:
-                self.A_eff[hca_idx, hca_idx] += wt * c2 * c2
-                self.A_eff[ai, hca_idx] += wt * c2
-                self.A_eff[hca_idx, ai] += wt * c2
-                self.A_eff[h_def_idx, hca_idx] += wt * c2
-                self.A_eff[hca_idx, h_def_idx] += wt * c2
-            self.b_eff[ai] += wt * y_a
-            self.b_eff[h_def_idx] += wt * y_a
-            self.b_eff[hca_idx] += wt * c2 * y_a
-
-            # Pace update: 0.5 * (p_hi + p_ai) = poss - lg_pace_ref
-            y_p = poss - lg_pace_ref
+            y_p = poss - lg_pace
             self.A_pace[hi, hi] += 0.25
             self.A_pace[ai, ai] += 0.25
             self.A_pace[hi, ai] += 0.25
@@ -497,8 +396,21 @@ class _ChronologicalTeamState:
             self.b_pace[hi] += 0.5 * y_p
             self.b_pace[ai] += 0.5 * y_p
 
-            # Raw season stats, Last-10 net, Four Factors, rest & venue history
-            net_h = 100.0 * (h_pts - a_pts) / poss
+            self.lg_ortg_wsum += h_pts + a_pts
+            self.lg_poss_wsum += 2.0 * poss / 100.0
+            self.lg_pace_wsum += poss
+            self.lg_pace_wt += 1.0
+            self.lg_3m += h3m + a3m
+            self.lg_3a += h3a + a3a
+            self.t_3m[hi] += h3m
+            self.t_3a[hi] += h3a
+            self.t_3m[ai] += a3m
+            self.t_3a[ai] += a3a
+
+            if int(row.season_type) != 2:
+                continue
+
+            net_h = 100.0 * margin / poss
             if h_win:
                 self.wins[h_team] += 1
                 self.losses[a_team] += 1
@@ -508,13 +420,11 @@ class _ChronologicalTeamState:
 
             self.recent_nets[h_team].append(net_h)
             self.recent_nets[a_team].append(-net_h)
-            self.last_game_date[h_team] = cur_date
-            self.last_game_date[a_team] = cur_date
+            self.last_game_date[h_team] = self.last_game_date[a_team] = cur_date
             self.recent_game_dates[h_team].append(cur_date)
             self.recent_game_dates[a_team].append(cur_date)
             venue_id = None if is_neutral else h_team
-            self.last_game_venue[h_team] = venue_id
-            self.last_game_venue[a_team] = venue_id
+            self.last_game_venue[h_team] = self.last_game_venue[a_team] = venue_id
 
             self.raw_pts[h_team] += h_pts
             self.raw_opp_pts[h_team] += a_pts
@@ -525,17 +435,15 @@ class _ChronologicalTeamState:
 
             for side, opp, t_slug in (("home", "away", h_team), ("away", "home", a_team)):
                 fd = self.ff[t_slug]
-                for stat in ("fgm", "fga", "fg3m", "fta", "orb", "drb", "tov"):
+                for stat in ("fgm", "fga", "fg3m", "fg3a", "fta", "orb", "drb", "tov"):
                     fd[stat] += float(getattr(row, f"{side}_{stat}"))
                     fd[f"opp_{stat}"] += float(getattr(row, f"{opp}_{stat}"))
 
-            # FiveThirtyEight NBA Margin Elo update
-            elo_h = self.elo[h_team]
-            elo_a = self.elo[a_team]
+            elo_h, elo_a = self.elo[h_team], self.elo[a_team]
             elo_diff_h = (elo_h + (0.0 if is_neutral else self.cfg.elo_hca)) - elo_a
             p_elo_h = 1.0 / (1.0 + 10.0 ** (-elo_diff_h / 400.0))
-            elo_diff_winner = elo_diff_h if h_win else -elo_diff_h
-            mov_mult = ((abs(margin) + 3.0) ** 0.8) / (7.5 + 0.006 * elo_diff_winner)
+            elo_diff_w = elo_diff_h if h_win else -elo_diff_h
+            mov_mult = ((abs(margin) + 3.0) ** 0.8) / (7.5 + 0.006 * elo_diff_w)
             delta_elo = self.cfg.elo_k * mov_mult * (float(h_win) - p_elo_h)
             self.elo[h_team] = elo_h + delta_elo
             self.elo[a_team] = elo_a - delta_elo
@@ -550,83 +458,63 @@ def build_regseason_pit_features(
     geo: Optional[Dict[str, Dict[str, Any]]] = None,
     config: Optional[PITFeatureConfig] = None,
     player_config: Optional[PlayerImpactConfig] = None,
+    pi_df: Optional[pd.DataFrame] = None,
 ) -> pd.DataFrame:
-    """Build strictly PIT (`game_date < d`) NBA Regular Season feature matrix.
-
-    Args:
-        games_df: Canonical games DataFrame (may include season_type 2 and 3;
-            regular-season features are emitted strictly for `season_type == 2`).
-        player_box_df: Canonical player box DataFrame for PIT BPM/PAR impact.
-        geo: Optional arenas geo dict; defaults to `data/nba_arenas_geo.json`.
-        config: Optional `PITFeatureConfig`.
-        player_config: Optional `PlayerImpactConfig`.
-
-    Returns:
-        DataFrame with 1 row per regular-season game (`season_type == 2`),
-        containing metadata, all canonical inference features, diagnostics,
-        targets (`home_win`, `margin_home`), and strictly PIT baseline predictions
-        (`elo_prob_home`, `net_rtg_prob_home`).
-    """
+    """Build strictly PIT (`game_date < d`) NBA Regular Season feature matrix (v2)."""
     cfg = config or PITFeatureConfig()
     geo_map = geo if geo is not None else load_arenas_geo()
 
-    # Strictly filter team-rating state machine to regular season (season_type == 2)
-    reg_games = (
-        games_df[games_df["season_type"] == 2]
+    st_keep = [2, 3] if cfg.include_prior_playoffs else [2]
+    ordered = (
+        games_df[games_df["season_type"].isin(st_keep)]
         .sort_values(["game_date", "game_id"])
         .reset_index(drop=True)
     )
-    if reg_games.empty:
+    if ordered.empty:
         return pd.DataFrame()
 
-    # Compute strictly PIT player impact (active_par_diff, injury_adj_pts)
-    # Passing full games_df allows prior-season playoffs (< d) to inform player BPM
-    pi_df = compute_pit_player_impact(
-        games_df,
-        player_box_df,
-        config=player_config,
-        target_season_type=2,
-    )
+    if pi_df is None:
+        pi_df = compute_pit_player_impact(
+            games_df,
+            player_box_df,
+            config=player_config,
+            target_season_type=2,
+        )
     pi_lookup = pi_df.set_index("game_id").to_dict(orient="index") if not pi_df.empty else {}
 
     team_slugs = sorted(
-        set(reg_games["home_team"].astype(str).unique())
-        | set(reg_games["away_team"].astype(str).unique())
+        set(ordered["home_team"].astype(str).unique())
+        | set(ordered["away_team"].astype(str).unique())
         | set(geo_map.keys())
     )
     state = _ChronologicalTeamState(team_slugs, cfg)
     records: List[Dict[str, Any]] = []
 
-    for game_date, grp in reg_games.groupby("game_date", sort=True):
+    for game_date, grp in ordered.groupby("game_date", sort=True):
         date_str = str(game_date)
         cur_date = _parse_iso_date(date_str)
         day_rows = list(grp.itertuples(index=False))
         max_season = max(int(r.season) for r in day_rows)
-
-        # Advance state to `cur_date` strictly using games < `cur_date`
         state.advance_to_date(max_season, cur_date)
 
-        # STEP 1: Emit pre-game PIT features for every game on `cur_date`
+        # STEP 1: Emit pre-game PIT features strictly for season_type == 2 (< cur_date)
         for row in day_rows:
-            gid = str(row.game_id)
-            s = int(row.season)
-            h_team = str(row.home_team)
-            a_team = str(row.away_team)
+            if int(row.season_type) != 2:
+                continue
+            gid, s = str(row.game_id), int(row.season)
+            h_team, a_team = str(row.home_team), str(row.away_team)
             is_neutral = bool(row.is_neutral)
 
             hs = state.team_snapshot(h_team, cur_date)
             as_ = state.team_snapshot(a_team, cur_date)
 
             rest_diff = float(max(-3, min(3, hs["rest_days"] - as_["rest_days"])))
-            h_b2b = bool(hs["is_b2b"])
-            a_b2b = bool(as_["is_b2b"])
+            h_b2b, a_b2b = bool(hs["is_b2b"]), bool(as_["is_b2b"])
             b2b_diff = (1.0 if h_b2b else 0.0) - (1.0 if a_b2b else 0.0)
 
             if is_neutral:
                 travel_miles, tz_delta, altitude_shock = 0.0, 0.0, 0.0
             else:
-                # Use away team's previous game arena when on a road trip (rest <= 2 days),
-                # else away team's home arena (aligned with api/shared/storage.py).
                 away_origin = (
                     as_["last_venue"]
                     if (as_["rest_days"] <= 2 and as_["last_venue"] is not None)
@@ -647,19 +535,14 @@ def build_regseason_pit_features(
             )
 
             pi = pi_lookup.get(gid, {})
-            active_par_diff = float(pi.get("active_par_diff", 0.0))
-            injury_adj_pts = float(pi.get("injury_adj_pts", 0.0))
-            home_active_par = float(pi.get("home_active_par", 0.0))
-            away_active_par = float(pi.get("away_active_par", 0.0))
-            home_missing_par = float(pi.get("home_missing_par", 0.0))
-            away_missing_par = float(pi.get("away_missing_par", 0.0))
+            min_gp = min(int(hs["gp"]), int(as_["gp"]))
+            prior_net_diff = float(hs["prior_net"] - as_["prior_net"])
+            early_prior_net_diff = math.exp(-float(min_gp) / cfg.early_prior_decay_gp) * prior_net_diff
 
-            # Strictly PIT Benchmark 1: FiveThirtyEight Margin Elo
             elo_diff = hs["elo"] - as_["elo"]
             elo_eff = elo_diff + (0.0 if is_neutral else cfg.elo_hca)
             elo_prob_home = 1.0 / (1.0 + 10.0 ** (-elo_eff / 400.0))
 
-            # Strictly PIT Benchmark 2: Raw Net-Rating + static HCA
             raw_net_diff = hs["raw_net"] - as_["raw_net"]
             raw_spread = raw_net_diff + (0.0 if is_neutral else cfg.raw_net_hca_pts)
             net_rtg_prob_home = 0.5 * (1.0 + math.erf(raw_spread / (cfg.raw_net_sigma * math.sqrt(2.0))))
@@ -674,14 +557,29 @@ def build_regseason_pit_features(
                     "is_neutral": is_neutral,
                     "home_win": int(row.home_win),
                     "margin_home": float(row.margin_home),
-                    # Canonical features aligned with api/shared/inference_service.py
+                    # Core dual-horizon Ridge + asymmetric defensive 3P% luck regression
                     "adj_net_diff": hs["adj_net"] - as_["adj_net"],
                     "adj_ortg_diff": hs["adj_ortg"] - as_["adj_ortg"],
                     "adj_drtg_diff": hs["adj_drtg"] - as_["adj_drtg"],
+                    "adj_drtg_raw_diff": hs["adj_drtg_raw"] - as_["adj_drtg_raw"],
+                    "def_3opp_luck_slow": hs["def_3opp_luck_slow"] - as_["def_3opp_luck_slow"],
+                    "fast_net_diff": hs["fast_net"] - as_["fast_net"],
+                    "fast_net_delta_diff": hs["fast_net_delta"] - as_["fast_net_delta"],
+                    "fast_ortg_delta": hs["fast_ortg_delta"] - as_["fast_ortg_delta"],
+                    "fast_drtg_3opp_delta": hs["fast_drtg_3opp_delta"] - as_["fast_drtg_3opp_delta"],
+                    "fast_def_3luck_delta": hs["fast_def_3luck_delta"] - as_["fast_def_3luck_delta"],
                     "pace_diff": hs["pace"] - as_["pace"],
                     "last10_net_diff": hs["last10_net"] - as_["last10_net"],
-                    "active_par_diff": active_par_diff,
-                    "injury_adj_pts": injury_adj_pts,
+                    # Upgraded Bayesian Joint-RAPM / PAR features
+                    "active_par_diff": float(pi.get("active_par_diff", 0.0)),
+                    "injury_adj_pts": float(pi.get("injury_adj_pts", 0.0)),
+                    "roster_par_net_diff": float(pi.get("roster_par_net_diff", 0.0)),
+                    "lineup_med_diff": float(pi.get("lineup_med_diff", 0.0)),
+                    "lineup_upgrade_diff": float(pi.get("lineup_upgrade_diff", 0.0)),
+                    "top3_par_diff": float(pi.get("top3_par_diff", 0.0)),
+                    "top2_par_diff": float(pi.get("top2_par_diff", 0.0)),
+                    "best_par_diff": float(pi.get("best_par_diff", 0.0)),
+                    # Schedule, record, travel, tanking & GP-gated early prior
                     "win_pct_diff": hs["win_pct"] - as_["win_pct"],
                     "rest_diff": rest_diff,
                     "b2b_diff": b2b_diff,
@@ -691,17 +589,21 @@ def build_regseason_pit_features(
                     "travel_miles": travel_miles,
                     "tz_delta": tz_delta,
                     "altitude_shock": altitude_shock,
+                    "tank_diff": hs["tank_flag"] - as_["tank_flag"],
+                    "prior_net_diff": prior_net_diff,
+                    "early_prior_net_diff": early_prior_net_diff,
                     "is_home": 0.0 if is_neutral else 1.0,
-                    # Diagnostics (Four Factors, schedule density, tanking, PAR levels)
+                    # Diagnostics & metadata
                     "home_gp": hs["gp"],
                     "away_gp": as_["gp"],
+                    "min_gp": min_gp,
                     "season_progress": min(1.0, float(hs["gp"] + as_["gp"]) / 164.0),
                     "home_adj_net": hs["adj_net"],
                     "away_adj_net": as_["adj_net"],
-                    "home_active_par": home_active_par,
-                    "away_active_par": away_active_par,
-                    "home_missing_par": home_missing_par,
-                    "away_missing_par": away_missing_par,
+                    "home_active_par": float(pi.get("home_active_par", 0.0)),
+                    "away_active_par": float(pi.get("away_active_par", 0.0)),
+                    "home_missing_par": float(pi.get("home_missing_par", 0.0)),
+                    "away_missing_par": float(pi.get("away_missing_par", 0.0)),
                     "efg_diff": hs["efg"] - as_["efg"],
                     "tov_diff": hs["tov"] - as_["tov"],
                     "orb_diff": hs["orb"] - as_["orb"],
@@ -711,7 +613,6 @@ def build_regseason_pit_features(
                     "opp_orb_diff": hs["opp_orb"] - as_["opp_orb"],
                     "opp_ftr_diff": hs["opp_ftr"] - as_["opp_ftr"],
                     "three_in_four_diff": (1.0 if hs["is_3in4"] else 0.0) - (1.0 if as_["is_3in4"] else 0.0),
-                    "tank_diff": hs["tank_flag"] - as_["tank_flag"],
                     # Strictly PIT benchmark baselines
                     "elo_diff": elo_diff,
                     "elo_prob_home": elo_prob_home,
@@ -724,3 +625,107 @@ def build_regseason_pit_features(
         state.ingest_date_games(cur_date, day_rows)
 
     return pd.DataFrame(records)
+
+
+def export_latest_team_v2_snapshot(
+    games_df: pd.DataFrame,
+    player_box_df: pd.DataFrame,
+    season: int,
+    *,
+    as_of_date: Optional[str] = None,
+    injuries_by_team: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+    geo: Optional[Dict[str, Dict[str, Any]]] = None,
+    config: Optional[PITFeatureConfig] = None,
+    player_config: Optional[PlayerImpactConfig] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """Export exact live per-team v2 scalar snapshot so live serving matches training bit-for-bit."""
+    cfg = config or PITFeatureConfig()
+    geo_map = geo if geo is not None else load_arenas_geo()
+
+    if as_of_date is not None:
+        g_sub = games_df[games_df["game_date"].astype(str) < str(as_of_date)].copy()
+        p_sub = player_box_df[player_box_df["game_date"].astype(str) < str(as_of_date)].copy()
+    else:
+        g_sub, p_sub = games_df, player_box_df
+
+    st_keep = [2, 3] if cfg.include_prior_playoffs else [2]
+    ordered = (
+        g_sub[g_sub["season_type"].isin(st_keep)]
+        .sort_values(["game_date", "game_id"])
+        .reset_index(drop=True)
+    )
+    team_slugs = sorted(
+        set(ordered["home_team"].astype(str).unique())
+        | set(ordered["away_team"].astype(str).unique())
+        | set(geo_map.keys())
+    )
+    state = _ChronologicalTeamState(team_slugs, cfg)
+    last_d: Optional[date] = None
+    for game_date, grp in ordered.groupby("game_date", sort=True):
+        cur_d = _parse_iso_date(str(game_date))
+        day_rows = list(grp.itertuples(index=False))
+        state.advance_to_date(max(int(r.season) for r in day_rows), cur_d)
+        state.ingest_date_games(cur_d, day_rows)
+        last_d = cur_d
+
+    target_d = _parse_iso_date(as_of_date) if as_of_date is not None else (last_d or date.today())
+    state.advance_to_date(season, target_d)
+
+    par_map = export_latest_team_par_features(
+        games_df,
+        player_box_df,
+        season,
+        config=player_config,
+        as_of_date=as_of_date,
+        injuries_by_team=injuries_by_team,
+    )
+
+    out: Dict[str, Dict[str, Any]] = {}
+    for tid in team_slugs:
+        ts = state.team_snapshot(tid, target_d)
+        ps = par_map.get(tid, {})
+        roster = ps.get("roster", [])
+        top8 = [p for p in roster if int(p.get("gp", 0)) >= 3][:8]
+        if top8:
+            top8_bpm_sum = sum(
+                float(p["bpm_pit"]) * min(40.0, max(12.0, float(p["mpg"]))) / 48.0 for p in top8
+            )
+            playoff_top8_net = 0.65 * ts["adj_net"] + 0.35 * (top8_bpm_sum * 2.2)
+        else:
+            playoff_top8_net = ts["adj_net"] * 0.92
+
+        out[tid] = {
+            "adj_ortg": round(ts["adj_ortg"], 4),
+            "adj_drtg": round(ts["adj_drtg"], 4),
+            "adj_net": round(ts["adj_net"], 4),
+            "adj_drtg_raw": round(ts["adj_drtg_raw"], 4),
+            "def_3opp_luck_slow": round(ts["def_3opp_luck_slow"], 4),
+            "fast_net": round(ts["fast_net"], 4),
+            "fast_net_delta": round(ts["fast_net_delta"], 4),
+            "fast_ortg_delta": round(ts["fast_ortg_delta"], 4),
+            "fast_drtg_3opp_delta": round(ts["fast_drtg_3opp_delta"], 4),
+            "fast_def_3luck_delta": round(ts["fast_def_3luck_delta"], 4),
+            "pace": round(ts["pace"], 4),
+            "last10_net": round(ts["last10_net"], 4),
+            "prior_net": round(ts["prior_net"], 4),
+            "roster_par_net": float(ps.get("roster_par_net", 0.0)),
+            "lineup_med_net": float(ps.get("lineup_med_net", 0.0)),
+            "lineup_fast_net": float(ps.get("lineup_fast_net", 0.0)),
+            "lineup_slow_net": float(ps.get("lineup_slow_net", 0.0)),
+            "lineup_upgrade": float(ps.get("lineup_upgrade", 0.0)),
+            "active_par": float(ps.get("active_par", 0.0)),
+            "missing_par": float(ps.get("missing_par", 0.0)),
+            "top3_par": float(ps.get("top3_par", 0.0)),
+            "top2_par": float(ps.get("top2_par", 0.0)),
+            "best_par": float(ps.get("best_par", 0.0)),
+            "playoff_top8_net": round(playoff_top8_net, 4),
+            "tank_flag": float(ts["tank_flag"]),
+            "gp": int(ts["gp"]),
+            "wins": int(ts["wins"]),
+            "losses": int(ts["losses"]),
+            "win_pct": round(ts["win_pct"], 6),
+            "prior_win_pct": round(ts["prior_win_pct"], 6),
+            "pre_3p_pct": round(ts["pre_3p_pct"], 4),
+            "roster": roster,
+        }
+    return out

@@ -2,10 +2,10 @@
   "schema_version": 1,
   "season": 2027,
   "as_of_date": "2026-12-20",
-  "updated_at": "2026-12-20T01:21:41.185557Z",
+  "updated_at": "2026-12-20T03:26:00.540132Z",
   "source": "espn_nba_injuries",
   "team_count": 30,
-  "total_injuries": 116,
+  "total_injuries": 117,
   "teams": {
     "atl": [
       {
@@ -433,10 +433,10 @@
         "position": "G",
         "injury_status": "Questionable",
         "raw_status": "Day-To-Day",
-        "injury_note": "Smith is in the starting lineup for Thursday's game against Portland.",
+        "injury_note": "Smith (shoulder) is listed as questionable for Sunday's game against the Clippers.",
         "body_part": "Right Shoulder Strain",
         "return_date": "2026-12-20",
-        "updated_at": "2026-12-20T01:07Z"
+        "updated_at": "2026-12-20T01:08Z"
       },
       {
         "player_id": "5157066",
@@ -489,40 +489,16 @@
     ],
     "lac": [
       {
-        "player_id": "4431690",
-        "name": "Zeke Nnaji",
+        "player_id": "5108024",
+        "name": "Yanic Konan Niederhauser",
         "team_id": "lac",
-        "position": "F",
+        "position": "C",
         "injury_status": "Out",
-        "raw_status": "Day-To-Day",
-        "injury_note": "Nnaji is out for Friday's game against the Heat, per Tomer Azarly of ClutchPoints.com.",
-        "body_part": "Not Injury Related",
+        "raw_status": "Out",
+        "injury_note": "Niederhauser (toe) is listed as questionable for Sunday's game against the Pacers.",
+        "body_part": "Right Toe",
         "return_date": "2026-12-20",
-        "updated_at": "2026-12-19T05:11Z"
-      },
-      {
-        "player_id": "3064290",
-        "name": "Aaron Gordon",
-        "team_id": "lac",
-        "position": "F",
-        "injury_status": "Questionable",
-        "raw_status": "Day-To-Day",
-        "injury_note": "Gordon, who will not suit up for Friday's game in Miami, is planning to make his Los Angeles debut Sunday against the Pacers, Tomer Azarly of ClutchPoints.com reports.",
-        "body_part": "Not Injury Related",
-        "return_date": "2026-12-20",
-        "updated_at": "2026-12-19T05:11Z"
-      },
-      {
-        "player_id": "3913176",
-        "name": "Brandon Ingram",
-        "team_id": "lac",
-        "position": "F",
-        "injury_status": "Questionable",
-        "raw_status": "Day-To-Day",
-        "injury_note": "Ingram won't return to Friday's game against the Heat after suffering a head contusion, Tomer Azarly of ClutchPoints.com reports.",
-        "body_part": "Head Bruise",
-        "return_date": "2026-12-20",
-        "updated_at": "2026-12-19T03:00Z"
+        "updated_at": "2026-12-20T01:43Z"
       },
       {
         "player_id": "4432170",
@@ -531,10 +507,34 @@
         "position": "F",
         "injury_status": "Questionable",
         "raw_status": "Day-To-Day",
-        "injury_note": "Jackson won't return to Friday's game against the Heat due to a head contusion, Tomer Azarly of ClutchPoints.com reports.",
+        "injury_note": "Jackson (head) is listed as questionable for Sunday's game against the Pacers.",
         "body_part": "Head Bruise",
         "return_date": "2026-12-20",
-        "updated_at": "2026-12-19T02:03Z"
+        "updated_at": "2026-12-20T01:36Z"
+      },
+      {
+        "player_id": "3913176",
+        "name": "Brandon Ingram",
+        "team_id": "lac",
+        "position": "F",
+        "injury_status": "Questionable",
+        "raw_status": "Day-To-Day",
+        "injury_note": "Ingram (head) is questionable for Sunday's game against the Pacers.",
+        "body_part": "Head Bruise",
+        "return_date": "2026-12-20",
+        "updated_at": "2026-12-20T01:29Z"
+      },
+      {
+        "player_id": "3064290",
+        "name": "Aaron Gordon",
+        "team_id": "lac",
+        "position": "F",
+        "injury_status": "Out",
+        "raw_status": "Out",
+        "injury_note": "Gordon (reconditioning) is out for Sunday's game against the Pacers.",
+        "body_part": "Not Injury Related",
+        "return_date": "2026-12-21",
+        "updated_at": "2026-12-20T01:25Z"
       },
       {
         "player_id": "6580",
@@ -1023,6 +1023,18 @@
     ],
     "orl": [
       {
+        "player_id": "4348700",
+        "name": "Goga Bitadze",
+        "team_id": "orl",
+        "position": "C",
+        "injury_status": "Out",
+        "raw_status": "Out",
+        "injury_note": "Bitadze exited Saturday's 99-91 loss to the Hawks with a left shoulder strain and did not return, finishing with four points (2-2 FG), 12 rebounds, one assist and two turnovers in 23 minutes.",
+        "body_part": "Left Shoulder",
+        "return_date": "2026-12-21",
+        "updated_at": "2026-12-20T02:47Z"
+      },
+      {
         "player_id": "5214637",
         "name": "Noah Penda",
         "team_id": "orl",
@@ -1120,7 +1132,7 @@
         "injury_note": "Kennard (back) is questionable to play Sunday against the Grizzlies.",
         "body_part": "Back Sprain",
         "return_date": "2026-12-20",
-        "updated_at": "2026-12-20T01:07Z"
+        "updated_at": "2026-12-20T03:02Z"
       },
       {
         "player_id": "5041953",

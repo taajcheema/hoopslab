@@ -355,6 +355,19 @@ class LocalStorageService:
                 else float(loc.get("active_par", round(max(0.0, total_par - missing_par), 2)))
             )
 
+            eff_pars = sorted(
+                (max(0.0, p.par_pts) * (1.0 - INJURY_WEIGHTS.get(p.injury_status, 0.0)) for p in roster),
+                reverse=True,
+            )
+            default_top3 = round(sum(eff_pars[:3]), 4)
+            default_top2 = round(sum(eff_pars[:2]), 4)
+            default_best = round(eff_pars[0] if eff_pars else 0.0, 4)
+            gp_val = int(loc.get("gp", wins + losses) or (wins + losses))
+            raw_wp = wins / max(1, wins + losses)
+            prior_wp = float(loc.get("prior_win_pct", 0.5))
+            smooth_wp = float(loc.get("win_pct", (wins + 4.0 * prior_wp) / (max(0, wins + losses) + 4.0)))
+            tank_flag = float(loc.get("tank_flag", 1.0 if (gp_val >= 55 and raw_wp < 0.38) else 0.0))
+
             profiles[tid] = {
                 "team_id": tid,
                 "name": g["name"],
@@ -371,10 +384,27 @@ class LocalStorageService:
                 "tz_offset": int(g.get("tz_offset", -5)),
                 "wins": wins,
                 "losses": losses,
+                "gp": gp_val,
+                "win_pct": smooth_wp,
+                "prior_win_pct": prior_wp,
                 "conf_rank": conf_rank,
                 "adj_ortg": round(adj_ortg, 2),
                 "adj_drtg": round(adj_drtg, 2),
                 "adj_net": round(adj_net, 2),
+                "def_3opp_luck_slow": float(loc.get("def_3opp_luck_slow", 0.0)),
+                "fast_net": float(loc.get("fast_net", last10)),
+                "fast_drtg_3opp_delta": float(loc.get("fast_drtg_3opp_delta", 0.0)),
+                "fast_def_3luck_delta": float(loc.get("fast_def_3luck_delta", 0.0)),
+                "prior_net": float(loc.get("prior_net", adj_net * 0.5)),
+                "roster_par_net": float(loc.get("roster_par_net", adj_net)),
+                "lineup_med_net": float(loc.get("lineup_med_net", adj_net)),
+                "lineup_fast_net": float(loc.get("lineup_fast_net", adj_net)),
+                "lineup_slow_net": float(loc.get("lineup_slow_net", adj_net)),
+                "lineup_upgrade": float(loc.get("lineup_upgrade", 0.0)),
+                "top3_par": float(loc.get("top3_par", default_top3)),
+                "top2_par": float(loc.get("top2_par", default_top2)),
+                "best_par": float(loc.get("best_par", default_best)),
+                "tank_flag": tank_flag,
                 "pace": round(pace, 2),
                 "playoff_top8_net": round(top8, 2),
                 "active_par": round(active_par, 2),
@@ -452,25 +482,30 @@ class LocalStorageService:
 
     def load_model_artifact(self, kind: str) -> Optional[ModelArtifact]:
         """Load and validate a pure-JSON ModelArtifact ('regseason'|'playoffs'|'live_48m')."""
-        defaults = {"regseason": "regseason_v1.json", "playoffs": "playoffs_v1.json", "live_48m": "live_48m_v1.json"}
+        fallbacks = {
+            "regseason": ("regseason_v2.json", "regseason_v1.json"),
+            "playoffs": ("playoffs_v2.json", "playoffs_v1.json"),
+            "live_48m": ("live_48m_v2.json", "live_48m_v1.json"),
+        }
         manifest = self.get_model_manifest()
         cand = manifest.get("models", {}).get(kind) if isinstance(manifest.get("models"), dict) else None
-        rel = (cand.get("path") or cand.get("file")) if isinstance(cand, dict) else (cand if isinstance(cand, str) else defaults.get(kind))
-        if not rel:
-            return None
-
-        path = Path(rel)
-        if not path.is_absolute():
-            path = (self.models_dir / rel) if (self.models_dir / rel).is_file() else (self.root / rel)
-
-        raw = self._cache.load(path, _read_json)
-        if not isinstance(raw, dict):
-            return None
-        try:
-            return ModelArtifact.model_validate(raw)
-        except Exception as exc:
-            logger.warning("Failed to validate ModelArtifact %s: %s", path.name, exc)
-            return None
+        rel = (cand.get("path") or cand.get("file")) if isinstance(cand, dict) else (cand if isinstance(cand, str) else None)
+        candidates: List[str] = [rel] if rel else []
+        for fb in fallbacks.get(kind, ()):
+            if fb not in candidates:
+                candidates.append(fb)
+        for item in candidates:
+            path = Path(item)
+            if not path.is_absolute():
+                path = (self.models_dir / item) if (self.models_dir / item).is_file() else (self.root / item)
+            raw = self._cache.load(path, _read_json)
+            if not isinstance(raw, dict):
+                continue
+            try:
+                return ModelArtifact.model_validate(raw)
+            except Exception as exc:
+                logger.warning("Failed to validate ModelArtifact %s: %s", path.name, exc)
+        return None
 
     def get_kalshi_games_snapshot(self) -> List[Dict[str, Any]]:
         raw = self._cache.load(self.snapshots_dir / "latest_kalshi_games.json", _read_json)

@@ -6,12 +6,23 @@
     "neutral_antisymmetric": true,
     "pure_json_runtime": true,
     "models_loaded": true,
-    "separate_playoff_model": true
+    "separate_playoff_model": true,
+    "v2_hillclimb_promoted": true
   },
   "regseason_holdout_2026": [
     {
+      "key": "regseason_v2",
+      "label": "HoopsLab RegSeason v2 (logit)",
+      "is_benchmark": false,
+      "n_games": 1231,
+      "accuracy_pct": 69.54,
+      "log_loss": 0.5826,
+      "brier": 0.2,
+      "delta_ll_vs_bench": -0.0172
+    },
+    {
       "key": "regseason_v1",
-      "label": "HoopsLab RegSeason v1 (t20)",
+      "label": "HoopsLab RegSeason v1 (Frozen)",
       "is_benchmark": false,
       "n_games": 1231,
       "accuracy_pct": 68.56,
@@ -20,24 +31,24 @@
       "delta_ll_vs_bench": -0.0132
     },
     {
-      "key": "lgbm_reference",
-      "label": "Swap-Avg LightGBM Reference",
-      "is_benchmark": false,
-      "n_games": 1231,
-      "accuracy_pct": 69.05,
-      "log_loss": 0.5901,
-      "brier": 0.2024,
-      "delta_ll_vs_bench": -0.0097
+      "key": "vegas_closing",
+      "label": "Vegas Closing Spread (Benchmark)",
+      "is_benchmark": true,
+      "n_games": 1230,
+      "accuracy_pct": 69.35,
+      "log_loss": 0.5716,
+      "brier": 0.1952,
+      "delta_ll_vs_bench": -0.0282
     },
     {
       "key": "net_rtg_baseline",
       "label": "PIT Raw Net-Rating Baseline",
       "is_benchmark": true,
       "n_games": 1231,
-      "accuracy_pct": 69.46,
-      "log_loss": 0.5978,
+      "accuracy_pct": 68.81,
+      "log_loss": 0.5976,
       "brier": 0.2047,
-      "delta_ll_vs_bench": -0.002
+      "delta_ll_vs_bench": -0.0022
     },
     {
       "key": "elo_baseline",
@@ -52,23 +63,43 @@
   ],
   "playoffs_holdout_2026": [
     {
+      "key": "playoffs_v2",
+      "label": "HoopsLab Playoffs v2 (Bayesian + Top-2 + Series)",
+      "is_benchmark": false,
+      "n_games": 91,
+      "accuracy_pct": 59.34,
+      "log_loss": 0.6683,
+      "brier": 0.2378,
+      "delta_ll_vs_bench": 0.0207
+    },
+    {
       "key": "playoffs_v1",
-      "label": "HoopsLab Playoffs v1 (Top-8 + Series)",
+      "label": "HoopsLab Playoffs v1 (Baseline)",
       "is_benchmark": false,
       "n_games": 91,
       "accuracy_pct": 61.54,
       "log_loss": 0.6407,
       "brier": 0.224,
-      "delta_ll_vs_bench": -0.002
+      "delta_ll_vs_bench": -0.0069
+    },
+    {
+      "key": "baseline_vegas_oot",
+      "label": "Vegas Closing Spread (OOT)",
+      "is_benchmark": true,
+      "n_games": 91,
+      "accuracy_pct": 58.24,
+      "log_loss": 0.6603,
+      "brier": 0.2354,
+      "delta_ll_vs_bench": null
     },
     {
       "key": "baseline_regseason_net",
       "label": "RegSeason Net-Rating Baseline",
       "is_benchmark": true,
       "n_games": 91,
-      "accuracy_pct": 64.84,
-      "log_loss": 0.6427,
-      "brier": 0.2255,
+      "accuracy_pct": 62.64,
+      "log_loss": 0.6476,
+      "brier": 0.2271,
       "delta_ll_vs_bench": null
     },
     {
@@ -76,48 +107,78 @@
       "label": "Seed / Margin Elo Baseline",
       "is_benchmark": true,
       "n_games": 91,
-      "accuracy_pct": 63.74,
-      "log_loss": 0.6525,
-      "brier": 0.2289,
+      "accuracy_pct": 62.64,
+      "log_loss": 0.6559,
+      "brier": 0.2297,
       "delta_ll_vs_bench": null
     }
   ],
   "playoffs_pooled": [
     {
-      "key": "playoffs_v1_pooled",
-      "label": "HoopsLab Playoffs v1 (2024-2026 OOT)",
+      "key": "playoffs_v2_pooled",
+      "label": "HoopsLab Playoffs v2 (2019-2026 OOT, n=703)",
       "is_benchmark": false,
-      "n_games": 269,
-      "accuracy_pct": 63.94,
-      "log_loss": 0.6407,
-      "brier": 0.2234,
-      "delta_ll_vs_bench": -0.005
+      "n_games": 703,
+      "accuracy_pct": 65.15,
+      "log_loss": 0.6371,
+      "brier": 0.2223,
+      "delta_ll_vs_bench": -0.0123
+    },
+    {
+      "key": "playoffs_v1_pooled",
+      "label": "HoopsLab Playoffs v1 (2019-2026 OOT)",
+      "is_benchmark": false,
+      "n_games": 703,
+      "accuracy_pct": 63.3,
+      "log_loss": 0.6384,
+      "brier": 0.2227,
+      "delta_ll_vs_bench": -0.011
+    },
+    {
+      "key": "baseline_vegas_oot_pooled",
+      "label": "Vegas Closing Spread (OOT)",
+      "is_benchmark": true,
+      "n_games": 703,
+      "accuracy_pct": 63.87,
+      "log_loss": 0.6409,
+      "brier": 0.2247,
+      "delta_ll_vs_bench": null
     },
     {
       "key": "baseline_regseason_net_pooled",
       "label": "RegSeason Net-Rating Baseline",
       "is_benchmark": true,
-      "n_games": 269,
-      "accuracy_pct": 65.06,
-      "log_loss": 0.6457,
-      "brier": 0.2268,
+      "n_games": 703,
+      "accuracy_pct": 65.01,
+      "log_loss": 0.6494,
+      "brier": 0.2284,
       "delta_ll_vs_bench": null
     },
     {
       "key": "baseline_elo_pooled",
       "label": "Seed / Margin Elo Baseline",
       "is_benchmark": true,
-      "n_games": 269,
-      "accuracy_pct": 62.08,
-      "log_loss": 0.6478,
-      "brier": 0.2274,
+      "n_games": 703,
+      "accuracy_pct": 62.3,
+      "log_loss": 0.6549,
+      "brier": 0.2309,
       "delta_ll_vs_bench": null
     }
   ],
   "forward_2027_oos": [
     {
+      "key": "regseason_v2",
+      "label": "HoopsLab RegSeason v2 (logit)",
+      "is_benchmark": false,
+      "n_games": 411,
+      "accuracy_pct": 66.42,
+      "log_loss": 0.6197,
+      "brier": 0.2155,
+      "delta_ll_vs_bench": -0.0317
+    },
+    {
       "key": "regseason_v1",
-      "label": "HoopsLab RegSeason v1 (t20)",
+      "label": "HoopsLab RegSeason v1 (Frozen)",
       "is_benchmark": false,
       "n_games": 411,
       "accuracy_pct": 66.18,
@@ -126,24 +187,24 @@
       "delta_ll_vs_bench": -0.0304
     },
     {
-      "key": "lgbm_reference",
-      "label": "Swap-Avg LightGBM Reference",
-      "is_benchmark": false,
+      "key": "vegas_closing",
+      "label": "Vegas Closing Spread (Benchmark)",
+      "is_benchmark": true,
       "n_games": 411,
       "accuracy_pct": 65.94,
-      "log_loss": 0.624,
-      "brier": 0.2164,
-      "delta_ll_vs_bench": -0.0274
+      "log_loss": 0.6062,
+      "brier": 0.2101,
+      "delta_ll_vs_bench": -0.0452
     },
     {
       "key": "net_rtg_baseline",
       "label": "PIT Raw Net-Rating Baseline",
       "is_benchmark": true,
       "n_games": 411,
-      "accuracy_pct": 64.23,
-      "log_loss": 0.64,
-      "brier": 0.2237,
-      "delta_ll_vs_bench": -0.0114
+      "accuracy_pct": 63.99,
+      "log_loss": 0.6417,
+      "brier": 0.2247,
+      "delta_ll_vs_bench": -0.0097
     },
     {
       "key": "elo_baseline",
@@ -158,8 +219,18 @@
   ],
   "live_48m_holdout_2026": [
     {
+      "key": "live_48m_v2",
+      "label": "HoopsLab Live 48m v2 (PowOU, 6,605 ckpts)",
+      "is_benchmark": false,
+      "n_games": 1321,
+      "accuracy_pct": 82.12,
+      "log_loss": 0.3605,
+      "brier": 0.1194,
+      "delta_ll_vs_bench": -0.0281
+    },
+    {
       "key": "live_48m_v1",
-      "label": "HoopsLab Live 48m v1 (6,605 ckpts)",
+      "label": "HoopsLab Live 48m v1 (Baseline)",
       "is_benchmark": false,
       "n_games": 1321,
       "accuracy_pct": 82.2,
@@ -168,24 +239,24 @@
       "delta_ll_vs_bench": -0.0261
     },
     {
-      "key": "brownian_tuned",
-      "label": "Tuned-Sigma Brownian Baseline",
+      "key": "brownian_tuned_14_8",
+      "label": "Tuned-Sigma Brownian (sigma=14.8)",
       "is_benchmark": true,
       "n_games": 1321,
       "accuracy_pct": 81.65,
       "log_loss": 0.3709,
       "brier": 0.1224,
-      "delta_ll_vs_bench": null
+      "delta_ll_vs_bench": -0.0177
     },
     {
       "key": "brownian_baseline",
-      "label": "Pure Brownian Baseline (sigma=12.8)",
+      "label": "Pure Brownian Baseline (sigma=12.2)",
       "is_benchmark": true,
       "n_games": 1321,
       "accuracy_pct": 81.65,
       "log_loss": 0.3886,
       "brier": 0.1252,
-      "delta_ll_vs_bench": null
+      "delta_ll_vs_bench": 0.0
     }
   ]
 }
