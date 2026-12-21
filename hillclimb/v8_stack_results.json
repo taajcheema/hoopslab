@@ -1,0 +1,6454 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-21T00:48:55.850201Z",
+  "elapsed_sec": 21.23,
+  "locked_config": {
+    "estimator": "E2_huber",
+    "simplex_weights": {
+      "E1_ridge": 0.0,
+      "E2_huber": 1.0,
+      "E3_logreg": 0.0
+    },
+    "ridge_alpha": 200.0,
+    "huber_eps": 2.0,
+    "huber_alpha": 10.0,
+    "season_decay": 0.75,
+    "recent_cal_yrs": 4,
+    "link": "logit",
+    "n_features": 39,
+    "features": [
+      "non_gt_adj_ortg_diff",
+      "adj_zreg_drtg_diff",
+      "def_3opp_luck_slow",
+      "fast_drtg_3opp_delta",
+      "fast_def_3luck_delta",
+      "win_pct_diff",
+      "rest_diff",
+      "altitude_shock",
+      "tank_diff",
+      "early_prior_net_diff",
+      "active_par_diff",
+      "injury_adj_pts",
+      "roster_par_net_diff",
+      "lineup_med_diff",
+      "top3_par_diff",
+      "three_vol_collision_diff",
+      "rim_collision_ctr_diff",
+      "stint_lineup_orapm_diff",
+      "stint_rapm_upgrade_diff",
+      "stint_top2_rapm_diff",
+      "prior_cont_played_diff",
+      "cont_early_prior_diff",
+      "dn_vol_diff",
+      "rest_bounceback_par_diff",
+      "multi_star_nl_conf_diff",
+      "b2b_ot_fatigue_diff",
+      "b2b_star_rest_diff",
+      "b2b_adj_missing_par_diff",
+      "nat_tv_hca",
+      "roster_true_ft_skill_diff",
+      "repl_savings_shrunk_damped_diff",
+      "team_repl_o_diff",
+      "darko_lineup_upgrade_diff",
+      "clinched_seed_lock_diff",
+      "playin_cutline_urgency_diff",
+      "both_meaningless_net_diff",
+      "churn_adj_drtg_diff",
+      "departed_darko_70d_diff",
+      "west_to_east_tz_jetlag"
+    ],
+    "added_v8_features": [
+      "clinched_seed_lock_diff",
+      "playin_cutline_urgency_diff",
+      "both_meaningless_net_diff",
+      "churn_adj_drtg_diff",
+      "departed_darko_70d_diff",
+      "west_to_east_tz_jetlag"
+    ],
+    "rejected_v8_candidates": [
+      "bench_gap_inj_b2b_diff"
+    ]
+  },
+  "artifacts": {
+    "regseason_v8": {
+      "promoted": true,
+      "path": "data/models/regseason_v8.json",
+      "kind": "nba_regseason_v7",
+      "model_family": "nba_regseason_v8",
+      "version": "8.0.0",
+      "sha256": "7454b1bf77a9c20cf39cf682a379f82a43c4186f26417a57e9a7b456c8be3d31",
+      "sigma_linear_sha256": "7c28a40b2ea3a752a0f76ef653d9e83af801801501c358f59e16c5b05ca7cd6b",
+      "parity_2027_max_prob_err": 7.038363986078267e-08,
+      "parity_2027_max_spread_err": 1.893838573518991e-06
+    },
+    "oof_v8_preds": {
+      "path": "data/raw/oof_v8_preds.parquet",
+      "rows": 7644,
+      "n_cols": 82,
+      "seasons": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026,
+        2027
+      ]
+    }
+  },
+  "integrity": {
+    "selection_strictly_2021_2025_cv": true,
+    "market_spreads_excluded_from_v8": true,
+    "promotion_gate_passed": true,
+    "neutral_antisymmetry": {
+      "v8_max_prob_sym_err": 2.220446049250313e-16,
+      "v8_max_spread_sym_err": 0.0,
+      "v8_max_logit_sym_err": 0.0,
+      "v8_max_sigma_sym_err": 0.0
+    },
+    "neutral_antisymmetry_passed": true,
+    "pure_json_subprocess_isolation": {
+      "passed": true,
+      "banned_imports_count": 0
+    }
+  },
+  "stage1a_solo_adds_cv_2021_2025": [
+    {
+      "name": "v7_base_33f",
+      "n_features": 33,
+      "n_games": 6002.0,
+      "log_loss": 0.605415,
+      "brier": 0.209152,
+      "accuracy": 0.672776,
+      "accuracy_pct": 67.278,
+      "ece": 0.01107,
+      "margin_mae": 10.5764,
+      "margin_rmse": 13.5357,
+      "roc_auc": 0.725917,
+      "games_correct": 4038,
+      "games_total": 6002,
+      "delta_games_vs_v7": 0,
+      "delta_ll_bps_vs_v7": 0.0,
+      "delta_brier_bps_vs_v7": 0.0,
+      "delta_mae_vs_v7": 0.0,
+      "delta_rmse_vs_v7": 0.0,
+      "flips_vs_v7": {
+        "wins": 0,
+        "losses": 0,
+        "total": 0,
+        "win_pct": null,
+        "net_games": 0
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "0/5",
+      "mae_seasons_won_vs_v7": "0/5",
+      "locked_simplex_weights": [
+        0.498,
+        0.502
+      ]
+    },
+    {
+      "name": "v8a_clinched_seed_lock",
+      "n_features": 34,
+      "n_games": 6002.0,
+      "log_loss": 0.604578,
+      "brier": 0.20884,
+      "accuracy": 0.673442,
+      "accuracy_pct": 67.344,
+      "ece": 0.010591,
+      "margin_mae": 10.5679,
+      "margin_rmse": 13.5227,
+      "roc_auc": 0.7269,
+      "games_correct": 4042,
+      "games_total": 6002,
+      "delta_games_vs_v7": 4,
+      "delta_ll_bps_vs_v7": -8.37,
+      "delta_brier_bps_vs_v7": -3.12,
+      "delta_mae_vs_v7": -0.0085,
+      "delta_rmse_vs_v7": -0.013,
+      "flips_vs_v7": {
+        "wins": 15,
+        "losses": 11,
+        "total": 26,
+        "win_pct": 57.69,
+        "net_games": 4
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4974,
+        0.5026
+      ]
+    },
+    {
+      "name": "v8a_playin_cutline_urgency",
+      "n_features": 34,
+      "n_games": 6002.0,
+      "log_loss": 0.604904,
+      "brier": 0.208969,
+      "accuracy": 0.672776,
+      "accuracy_pct": 67.278,
+      "ece": 0.010456,
+      "margin_mae": 10.5679,
+      "margin_rmse": 13.528,
+      "roc_auc": 0.726439,
+      "games_correct": 4038,
+      "games_total": 6002,
+      "delta_games_vs_v7": 0,
+      "delta_ll_bps_vs_v7": -5.11,
+      "delta_brier_bps_vs_v7": -1.83,
+      "delta_mae_vs_v7": -0.0085,
+      "delta_rmse_vs_v7": -0.0077,
+      "flips_vs_v7": {
+        "wins": 20,
+        "losses": 20,
+        "total": 40,
+        "win_pct": 50.0,
+        "net_games": 0
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "4/5",
+      "mae_seasons_won_vs_v7": "4/5",
+      "locked_simplex_weights": [
+        0.4986,
+        0.5014
+      ]
+    },
+    {
+      "name": "v8a_both_meaningless_net",
+      "n_features": 34,
+      "n_games": 6002.0,
+      "log_loss": 0.605051,
+      "brier": 0.209059,
+      "accuracy": 0.672609,
+      "accuracy_pct": 67.261,
+      "ece": 0.011212,
+      "margin_mae": 10.5713,
+      "margin_rmse": 13.5302,
+      "roc_auc": 0.726106,
+      "games_correct": 4037,
+      "games_total": 6002,
+      "delta_games_vs_v7": -1,
+      "delta_ll_bps_vs_v7": -3.64,
+      "delta_brier_bps_vs_v7": -0.93,
+      "delta_mae_vs_v7": -0.0051,
+      "delta_rmse_vs_v7": -0.0055,
+      "flips_vs_v7": {
+        "wins": 5,
+        "losses": 6,
+        "total": 11,
+        "win_pct": 45.45,
+        "net_games": -1
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4959,
+        0.5041
+      ]
+    },
+    {
+      "name": "v8a_bundle_3f",
+      "n_features": 36,
+      "n_games": 6002.0,
+      "log_loss": 0.604288,
+      "brier": 0.208765,
+      "accuracy": 0.673109,
+      "accuracy_pct": 67.311,
+      "ece": 0.011159,
+      "margin_mae": 10.5621,
+      "margin_rmse": 13.5188,
+      "roc_auc": 0.726986,
+      "games_correct": 4040,
+      "games_total": 6002,
+      "delta_games_vs_v7": 2,
+      "delta_ll_bps_vs_v7": -11.27,
+      "delta_brier_bps_vs_v7": -3.87,
+      "delta_mae_vs_v7": -0.0143,
+      "delta_rmse_vs_v7": -0.0169,
+      "flips_vs_v7": {
+        "wins": 22,
+        "losses": 20,
+        "total": 42,
+        "win_pct": 52.38,
+        "net_games": 2
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4969,
+        0.5031
+      ]
+    },
+    {
+      "name": "v8b_churn_drtg_replace",
+      "n_features": 33,
+      "n_games": 6002.0,
+      "log_loss": 0.604873,
+      "brier": 0.208971,
+      "accuracy": 0.671276,
+      "accuracy_pct": 67.128,
+      "ece": 0.00962,
+      "margin_mae": 10.5682,
+      "margin_rmse": 13.5254,
+      "roc_auc": 0.726442,
+      "games_correct": 4029,
+      "games_total": 6002,
+      "delta_games_vs_v7": -9,
+      "delta_ll_bps_vs_v7": -5.42,
+      "delta_brier_bps_vs_v7": -1.81,
+      "delta_mae_vs_v7": -0.0082,
+      "delta_rmse_vs_v7": -0.0103,
+      "flips_vs_v7": {
+        "wins": 31,
+        "losses": 40,
+        "total": 71,
+        "win_pct": 43.66,
+        "net_games": -9
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "4/5",
+      "mae_seasons_won_vs_v7": "4/5",
+      "locked_simplex_weights": [
+        0.4976,
+        0.5024
+      ]
+    },
+    {
+      "name": "v8b_churn_drtg_keep",
+      "n_features": 34,
+      "n_games": 6002.0,
+      "log_loss": 0.604948,
+      "brier": 0.208984,
+      "accuracy": 0.672609,
+      "accuracy_pct": 67.261,
+      "ece": 0.010814,
+      "margin_mae": 10.5701,
+      "margin_rmse": 13.5267,
+      "roc_auc": 0.726416,
+      "games_correct": 4037,
+      "games_total": 6002,
+      "delta_games_vs_v7": -1,
+      "delta_ll_bps_vs_v7": -4.67,
+      "delta_brier_bps_vs_v7": -1.68,
+      "delta_mae_vs_v7": -0.0063,
+      "delta_rmse_vs_v7": -0.009,
+      "flips_vs_v7": {
+        "wins": 25,
+        "losses": 26,
+        "total": 51,
+        "win_pct": 49.02,
+        "net_games": -1
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "4/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4972,
+        0.5028
+      ]
+    },
+    {
+      "name": "v8b_departed_darko_70d",
+      "n_features": 34,
+      "n_games": 6002.0,
+      "log_loss": 0.605164,
+      "brier": 0.209078,
+      "accuracy": 0.673109,
+      "accuracy_pct": 67.311,
+      "ece": 0.012282,
+      "margin_mae": 10.576,
+      "margin_rmse": 13.5337,
+      "roc_auc": 0.726103,
+      "games_correct": 4040,
+      "games_total": 6002,
+      "delta_games_vs_v7": 2,
+      "delta_ll_bps_vs_v7": -2.51,
+      "delta_brier_bps_vs_v7": -0.74,
+      "delta_mae_vs_v7": -0.0004,
+      "delta_rmse_vs_v7": -0.002,
+      "flips_vs_v7": {
+        "wins": 34,
+        "losses": 32,
+        "total": 66,
+        "win_pct": 51.52,
+        "net_games": 2
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "3/5",
+      "locked_simplex_weights": [
+        0.4973,
+        0.5027
+      ]
+    },
+    {
+      "name": "v8b_bundle_replace_34f",
+      "n_features": 34,
+      "n_games": 6002.0,
+      "log_loss": 0.604613,
+      "brier": 0.208884,
+      "accuracy": 0.672776,
+      "accuracy_pct": 67.278,
+      "ece": 0.012048,
+      "margin_mae": 10.5677,
+      "margin_rmse": 13.5232,
+      "roc_auc": 0.72663,
+      "games_correct": 4038,
+      "games_total": 6002,
+      "delta_games_vs_v7": 0,
+      "delta_ll_bps_vs_v7": -8.02,
+      "delta_brier_bps_vs_v7": -2.68,
+      "delta_mae_vs_v7": -0.0087,
+      "delta_rmse_vs_v7": -0.0125,
+      "flips_vs_v7": {
+        "wins": 46,
+        "losses": 46,
+        "total": 92,
+        "win_pct": 50.0,
+        "net_games": 0
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "4/5",
+      "locked_simplex_weights": [
+        0.4971,
+        0.5029
+      ]
+    },
+    {
+      "name": "v8b_bundle_keep_35f",
+      "n_features": 35,
+      "n_games": 6002.0,
+      "log_loss": 0.60469,
+      "brier": 0.208901,
+      "accuracy": 0.673942,
+      "accuracy_pct": 67.394,
+      "ece": 0.011673,
+      "margin_mae": 10.5695,
+      "margin_rmse": 13.5247,
+      "roc_auc": 0.726646,
+      "games_correct": 4045,
+      "games_total": 6002,
+      "delta_games_vs_v7": 7,
+      "delta_ll_bps_vs_v7": -7.25,
+      "delta_brier_bps_vs_v7": -2.51,
+      "delta_mae_vs_v7": -0.0069,
+      "delta_rmse_vs_v7": -0.011,
+      "flips_vs_v7": {
+        "wins": 43,
+        "losses": 36,
+        "total": 79,
+        "win_pct": 54.43,
+        "net_games": 7
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "4/5",
+      "locked_simplex_weights": [
+        0.4966,
+        0.5034
+      ]
+    },
+    {
+      "name": "v8c_bench_gap_inj_b2b_REJECTED",
+      "n_features": 34,
+      "n_games": 6002.0,
+      "log_loss": 0.60534,
+      "brier": 0.209138,
+      "accuracy": 0.669777,
+      "accuracy_pct": 66.978,
+      "ece": 0.009727,
+      "margin_mae": 10.5781,
+      "margin_rmse": 13.5367,
+      "roc_auc": 0.725961,
+      "games_correct": 4020,
+      "games_total": 6002,
+      "delta_games_vs_v7": -18,
+      "delta_ll_bps_vs_v7": -0.75,
+      "delta_brier_bps_vs_v7": -0.14,
+      "delta_mae_vs_v7": 0.0017,
+      "delta_rmse_vs_v7": 0.001,
+      "flips_vs_v7": {
+        "wins": 16,
+        "losses": 34,
+        "total": 50,
+        "win_pct": 32.0,
+        "net_games": -18
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "3/5",
+      "mae_seasons_won_vs_v7": "3/5",
+      "locked_simplex_weights": [
+        0.4971,
+        0.5029
+      ]
+    },
+    {
+      "name": "v8c_west_to_east_tz_jetlag",
+      "n_features": 34,
+      "n_games": 6002.0,
+      "log_loss": 0.605382,
+      "brier": 0.209149,
+      "accuracy": 0.673276,
+      "accuracy_pct": 67.328,
+      "ece": 0.011329,
+      "margin_mae": 10.5735,
+      "margin_rmse": 13.5309,
+      "roc_auc": 0.725924,
+      "games_correct": 4041,
+      "games_total": 6002,
+      "delta_games_vs_v7": 3,
+      "delta_ll_bps_vs_v7": -0.33,
+      "delta_brier_bps_vs_v7": -0.03,
+      "delta_mae_vs_v7": -0.0029,
+      "delta_rmse_vs_v7": -0.0048,
+      "flips_vs_v7": {
+        "wins": 18,
+        "losses": 15,
+        "total": 33,
+        "win_pct": 54.55,
+        "net_games": 3
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "3/5",
+      "mae_seasons_won_vs_v7": "3/5",
+      "locked_simplex_weights": [
+        0.4981,
+        0.5019
+      ]
+    },
+    {
+      "name": "v8c_bundle_2f",
+      "n_features": 35,
+      "n_games": 6002.0,
+      "log_loss": 0.60531,
+      "brier": 0.209137,
+      "accuracy": 0.671276,
+      "accuracy_pct": 67.128,
+      "ece": 0.009655,
+      "margin_mae": 10.5754,
+      "margin_rmse": 13.532,
+      "roc_auc": 0.725936,
+      "games_correct": 4029,
+      "games_total": 6002,
+      "delta_games_vs_v7": -9,
+      "delta_ll_bps_vs_v7": -1.05,
+      "delta_brier_bps_vs_v7": -0.15,
+      "delta_mae_vs_v7": -0.001,
+      "delta_rmse_vs_v7": -0.0037,
+      "flips_vs_v7": {
+        "wins": 26,
+        "losses": 35,
+        "total": 61,
+        "win_pct": 42.62,
+        "net_games": -9
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "2/5",
+      "mae_seasons_won_vs_v7": "2/5",
+      "locked_simplex_weights": [
+        0.4972,
+        0.5028
+      ]
+    }
+  ],
+  "stage1b_powerset_2x3_cv_2021_2025": [
+    {
+      "subset": "v8a+v8b+v8c",
+      "v8a": 1,
+      "v8b": 1,
+      "v8c": 1,
+      "n_features": 39,
+      "n_games": 6002.0,
+      "log_loss": 0.603458,
+      "brier": 0.208484,
+      "accuracy": 0.673109,
+      "accuracy_pct": 67.311,
+      "ece": 0.011707,
+      "margin_mae": 10.5516,
+      "margin_rmse": 13.5023,
+      "roc_auc": 0.727672,
+      "games_correct": 4040,
+      "games_total": 6002,
+      "delta_games_vs_v7": 2,
+      "delta_ll_bps_vs_v7": -19.57,
+      "delta_brier_bps_vs_v7": -6.68,
+      "delta_mae_vs_v7": -0.0248,
+      "delta_rmse_vs_v7": -0.0334,
+      "flips_vs_v7": {
+        "wins": 55,
+        "losses": 53,
+        "total": 108,
+        "win_pct": 50.93,
+        "net_games": 2
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4953,
+        0.5047
+      ]
+    },
+    {
+      "subset": "v8a+v8b",
+      "v8a": 1,
+      "v8b": 1,
+      "v8c": 0,
+      "n_features": 38,
+      "n_games": 6002.0,
+      "log_loss": 0.603491,
+      "brier": 0.208487,
+      "accuracy": 0.673609,
+      "accuracy_pct": 67.361,
+      "ece": 0.011334,
+      "margin_mae": 10.5549,
+      "margin_rmse": 13.5069,
+      "roc_auc": 0.727751,
+      "games_correct": 4043,
+      "games_total": 6002,
+      "delta_games_vs_v7": 5,
+      "delta_ll_bps_vs_v7": -19.24,
+      "delta_brier_bps_vs_v7": -6.65,
+      "delta_mae_vs_v7": -0.0215,
+      "delta_rmse_vs_v7": -0.0288,
+      "flips_vs_v7": {
+        "wins": 50,
+        "losses": 45,
+        "total": 95,
+        "win_pct": 52.63,
+        "net_games": 5
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4954,
+        0.5046
+      ]
+    },
+    {
+      "subset": "v8a+v8c",
+      "v8a": 1,
+      "v8b": 0,
+      "v8c": 1,
+      "n_features": 37,
+      "n_games": 6002.0,
+      "log_loss": 0.604257,
+      "brier": 0.208765,
+      "accuracy": 0.673609,
+      "accuracy_pct": 67.361,
+      "ece": 0.010385,
+      "margin_mae": 10.5596,
+      "margin_rmse": 13.5142,
+      "roc_auc": 0.72693,
+      "games_correct": 4043,
+      "games_total": 6002,
+      "delta_games_vs_v7": 5,
+      "delta_ll_bps_vs_v7": -11.58,
+      "delta_brier_bps_vs_v7": -3.87,
+      "delta_mae_vs_v7": -0.0168,
+      "delta_rmse_vs_v7": -0.0215,
+      "flips_vs_v7": {
+        "wins": 32,
+        "losses": 27,
+        "total": 59,
+        "win_pct": 54.24,
+        "net_games": 5
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4969,
+        0.5031
+      ]
+    },
+    {
+      "subset": "v8a",
+      "v8a": 1,
+      "v8b": 0,
+      "v8c": 0,
+      "n_features": 36,
+      "n_games": 6002.0,
+      "log_loss": 0.604288,
+      "brier": 0.208765,
+      "accuracy": 0.673109,
+      "accuracy_pct": 67.311,
+      "ece": 0.011159,
+      "margin_mae": 10.5621,
+      "margin_rmse": 13.5188,
+      "roc_auc": 0.726986,
+      "games_correct": 4040,
+      "games_total": 6002,
+      "delta_games_vs_v7": 2,
+      "delta_ll_bps_vs_v7": -11.27,
+      "delta_brier_bps_vs_v7": -3.87,
+      "delta_mae_vs_v7": -0.0143,
+      "delta_rmse_vs_v7": -0.0169,
+      "flips_vs_v7": {
+        "wins": 22,
+        "losses": 20,
+        "total": 42,
+        "win_pct": 52.38,
+        "net_games": 2
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4969,
+        0.5031
+      ]
+    },
+    {
+      "subset": "v8b+v8c",
+      "v8a": 0,
+      "v8b": 1,
+      "v8c": 1,
+      "n_features": 36,
+      "n_games": 6002.0,
+      "log_loss": 0.604654,
+      "brier": 0.208896,
+      "accuracy": 0.674109,
+      "accuracy_pct": 67.411,
+      "ece": 0.012591,
+      "margin_mae": 10.5661,
+      "margin_rmse": 13.5199,
+      "roc_auc": 0.726592,
+      "games_correct": 4046,
+      "games_total": 6002,
+      "delta_games_vs_v7": 8,
+      "delta_ll_bps_vs_v7": -7.61,
+      "delta_brier_bps_vs_v7": -2.56,
+      "delta_mae_vs_v7": -0.0103,
+      "delta_rmse_vs_v7": -0.0158,
+      "flips_vs_v7": {
+        "wins": 49,
+        "losses": 41,
+        "total": 90,
+        "win_pct": 54.44,
+        "net_games": 8
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "4/5",
+      "mae_seasons_won_vs_v7": "4/5",
+      "locked_simplex_weights": [
+        0.4965,
+        0.5035
+      ]
+    },
+    {
+      "subset": "v8b",
+      "v8a": 0,
+      "v8b": 1,
+      "v8c": 0,
+      "n_features": 35,
+      "n_games": 6002.0,
+      "log_loss": 0.60469,
+      "brier": 0.208901,
+      "accuracy": 0.673942,
+      "accuracy_pct": 67.394,
+      "ece": 0.011673,
+      "margin_mae": 10.5695,
+      "margin_rmse": 13.5247,
+      "roc_auc": 0.726646,
+      "games_correct": 4045,
+      "games_total": 6002,
+      "delta_games_vs_v7": 7,
+      "delta_ll_bps_vs_v7": -7.25,
+      "delta_brier_bps_vs_v7": -2.51,
+      "delta_mae_vs_v7": -0.0069,
+      "delta_rmse_vs_v7": -0.011,
+      "flips_vs_v7": {
+        "wins": 43,
+        "losses": 36,
+        "total": 79,
+        "win_pct": 54.43,
+        "net_games": 7
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "4/5",
+      "locked_simplex_weights": [
+        0.4966,
+        0.5034
+      ]
+    },
+    {
+      "subset": "v8c",
+      "v8a": 0,
+      "v8b": 0,
+      "v8c": 1,
+      "n_features": 34,
+      "n_games": 6002.0,
+      "log_loss": 0.605382,
+      "brier": 0.209149,
+      "accuracy": 0.673276,
+      "accuracy_pct": 67.328,
+      "ece": 0.011329,
+      "margin_mae": 10.5735,
+      "margin_rmse": 13.5309,
+      "roc_auc": 0.725924,
+      "games_correct": 4041,
+      "games_total": 6002,
+      "delta_games_vs_v7": 3,
+      "delta_ll_bps_vs_v7": -0.33,
+      "delta_brier_bps_vs_v7": -0.03,
+      "delta_mae_vs_v7": -0.0029,
+      "delta_rmse_vs_v7": -0.0048,
+      "flips_vs_v7": {
+        "wins": 18,
+        "losses": 15,
+        "total": 33,
+        "win_pct": 54.55,
+        "net_games": 3
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "3/5",
+      "mae_seasons_won_vs_v7": "3/5",
+      "locked_simplex_weights": [
+        0.4981,
+        0.5019
+      ]
+    },
+    {
+      "subset": "v7_base",
+      "v8a": 0,
+      "v8b": 0,
+      "v8c": 0,
+      "n_features": 33,
+      "n_games": 6002.0,
+      "log_loss": 0.605415,
+      "brier": 0.209152,
+      "accuracy": 0.672776,
+      "accuracy_pct": 67.278,
+      "ece": 0.01107,
+      "margin_mae": 10.5764,
+      "margin_rmse": 13.5357,
+      "roc_auc": 0.725917,
+      "games_correct": 4038,
+      "games_total": 6002,
+      "delta_games_vs_v7": 0,
+      "delta_ll_bps_vs_v7": 0.0,
+      "delta_brier_bps_vs_v7": 0.0,
+      "delta_mae_vs_v7": 0.0,
+      "delta_rmse_vs_v7": 0.0,
+      "flips_vs_v7": {
+        "wins": 0,
+        "losses": 0,
+        "total": 0,
+        "win_pct": null,
+        "net_games": 0
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "0/5",
+      "mae_seasons_won_vs_v7": "0/5",
+      "locked_simplex_weights": [
+        0.498,
+        0.502
+      ]
+    }
+  ],
+  "stage1c_v8b_keep_vs_replace_and_bench_gap_cv": [
+    {
+      "variant": "full_v8b_replace_with_bench_gap_39f",
+      "n_features": 39,
+      "n_games": 6002.0,
+      "log_loss": 0.603281,
+      "brier": 0.208447,
+      "accuracy": 0.670443,
+      "accuracy_pct": 67.044,
+      "ece": 0.009872,
+      "margin_mae": 10.5514,
+      "margin_rmse": 13.5018,
+      "roc_auc": 0.727714,
+      "games_correct": 4024,
+      "games_total": 6002,
+      "delta_games_vs_v7": -14,
+      "delta_ll_bps_vs_v7": -21.34,
+      "delta_brier_bps_vs_v7": -7.05,
+      "delta_mae_vs_v7": -0.025,
+      "delta_rmse_vs_v7": -0.0339,
+      "flips_vs_v7": {
+        "wins": 58,
+        "losses": 72,
+        "total": 130,
+        "win_pct": 44.62,
+        "net_games": -14
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4953,
+        0.5047
+      ]
+    },
+    {
+      "variant": "full_v8b_keep_with_bench_gap_40f",
+      "n_features": 40,
+      "n_games": 6002.0,
+      "log_loss": 0.603373,
+      "brier": 0.208472,
+      "accuracy": 0.67061,
+      "accuracy_pct": 67.061,
+      "ece": 0.010082,
+      "margin_mae": 10.5533,
+      "margin_rmse": 13.5033,
+      "roc_auc": 0.727694,
+      "games_correct": 4025,
+      "games_total": 6002,
+      "delta_games_vs_v7": -13,
+      "delta_ll_bps_vs_v7": -20.42,
+      "delta_brier_bps_vs_v7": -6.8,
+      "delta_mae_vs_v7": -0.0231,
+      "delta_rmse_vs_v7": -0.0324,
+      "flips_vs_v7": {
+        "wins": 54,
+        "losses": 67,
+        "total": 121,
+        "win_pct": 44.63,
+        "net_games": -13
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4946,
+        0.5054
+      ]
+    },
+    {
+      "variant": "full_v8b_replace_drop_bench_gap_38f",
+      "n_features": 38,
+      "n_games": 6002.0,
+      "log_loss": 0.603366,
+      "brier": 0.20846,
+      "accuracy": 0.672109,
+      "accuracy_pct": 67.211,
+      "ece": 0.011231,
+      "margin_mae": 10.5497,
+      "margin_rmse": 13.5007,
+      "roc_auc": 0.72769,
+      "games_correct": 4034,
+      "games_total": 6002,
+      "delta_games_vs_v7": -4,
+      "delta_ll_bps_vs_v7": -20.49,
+      "delta_brier_bps_vs_v7": -6.92,
+      "delta_mae_vs_v7": -0.0267,
+      "delta_rmse_vs_v7": -0.035,
+      "flips_vs_v7": {
+        "wins": 55,
+        "losses": 59,
+        "total": 114,
+        "win_pct": 48.25,
+        "net_games": -4
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4958,
+        0.5042
+      ]
+    },
+    {
+      "variant": "full_v8b_keep_drop_bench_gap_39f_SELECTED",
+      "n_features": 39,
+      "n_games": 6002.0,
+      "log_loss": 0.603458,
+      "brier": 0.208484,
+      "accuracy": 0.673109,
+      "accuracy_pct": 67.311,
+      "ece": 0.011707,
+      "margin_mae": 10.5516,
+      "margin_rmse": 13.5023,
+      "roc_auc": 0.727672,
+      "games_correct": 4040,
+      "games_total": 6002,
+      "delta_games_vs_v7": 2,
+      "delta_ll_bps_vs_v7": -19.57,
+      "delta_brier_bps_vs_v7": -6.68,
+      "delta_mae_vs_v7": -0.0248,
+      "delta_rmse_vs_v7": -0.0334,
+      "flips_vs_v7": {
+        "wins": 55,
+        "losses": 53,
+        "total": 108,
+        "win_pct": 50.93,
+        "net_games": 2
+      },
+      "v7_ref": {
+        "games_correct": 4038,
+        "accuracy_pct": 67.278,
+        "log_loss": 0.605415,
+        "brier": 0.209152,
+        "margin_mae": 10.5764,
+        "margin_rmse": 13.5357
+      },
+      "ll_seasons_won_vs_v7": "5/5",
+      "mae_seasons_won_vs_v7": "5/5",
+      "locked_simplex_weights": [
+        0.4953,
+        0.5047
+      ]
+    }
+  ],
+  "stage2a_loo_backward_pruning_cv_2021_2025": [
+    {
+      "dropped_feature": "tank_diff",
+      "delta_ll_bps_vs_39f": -1.29,
+      "delta_mae_vs_39f": -0.0008,
+      "delta_games_vs_39f": -1,
+      "ll_folds_improved": "3/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "adj_zreg_drtg_diff",
+      "delta_ll_bps_vs_39f": -0.88,
+      "delta_mae_vs_39f": -0.0021,
+      "delta_games_vs_39f": -7,
+      "ll_folds_improved": "5/5",
+      "mae_folds_improved": "4/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "roster_par_net_diff",
+      "delta_ll_bps_vs_39f": -0.28,
+      "delta_mae_vs_39f": -0.0024,
+      "delta_games_vs_39f": -4,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "4/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "top3_par_diff",
+      "delta_ll_bps_vs_39f": -0.21,
+      "delta_mae_vs_39f": -0.0009,
+      "delta_games_vs_39f": 1,
+      "ll_folds_improved": "3/5",
+      "mae_folds_improved": "3/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "rim_collision_ctr_diff",
+      "delta_ll_bps_vs_39f": -0.18,
+      "delta_mae_vs_39f": 0.0024,
+      "delta_games_vs_39f": -1,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "1/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "active_par_diff",
+      "delta_ll_bps_vs_39f": 0.02,
+      "delta_mae_vs_39f": 0.0012,
+      "delta_games_vs_39f": -7,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "injury_adj_pts",
+      "delta_ll_bps_vs_39f": 0.16,
+      "delta_mae_vs_39f": 0.0002,
+      "delta_games_vs_39f": 0,
+      "ll_folds_improved": "4/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "lineup_med_diff",
+      "delta_ll_bps_vs_39f": 0.2,
+      "delta_mae_vs_39f": -0.0011,
+      "delta_games_vs_39f": 1,
+      "ll_folds_improved": "3/5",
+      "mae_folds_improved": "3/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "darko_lineup_upgrade_diff",
+      "delta_ll_bps_vs_39f": 0.27,
+      "delta_mae_vs_39f": -0.0018,
+      "delta_games_vs_39f": -2,
+      "ll_folds_improved": "4/5",
+      "mae_folds_improved": "5/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "rest_diff",
+      "delta_ll_bps_vs_39f": 0.3,
+      "delta_mae_vs_39f": 0.0,
+      "delta_games_vs_39f": -2,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "b2b_adj_missing_par_diff",
+      "delta_ll_bps_vs_39f": 0.38,
+      "delta_mae_vs_39f": -0.0003,
+      "delta_games_vs_39f": 2,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "early_prior_net_diff",
+      "delta_ll_bps_vs_39f": 0.44,
+      "delta_mae_vs_39f": 0.0012,
+      "delta_games_vs_39f": 5,
+      "ll_folds_improved": "1/5",
+      "mae_folds_improved": "1/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "stint_rapm_upgrade_diff",
+      "delta_ll_bps_vs_39f": 0.56,
+      "delta_mae_vs_39f": 0.0006,
+      "delta_games_vs_39f": -1,
+      "ll_folds_improved": "1/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "altitude_shock",
+      "delta_ll_bps_vs_39f": 0.7,
+      "delta_mae_vs_39f": 0.0008,
+      "delta_games_vs_39f": 6,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "win_pct_diff",
+      "delta_ll_bps_vs_39f": 0.71,
+      "delta_mae_vs_39f": 0.0008,
+      "delta_games_vs_39f": -1,
+      "ll_folds_improved": "1/5",
+      "mae_folds_improved": "3/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "team_repl_o_diff",
+      "delta_ll_bps_vs_39f": 0.99,
+      "delta_mae_vs_39f": 0.0006,
+      "delta_games_vs_39f": 3,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "b2b_ot_fatigue_diff",
+      "delta_ll_bps_vs_39f": 1.27,
+      "delta_mae_vs_39f": 0.0042,
+      "delta_games_vs_39f": -5,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "1/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "fast_drtg_3opp_delta",
+      "delta_ll_bps_vs_39f": 1.41,
+      "delta_mae_vs_39f": 0.0032,
+      "delta_games_vs_39f": 3,
+      "ll_folds_improved": "1/5",
+      "mae_folds_improved": "0/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "stint_top2_rapm_diff",
+      "delta_ll_bps_vs_39f": 1.41,
+      "delta_mae_vs_39f": 0.0033,
+      "delta_games_vs_39f": -2,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "1/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "cont_early_prior_diff",
+      "delta_ll_bps_vs_39f": 1.45,
+      "delta_mae_vs_39f": 0.0041,
+      "delta_games_vs_39f": 8,
+      "ll_folds_improved": "1/5",
+      "mae_folds_improved": "0/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "multi_star_nl_conf_diff",
+      "delta_ll_bps_vs_39f": 1.63,
+      "delta_mae_vs_39f": -0.0009,
+      "delta_games_vs_39f": -16,
+      "ll_folds_improved": "3/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "roster_true_ft_skill_diff",
+      "delta_ll_bps_vs_39f": 1.68,
+      "delta_mae_vs_39f": 0.002,
+      "delta_games_vs_39f": -8,
+      "ll_folds_improved": "1/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "dn_vol_diff",
+      "delta_ll_bps_vs_39f": 2.13,
+      "delta_mae_vs_39f": 0.0036,
+      "delta_games_vs_39f": 1,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "1/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "prior_cont_played_diff",
+      "delta_ll_bps_vs_39f": 2.32,
+      "delta_mae_vs_39f": 0.0024,
+      "delta_games_vs_39f": -4,
+      "ll_folds_improved": "1/5",
+      "mae_folds_improved": "1/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "rest_bounceback_par_diff",
+      "delta_ll_bps_vs_39f": 2.78,
+      "delta_mae_vs_39f": 0.0018,
+      "delta_games_vs_39f": -7,
+      "ll_folds_improved": "1/5",
+      "mae_folds_improved": "3/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "non_gt_adj_ortg_diff",
+      "delta_ll_bps_vs_39f": 3.22,
+      "delta_mae_vs_39f": 0.0084,
+      "delta_games_vs_39f": 6,
+      "ll_folds_improved": "1/5",
+      "mae_folds_improved": "0/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "stint_lineup_orapm_diff",
+      "delta_ll_bps_vs_39f": 3.73,
+      "delta_mae_vs_39f": -0.0004,
+      "delta_games_vs_39f": -8,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "repl_savings_shrunk_damped_diff",
+      "delta_ll_bps_vs_39f": 3.83,
+      "delta_mae_vs_39f": 0.0081,
+      "delta_games_vs_39f": -11,
+      "ll_folds_improved": "3/5",
+      "mae_folds_improved": "0/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "def_3opp_luck_slow",
+      "delta_ll_bps_vs_39f": 4.12,
+      "delta_mae_vs_39f": 0.0071,
+      "delta_games_vs_39f": -5,
+      "ll_folds_improved": "0/5",
+      "mae_folds_improved": "0/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "three_vol_collision_diff",
+      "delta_ll_bps_vs_39f": 4.34,
+      "delta_mae_vs_39f": 0.0035,
+      "delta_games_vs_39f": -8,
+      "ll_folds_improved": "0/5",
+      "mae_folds_improved": "1/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "nat_tv_hca",
+      "delta_ll_bps_vs_39f": 5.91,
+      "delta_mae_vs_39f": 0.0064,
+      "delta_games_vs_39f": -8,
+      "ll_folds_improved": "2/5",
+      "mae_folds_improved": "2/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "fast_def_3luck_delta",
+      "delta_ll_bps_vs_39f": 7.92,
+      "delta_mae_vs_39f": 0.0069,
+      "delta_games_vs_39f": 3,
+      "ll_folds_improved": "0/5",
+      "mae_folds_improved": "0/5",
+      "pruned": false
+    },
+    {
+      "dropped_feature": "b2b_star_rest_diff",
+      "delta_ll_bps_vs_39f": 10.65,
+      "delta_mae_vs_39f": 0.0195,
+      "delta_games_vs_39f": -24,
+      "ll_folds_improved": "1/5",
+      "mae_folds_improved": "0/5",
+      "pruned": false
+    }
+  ],
+  "stage2b_bounded_hyperparam_and_simplex_grid_cv_2021_2025": {
+    "ridge_alpha": [
+      {
+        "ridge_alpha": 80.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603457,
+        "brier": 0.208472,
+        "accuracy": 0.671776,
+        "accuracy_pct": 67.178,
+        "ece": 0.009306,
+        "margin_mae": 10.5531,
+        "margin_rmse": 13.5029,
+        "roc_auc": 0.727704,
+        "games_correct": 4032,
+        "games_total": 6002,
+        "delta_games_vs_v7": -6,
+        "delta_ll_bps_vs_v7": -19.58,
+        "delta_brier_bps_vs_v7": -6.8,
+        "delta_mae_vs_v7": -0.0233,
+        "delta_rmse_vs_v7": -0.0328,
+        "flips_vs_v7": {
+          "wins": 59,
+          "losses": 65,
+          "total": 124,
+          "win_pct": 47.58,
+          "net_games": -6
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "ridge_alpha": 150.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603489,
+        "brier": 0.208489,
+        "accuracy": 0.672942,
+        "accuracy_pct": 67.294,
+        "ece": 0.010362,
+        "margin_mae": 10.5522,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727678,
+        "games_correct": 4039,
+        "games_total": 6002,
+        "delta_games_vs_v7": 1,
+        "delta_ll_bps_vs_v7": -19.26,
+        "delta_brier_bps_vs_v7": -6.63,
+        "delta_mae_vs_v7": -0.0242,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 58,
+          "losses": 57,
+          "total": 115,
+          "win_pct": 50.43,
+          "net_games": 1
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "ridge_alpha": 200.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603518,
+        "brier": 0.208504,
+        "accuracy": 0.673442,
+        "accuracy_pct": 67.344,
+        "ece": 0.010821,
+        "margin_mae": 10.5519,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727622,
+        "games_correct": 4042,
+        "games_total": 6002,
+        "delta_games_vs_v7": 4,
+        "delta_ll_bps_vs_v7": -18.97,
+        "delta_brier_bps_vs_v7": -6.48,
+        "delta_mae_vs_v7": -0.0245,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 57,
+          "losses": 53,
+          "total": 110,
+          "win_pct": 51.82,
+          "net_games": 4
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "ridge_alpha": 350.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603615,
+        "brier": 0.208553,
+        "accuracy": 0.672776,
+        "accuracy_pct": 67.278,
+        "ece": 0.009714,
+        "margin_mae": 10.5517,
+        "margin_rmse": 13.5033,
+        "roc_auc": 0.727488,
+        "games_correct": 4038,
+        "games_total": 6002,
+        "delta_games_vs_v7": 0,
+        "delta_ll_bps_vs_v7": -18.0,
+        "delta_brier_bps_vs_v7": -5.99,
+        "delta_mae_vs_v7": -0.0247,
+        "delta_rmse_vs_v7": -0.0324,
+        "flips_vs_v7": {
+          "wins": 56,
+          "losses": 56,
+          "total": 112,
+          "win_pct": 50.0,
+          "net_games": 0
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "ridge_alpha": 600.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603786,
+        "brier": 0.208634,
+        "accuracy": 0.672776,
+        "accuracy_pct": 67.278,
+        "ece": 0.010321,
+        "margin_mae": 10.5525,
+        "margin_rmse": 13.5055,
+        "roc_auc": 0.727254,
+        "games_correct": 4038,
+        "games_total": 6002,
+        "delta_games_vs_v7": 0,
+        "delta_ll_bps_vs_v7": -16.29,
+        "delta_brier_bps_vs_v7": -5.18,
+        "delta_mae_vs_v7": -0.0239,
+        "delta_rmse_vs_v7": -0.0302,
+        "flips_vs_v7": {
+          "wins": 62,
+          "losses": 62,
+          "total": 124,
+          "win_pct": 50.0,
+          "net_games": 0
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          1.0,
+          0.0
+        ]
+      }
+    ],
+    "huber_grid": [
+      {
+        "huber_eps": 1.5,
+        "huber_alpha": 5.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603817,
+        "brier": 0.208633,
+        "accuracy": 0.673609,
+        "accuracy_pct": 67.361,
+        "ece": 0.010657,
+        "margin_mae": 10.5581,
+        "margin_rmse": 13.5091,
+        "roc_auc": 0.727324,
+        "games_correct": 4043,
+        "games_total": 6002,
+        "delta_games_vs_v7": 5,
+        "delta_ll_bps_vs_v7": -15.98,
+        "delta_brier_bps_vs_v7": -5.19,
+        "delta_mae_vs_v7": -0.0183,
+        "delta_rmse_vs_v7": -0.0266,
+        "flips_vs_v7": {
+          "wins": 67,
+          "losses": 62,
+          "total": 129,
+          "win_pct": 51.94,
+          "net_games": 5
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "4/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 1.5,
+        "huber_alpha": 10.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603844,
+        "brier": 0.208645,
+        "accuracy": 0.674608,
+        "accuracy_pct": 67.461,
+        "ece": 0.011735,
+        "margin_mae": 10.5572,
+        "margin_rmse": 13.509,
+        "roc_auc": 0.727295,
+        "games_correct": 4049,
+        "games_total": 6002,
+        "delta_games_vs_v7": 11,
+        "delta_ll_bps_vs_v7": -15.71,
+        "delta_brier_bps_vs_v7": -5.07,
+        "delta_mae_vs_v7": -0.0192,
+        "delta_rmse_vs_v7": -0.0267,
+        "flips_vs_v7": {
+          "wins": 68,
+          "losses": 57,
+          "total": 125,
+          "win_pct": 54.4,
+          "net_games": 11
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "4/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 1.5,
+        "huber_alpha": 25.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603962,
+        "brier": 0.2087,
+        "accuracy": 0.675442,
+        "accuracy_pct": 67.544,
+        "ece": 0.014014,
+        "margin_mae": 10.5567,
+        "margin_rmse": 13.5106,
+        "roc_auc": 0.727157,
+        "games_correct": 4054,
+        "games_total": 6002,
+        "delta_games_vs_v7": 16,
+        "delta_ll_bps_vs_v7": -14.53,
+        "delta_brier_bps_vs_v7": -4.52,
+        "delta_mae_vs_v7": -0.0197,
+        "delta_rmse_vs_v7": -0.0251,
+        "flips_vs_v7": {
+          "wins": 72,
+          "losses": 56,
+          "total": 128,
+          "win_pct": 56.25,
+          "net_games": 16
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "4/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 1.75,
+        "huber_alpha": 5.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603512,
+        "brier": 0.208507,
+        "accuracy": 0.674275,
+        "accuracy_pct": 67.428,
+        "ece": 0.012248,
+        "margin_mae": 10.5545,
+        "margin_rmse": 13.505,
+        "roc_auc": 0.727644,
+        "games_correct": 4047,
+        "games_total": 6002,
+        "delta_games_vs_v7": 9,
+        "delta_ll_bps_vs_v7": -19.03,
+        "delta_brier_bps_vs_v7": -6.45,
+        "delta_mae_vs_v7": -0.0219,
+        "delta_rmse_vs_v7": -0.0307,
+        "flips_vs_v7": {
+          "wins": 66,
+          "losses": 57,
+          "total": 123,
+          "win_pct": 53.66,
+          "net_games": 9
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 1.75,
+        "huber_alpha": 10.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603551,
+        "brier": 0.208525,
+        "accuracy": 0.675608,
+        "accuracy_pct": 67.561,
+        "ece": 0.014337,
+        "margin_mae": 10.5536,
+        "margin_rmse": 13.5049,
+        "roc_auc": 0.727593,
+        "games_correct": 4055,
+        "games_total": 6002,
+        "delta_games_vs_v7": 17,
+        "delta_ll_bps_vs_v7": -18.64,
+        "delta_brier_bps_vs_v7": -6.27,
+        "delta_mae_vs_v7": -0.0228,
+        "delta_rmse_vs_v7": -0.0308,
+        "flips_vs_v7": {
+          "wins": 67,
+          "losses": 50,
+          "total": 117,
+          "win_pct": 57.26,
+          "net_games": 17
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 1.75,
+        "huber_alpha": 25.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603686,
+        "brier": 0.208589,
+        "accuracy": 0.673609,
+        "accuracy_pct": 67.361,
+        "ece": 0.01346,
+        "margin_mae": 10.5531,
+        "margin_rmse": 13.5063,
+        "roc_auc": 0.727439,
+        "games_correct": 4043,
+        "games_total": 6002,
+        "delta_games_vs_v7": 5,
+        "delta_ll_bps_vs_v7": -17.29,
+        "delta_brier_bps_vs_v7": -5.63,
+        "delta_mae_vs_v7": -0.0233,
+        "delta_rmse_vs_v7": -0.0294,
+        "flips_vs_v7": {
+          "wins": 61,
+          "losses": 56,
+          "total": 117,
+          "win_pct": 52.14,
+          "net_games": 5
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 2.0,
+        "huber_alpha": 5.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603381,
+        "brier": 0.208455,
+        "accuracy": 0.673609,
+        "accuracy_pct": 67.361,
+        "ece": 0.012608,
+        "margin_mae": 10.5525,
+        "margin_rmse": 13.5026,
+        "roc_auc": 0.72775,
+        "games_correct": 4043,
+        "games_total": 6002,
+        "delta_games_vs_v7": 5,
+        "delta_ll_bps_vs_v7": -20.34,
+        "delta_brier_bps_vs_v7": -6.97,
+        "delta_mae_vs_v7": -0.0239,
+        "delta_rmse_vs_v7": -0.0331,
+        "flips_vs_v7": {
+          "wins": 59,
+          "losses": 54,
+          "total": 113,
+          "win_pct": 52.21,
+          "net_games": 5
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 2.0,
+        "huber_alpha": 10.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603424,
+        "brier": 0.208475,
+        "accuracy": 0.673775,
+        "accuracy_pct": 67.378,
+        "ece": 0.013002,
+        "margin_mae": 10.5517,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727717,
+        "games_correct": 4044,
+        "games_total": 6002,
+        "delta_games_vs_v7": 6,
+        "delta_ll_bps_vs_v7": -19.91,
+        "delta_brier_bps_vs_v7": -6.77,
+        "delta_mae_vs_v7": -0.0247,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 56,
+          "losses": 50,
+          "total": 106,
+          "win_pct": 52.83,
+          "net_games": 6
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 2.0,
+        "huber_alpha": 25.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603561,
+        "brier": 0.20854,
+        "accuracy": 0.672942,
+        "accuracy_pct": 67.294,
+        "ece": 0.012266,
+        "margin_mae": 10.551,
+        "margin_rmse": 13.5037,
+        "roc_auc": 0.727565,
+        "games_correct": 4039,
+        "games_total": 6002,
+        "delta_games_vs_v7": 1,
+        "delta_ll_bps_vs_v7": -18.54,
+        "delta_brier_bps_vs_v7": -6.12,
+        "delta_mae_vs_v7": -0.0254,
+        "delta_rmse_vs_v7": -0.032,
+        "flips_vs_v7": {
+          "wins": 56,
+          "losses": 55,
+          "total": 111,
+          "win_pct": 50.45,
+          "net_games": 1
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 2.35,
+        "huber_alpha": 5.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603355,
+        "brier": 0.208441,
+        "accuracy": 0.673442,
+        "accuracy_pct": 67.344,
+        "ece": 0.012239,
+        "margin_mae": 10.5527,
+        "margin_rmse": 13.5021,
+        "roc_auc": 0.727755,
+        "games_correct": 4042,
+        "games_total": 6002,
+        "delta_games_vs_v7": 4,
+        "delta_ll_bps_vs_v7": -20.6,
+        "delta_brier_bps_vs_v7": -7.11,
+        "delta_mae_vs_v7": -0.0237,
+        "delta_rmse_vs_v7": -0.0336,
+        "flips_vs_v7": {
+          "wins": 61,
+          "losses": 57,
+          "total": 118,
+          "win_pct": 51.69,
+          "net_games": 4
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 2.35,
+        "huber_alpha": 10.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603389,
+        "brier": 0.208458,
+        "accuracy": 0.673109,
+        "accuracy_pct": 67.311,
+        "ece": 0.012068,
+        "margin_mae": 10.5518,
+        "margin_rmse": 13.5017,
+        "roc_auc": 0.727729,
+        "games_correct": 4040,
+        "games_total": 6002,
+        "delta_games_vs_v7": 2,
+        "delta_ll_bps_vs_v7": -20.26,
+        "delta_brier_bps_vs_v7": -6.94,
+        "delta_mae_vs_v7": -0.0246,
+        "delta_rmse_vs_v7": -0.034,
+        "flips_vs_v7": {
+          "wins": 59,
+          "losses": 57,
+          "total": 116,
+          "win_pct": 50.86,
+          "net_games": 2
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "huber_eps": 2.35,
+        "huber_alpha": 25.0,
+        "n_games": 6002.0,
+        "log_loss": 0.603515,
+        "brier": 0.20852,
+        "accuracy": 0.672942,
+        "accuracy_pct": 67.294,
+        "ece": 0.011652,
+        "margin_mae": 10.5509,
+        "margin_rmse": 13.5027,
+        "roc_auc": 0.727588,
+        "games_correct": 4039,
+        "games_total": 6002,
+        "delta_games_vs_v7": 1,
+        "delta_ll_bps_vs_v7": -19.0,
+        "delta_brier_bps_vs_v7": -6.32,
+        "delta_mae_vs_v7": -0.0255,
+        "delta_rmse_vs_v7": -0.033,
+        "flips_vs_v7": {
+          "wins": 57,
+          "losses": 56,
+          "total": 113,
+          "win_pct": 50.44,
+          "net_games": 1
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "link": [
+      {
+        "link": "logit",
+        "n_games": 6002.0,
+        "log_loss": 0.603424,
+        "brier": 0.208475,
+        "accuracy": 0.673775,
+        "accuracy_pct": 67.378,
+        "ece": 0.013002,
+        "margin_mae": 10.5517,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727717,
+        "games_correct": 4044,
+        "games_total": 6002,
+        "delta_games_vs_v7": 6,
+        "delta_ll_bps_vs_v7": -19.91,
+        "delta_brier_bps_vs_v7": -6.77,
+        "delta_mae_vs_v7": -0.0247,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 56,
+          "losses": 50,
+          "total": 106,
+          "win_pct": 52.83,
+          "net_games": 6
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "link": "probit",
+        "n_games": 6002.0,
+        "log_loss": 0.603455,
+        "brier": 0.208465,
+        "accuracy": 0.673775,
+        "accuracy_pct": 67.378,
+        "ece": 0.012023,
+        "margin_mae": 10.5517,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727715,
+        "games_correct": 4044,
+        "games_total": 6002,
+        "delta_games_vs_v7": 6,
+        "delta_ll_bps_vs_v7": -19.6,
+        "delta_brier_bps_vs_v7": -6.87,
+        "delta_mae_vs_v7": -0.0247,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 56,
+          "losses": 50,
+          "total": 106,
+          "win_pct": 52.83,
+          "net_games": 6
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "link": "t20",
+        "n_games": 6002.0,
+        "log_loss": 0.603427,
+        "brier": 0.208465,
+        "accuracy": 0.673775,
+        "accuracy_pct": 67.378,
+        "ece": 0.013003,
+        "margin_mae": 10.5517,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727711,
+        "games_correct": 4044,
+        "games_total": 6002,
+        "delta_games_vs_v7": 6,
+        "delta_ll_bps_vs_v7": -19.88,
+        "delta_brier_bps_vs_v7": -6.87,
+        "delta_mae_vs_v7": -0.0247,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 56,
+          "losses": 50,
+          "total": 106,
+          "win_pct": 52.83,
+          "net_games": 6
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "link": "t10",
+        "n_games": 6002.0,
+        "log_loss": 0.603415,
+        "brier": 0.208468,
+        "accuracy": 0.673775,
+        "accuracy_pct": 67.378,
+        "ece": 0.013012,
+        "margin_mae": 10.5517,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727715,
+        "games_correct": 4044,
+        "games_total": 6002,
+        "delta_games_vs_v7": 6,
+        "delta_ll_bps_vs_v7": -20.0,
+        "delta_brier_bps_vs_v7": -6.84,
+        "delta_mae_vs_v7": -0.0247,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 56,
+          "losses": 50,
+          "total": 106,
+          "win_pct": 52.83,
+          "net_games": 6
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "recent_cal_yrs": [
+      {
+        "recent_cal_yrs": 3,
+        "n_games": 6002.0,
+        "log_loss": 0.60365,
+        "brier": 0.20858,
+        "accuracy": 0.673109,
+        "accuracy_pct": 67.311,
+        "ece": 0.010288,
+        "margin_mae": 10.5515,
+        "margin_rmse": 13.5036,
+        "roc_auc": 0.727346,
+        "games_correct": 4040,
+        "games_total": 6002,
+        "delta_games_vs_v7": 2,
+        "delta_ll_bps_vs_v7": -17.65,
+        "delta_brier_bps_vs_v7": -5.72,
+        "delta_mae_vs_v7": -0.0249,
+        "delta_rmse_vs_v7": -0.0321,
+        "flips_vs_v7": {
+          "wins": 65,
+          "losses": 63,
+          "total": 128,
+          "win_pct": 50.78,
+          "net_games": 2
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "4/5",
+        "mae_seasons_won_vs_v7": "4/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "recent_cal_yrs": 4,
+        "n_games": 6002.0,
+        "log_loss": 0.603424,
+        "brier": 0.208475,
+        "accuracy": 0.673775,
+        "accuracy_pct": 67.378,
+        "ece": 0.013002,
+        "margin_mae": 10.5517,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727717,
+        "games_correct": 4044,
+        "games_total": 6002,
+        "delta_games_vs_v7": 6,
+        "delta_ll_bps_vs_v7": -19.91,
+        "delta_brier_bps_vs_v7": -6.77,
+        "delta_mae_vs_v7": -0.0247,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 56,
+          "losses": 50,
+          "total": 106,
+          "win_pct": 52.83,
+          "net_games": 6
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "recent_cal_yrs": 5,
+        "n_games": 6002.0,
+        "log_loss": 0.603872,
+        "brier": 0.208658,
+        "accuracy": 0.672776,
+        "accuracy_pct": 67.278,
+        "ece": 0.015194,
+        "margin_mae": 10.5545,
+        "margin_rmse": 13.503,
+        "roc_auc": 0.727557,
+        "games_correct": 4038,
+        "games_total": 6002,
+        "delta_games_vs_v7": 0,
+        "delta_ll_bps_vs_v7": -15.43,
+        "delta_brier_bps_vs_v7": -4.94,
+        "delta_mae_vs_v7": -0.0219,
+        "delta_rmse_vs_v7": -0.0327,
+        "flips_vs_v7": {
+          "wins": 58,
+          "losses": 58,
+          "total": 116,
+          "win_pct": 50.0,
+          "net_games": 0
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "4/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "recent_cal_yrs": 99,
+        "n_games": 6002.0,
+        "log_loss": 0.604117,
+        "brier": 0.208743,
+        "accuracy": 0.672609,
+        "accuracy_pct": 67.261,
+        "ece": 0.020714,
+        "margin_mae": 10.5549,
+        "margin_rmse": 13.5032,
+        "roc_auc": 0.728097,
+        "games_correct": 4037,
+        "games_total": 6002,
+        "delta_games_vs_v7": -1,
+        "delta_ll_bps_vs_v7": -12.98,
+        "delta_brier_bps_vs_v7": -4.09,
+        "delta_mae_vs_v7": -0.0215,
+        "delta_rmse_vs_v7": -0.0325,
+        "flips_vs_v7": {
+          "wins": 78,
+          "losses": 79,
+          "total": 157,
+          "win_pct": 49.68,
+          "net_games": -1
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "4/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "simplex": [
+      {
+        "spec": "E1_ridge_200_only",
+        "n_games": 6002.0,
+        "log_loss": 0.603518,
+        "brier": 0.208504,
+        "accuracy": 0.673442,
+        "accuracy_pct": 67.344,
+        "ece": 0.010821,
+        "margin_mae": 10.5519,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727622,
+        "games_correct": 4042,
+        "games_total": 6002,
+        "delta_games_vs_v7": 4,
+        "delta_ll_bps_vs_v7": -18.97,
+        "delta_brier_bps_vs_v7": -6.48,
+        "delta_mae_vs_v7": -0.0245,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 57,
+          "losses": 53,
+          "total": 110,
+          "win_pct": 51.82,
+          "net_games": 4
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "spec": "E2_huber_2.0_10_only_SELECTED",
+        "n_games": 6002.0,
+        "log_loss": 0.603424,
+        "brier": 0.208475,
+        "accuracy": 0.673775,
+        "accuracy_pct": 67.378,
+        "ece": 0.013002,
+        "margin_mae": 10.5517,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727717,
+        "games_correct": 4044,
+        "games_total": 6002,
+        "delta_games_vs_v7": 6,
+        "delta_ll_bps_vs_v7": -19.91,
+        "delta_brier_bps_vs_v7": -6.77,
+        "delta_mae_vs_v7": -0.0247,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 56,
+          "losses": 50,
+          "total": 106,
+          "win_pct": 52.83,
+          "net_games": 6
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "spec": "RH_simplex_l2_0.01",
+        "n_games": 6002.0,
+        "log_loss": 0.603458,
+        "brier": 0.208484,
+        "accuracy": 0.673109,
+        "accuracy_pct": 67.311,
+        "ece": 0.011707,
+        "margin_mae": 10.5516,
+        "margin_rmse": 13.5023,
+        "roc_auc": 0.727672,
+        "games_correct": 4040,
+        "games_total": 6002,
+        "delta_games_vs_v7": 2,
+        "delta_ll_bps_vs_v7": -19.57,
+        "delta_brier_bps_vs_v7": -6.68,
+        "delta_mae_vs_v7": -0.0248,
+        "delta_rmse_vs_v7": -0.0334,
+        "flips_vs_v7": {
+          "wins": 55,
+          "losses": 53,
+          "total": 108,
+          "win_pct": 50.93,
+          "net_games": 2
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.4953,
+          0.5047
+        ]
+      },
+      {
+        "spec": "RH_simplex_unpenalized_l2_0.0",
+        "n_games": 6002.0,
+        "log_loss": 0.603449,
+        "brier": 0.208484,
+        "accuracy": 0.673609,
+        "accuracy_pct": 67.361,
+        "ece": 0.012333,
+        "margin_mae": 10.5521,
+        "margin_rmse": 13.503,
+        "roc_auc": 0.727695,
+        "games_correct": 4043,
+        "games_total": 6002,
+        "delta_games_vs_v7": 5,
+        "delta_ll_bps_vs_v7": -19.66,
+        "delta_brier_bps_vs_v7": -6.68,
+        "delta_mae_vs_v7": -0.0243,
+        "delta_rmse_vs_v7": -0.0327,
+        "flips_vs_v7": {
+          "wins": 55,
+          "losses": 50,
+          "total": 105,
+          "win_pct": 52.38,
+          "net_games": 5
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "spec": "RHL_simplex_l2_0.01",
+        "n_games": 6002.0,
+        "log_loss": 0.603645,
+        "brier": 0.20858,
+        "accuracy": 0.672942,
+        "accuracy_pct": 67.294,
+        "ece": 0.013647,
+        "margin_mae": 10.5523,
+        "margin_rmse": 13.5077,
+        "roc_auc": 0.727516,
+        "games_correct": 4039,
+        "games_total": 6002,
+        "delta_games_vs_v7": 1,
+        "delta_ll_bps_vs_v7": -17.7,
+        "delta_brier_bps_vs_v7": -5.72,
+        "delta_mae_vs_v7": -0.0241,
+        "delta_rmse_vs_v7": -0.028,
+        "flips_vs_v7": {
+          "wins": 62,
+          "losses": 61,
+          "total": 123,
+          "win_pct": 50.41,
+          "net_games": 1
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.3643,
+          0.3686,
+          0.2671
+        ]
+      },
+      {
+        "spec": "RHL_simplex_unpenalized_l2_0.0",
+        "n_games": 6002.0,
+        "log_loss": 0.603449,
+        "brier": 0.208484,
+        "accuracy": 0.673609,
+        "accuracy_pct": 67.361,
+        "ece": 0.012333,
+        "margin_mae": 10.5521,
+        "margin_rmse": 13.503,
+        "roc_auc": 0.727695,
+        "games_correct": 4043,
+        "games_total": 6002,
+        "delta_games_vs_v7": 5,
+        "delta_ll_bps_vs_v7": -19.66,
+        "delta_brier_bps_vs_v7": -6.68,
+        "delta_mae_vs_v7": -0.0243,
+        "delta_rmse_vs_v7": -0.0327,
+        "flips_vs_v7": {
+          "wins": 55,
+          "losses": 50,
+          "total": 105,
+          "win_pct": 52.38,
+          "net_games": 5
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ll_seasons_won_vs_v7": "5/5",
+        "mae_seasons_won_vs_v7": "5/5",
+        "locked_simplex_weights": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "cv_2021_2025_per_season": {
+    "2021": {
+      "n_games": 1080.0,
+      "log_loss": 0.623781,
+      "brier": 0.217758,
+      "accuracy": 0.656481,
+      "accuracy_pct": 65.648,
+      "ece": 0.049966,
+      "margin_mae": 10.8923,
+      "margin_rmse": 13.835,
+      "roc_auc": 0.709162,
+      "games_correct": 709,
+      "games_total": 1080,
+      "delta_games_vs_v7": -2,
+      "delta_ll_bps_vs_v7": -25.43,
+      "delta_brier_bps_vs_v7": -10.03,
+      "delta_mae_vs_v7": -0.0311,
+      "delta_rmse_vs_v7": -0.0283,
+      "flips_vs_v7": {
+        "wins": 5,
+        "losses": 7,
+        "total": 12,
+        "win_pct": 41.67,
+        "net_games": -2
+      },
+      "v7_ref": {
+        "games_correct": 711,
+        "accuracy_pct": 65.833,
+        "log_loss": 0.626324,
+        "brier": 0.218761,
+        "margin_mae": 10.9234,
+        "margin_rmse": 13.8633
+      },
+      "ats_v8": {
+        "all": {
+          "wins": 537,
+          "losses": 529,
+          "total": 1066,
+          "win_pct": 50.38
+        },
+        "edge_1pt": {
+          "wins": 408,
+          "losses": 386,
+          "total": 794,
+          "win_pct": 51.39
+        },
+        "edge_2pt": {
+          "wins": 291,
+          "losses": 262,
+          "total": 553,
+          "win_pct": 52.62
+        },
+        "edge_3pt": {
+          "wins": 200,
+          "losses": 169,
+          "total": 369,
+          "win_pct": 54.2
+        }
+      },
+      "ats_v7": {
+        "all": {
+          "wins": 534,
+          "losses": 532,
+          "total": 1066,
+          "win_pct": 50.09
+        },
+        "edge_1pt": {
+          "wins": 401,
+          "losses": 386,
+          "total": 787,
+          "win_pct": 50.95
+        },
+        "edge_2pt": {
+          "wins": 293,
+          "losses": 272,
+          "total": 565,
+          "win_pct": 51.86
+        },
+        "edge_3pt": {
+          "wins": 198,
+          "losses": 174,
+          "total": 372,
+          "win_pct": 53.23
+        }
+      }
+    },
+    "2022": {
+      "n_games": 1230.0,
+      "log_loss": 0.608362,
+      "brier": 0.210197,
+      "accuracy": 0.676423,
+      "accuracy_pct": 67.642,
+      "ece": 0.029175,
+      "margin_mae": 10.8272,
+      "margin_rmse": 13.7844,
+      "roc_auc": 0.725035,
+      "games_correct": 832,
+      "games_total": 1230,
+      "delta_games_vs_v7": 7,
+      "delta_ll_bps_vs_v7": -16.79,
+      "delta_brier_bps_vs_v7": -4.03,
+      "delta_mae_vs_v7": -0.0064,
+      "delta_rmse_vs_v7": -0.0124,
+      "flips_vs_v7": {
+        "wins": 14,
+        "losses": 7,
+        "total": 21,
+        "win_pct": 66.67,
+        "net_games": 7
+      },
+      "v7_ref": {
+        "games_correct": 825,
+        "accuracy_pct": 67.073,
+        "log_loss": 0.610041,
+        "brier": 0.2106,
+        "margin_mae": 10.8336,
+        "margin_rmse": 13.7968
+      },
+      "ats_v8": {
+        "all": {
+          "wins": 630,
+          "losses": 582,
+          "total": 1212,
+          "win_pct": 51.98
+        },
+        "edge_1pt": {
+          "wins": 462,
+          "losses": 424,
+          "total": 886,
+          "win_pct": 52.14
+        },
+        "edge_2pt": {
+          "wins": 268,
+          "losses": 254,
+          "total": 522,
+          "win_pct": 51.34
+        },
+        "edge_3pt": {
+          "wins": 153,
+          "losses": 161,
+          "total": 314,
+          "win_pct": 48.73
+        }
+      },
+      "ats_v7": {
+        "all": {
+          "wins": 631,
+          "losses": 581,
+          "total": 1212,
+          "win_pct": 52.06
+        },
+        "edge_1pt": {
+          "wins": 452,
+          "losses": 409,
+          "total": 861,
+          "win_pct": 52.5
+        },
+        "edge_2pt": {
+          "wins": 270,
+          "losses": 249,
+          "total": 519,
+          "win_pct": 52.02
+        },
+        "edge_3pt": {
+          "wins": 153,
+          "losses": 156,
+          "total": 309,
+          "win_pct": 49.51
+        }
+      }
+    },
+    "2023": {
+      "n_games": 1230.0,
+      "log_loss": 0.621736,
+      "brier": 0.216538,
+      "accuracy": 0.652846,
+      "accuracy_pct": 65.285,
+      "ece": 0.032679,
+      "margin_mae": 9.8212,
+      "margin_rmse": 12.5361,
+      "roc_auc": 0.691478,
+      "games_correct": 803,
+      "games_total": 1230,
+      "delta_games_vs_v7": 1,
+      "delta_ll_bps_vs_v7": -12.0,
+      "delta_brier_bps_vs_v7": -2.75,
+      "delta_mae_vs_v7": -0.0128,
+      "delta_rmse_vs_v7": -0.0273,
+      "flips_vs_v7": {
+        "wins": 16,
+        "losses": 15,
+        "total": 31,
+        "win_pct": 51.61,
+        "net_games": 1
+      },
+      "v7_ref": {
+        "games_correct": 802,
+        "accuracy_pct": 65.203,
+        "log_loss": 0.622936,
+        "brier": 0.216813,
+        "margin_mae": 9.834,
+        "margin_rmse": 12.5634
+      },
+      "ats_v8": {
+        "all": {
+          "wins": 615,
+          "losses": 583,
+          "total": 1198,
+          "win_pct": 51.34
+        },
+        "edge_1pt": {
+          "wins": 456,
+          "losses": 421,
+          "total": 877,
+          "win_pct": 52.0
+        },
+        "edge_2pt": {
+          "wins": 314,
+          "losses": 258,
+          "total": 572,
+          "win_pct": 54.9
+        },
+        "edge_3pt": {
+          "wins": 198,
+          "losses": 155,
+          "total": 353,
+          "win_pct": 56.09
+        }
+      },
+      "ats_v7": {
+        "all": {
+          "wins": 612,
+          "losses": 586,
+          "total": 1198,
+          "win_pct": 51.09
+        },
+        "edge_1pt": {
+          "wins": 450,
+          "losses": 413,
+          "total": 863,
+          "win_pct": 52.14
+        },
+        "edge_2pt": {
+          "wins": 324,
+          "losses": 256,
+          "total": 580,
+          "win_pct": 55.86
+        },
+        "edge_3pt": {
+          "wins": 194,
+          "losses": 150,
+          "total": 344,
+          "win_pct": 56.4
+        }
+      }
+    },
+    "2024": {
+      "n_games": 1231.0,
+      "log_loss": 0.584764,
+      "brier": 0.200076,
+      "accuracy": 0.685621,
+      "accuracy_pct": 68.562,
+      "ece": 0.034656,
+      "margin_mae": 10.6545,
+      "margin_rmse": 13.7409,
+      "roc_auc": 0.753938,
+      "games_correct": 844,
+      "games_total": 1231,
+      "delta_games_vs_v7": -1,
+      "delta_ll_bps_vs_v7": -17.22,
+      "delta_brier_bps_vs_v7": -6.12,
+      "delta_mae_vs_v7": -0.0266,
+      "delta_rmse_vs_v7": -0.0466,
+      "flips_vs_v7": {
+        "wins": 11,
+        "losses": 12,
+        "total": 23,
+        "win_pct": 47.83,
+        "net_games": -1
+      },
+      "v7_ref": {
+        "games_correct": 845,
+        "accuracy_pct": 68.643,
+        "log_loss": 0.586486,
+        "brier": 0.200688,
+        "margin_mae": 10.6811,
+        "margin_rmse": 13.7875
+      },
+      "ats_v8": {
+        "all": {
+          "wins": 643,
+          "losses": 570,
+          "total": 1213,
+          "win_pct": 53.01
+        },
+        "edge_1pt": {
+          "wins": 449,
+          "losses": 397,
+          "total": 846,
+          "win_pct": 53.07
+        },
+        "edge_2pt": {
+          "wins": 307,
+          "losses": 252,
+          "total": 559,
+          "win_pct": 54.92
+        },
+        "edge_3pt": {
+          "wins": 196,
+          "losses": 160,
+          "total": 356,
+          "win_pct": 55.06
+        }
+      },
+      "ats_v7": {
+        "all": {
+          "wins": 623,
+          "losses": 590,
+          "total": 1213,
+          "win_pct": 51.36
+        },
+        "edge_1pt": {
+          "wins": 438,
+          "losses": 415,
+          "total": 853,
+          "win_pct": 51.35
+        },
+        "edge_2pt": {
+          "wins": 301,
+          "losses": 267,
+          "total": 568,
+          "win_pct": 52.99
+        },
+        "edge_3pt": {
+          "wins": 194,
+          "losses": 157,
+          "total": 351,
+          "win_pct": 55.27
+        }
+      }
+    },
+    "2025": {
+      "n_games": 1231.0,
+      "log_loss": 0.580991,
+      "brier": 0.198952,
+      "accuracy": 0.69537,
+      "accuracy_pct": 69.537,
+      "ece": 0.020626,
+      "margin_mae": 10.6045,
+      "margin_rmse": 13.6126,
+      "roc_auc": 0.755717,
+      "games_correct": 856,
+      "games_total": 1231,
+      "delta_games_vs_v7": 1,
+      "delta_ll_bps_vs_v7": -28.8,
+      "delta_brier_bps_vs_v7": -11.29,
+      "delta_mae_vs_v7": -0.0474,
+      "delta_rmse_vs_v7": -0.0507,
+      "flips_vs_v7": {
+        "wins": 10,
+        "losses": 9,
+        "total": 19,
+        "win_pct": 52.63,
+        "net_games": 1
+      },
+      "v7_ref": {
+        "games_correct": 855,
+        "accuracy_pct": 69.456,
+        "log_loss": 0.583871,
+        "brier": 0.200081,
+        "margin_mae": 10.6519,
+        "margin_rmse": 13.6633
+      },
+      "ats_v8": {
+        "all": {
+          "wins": 639,
+          "losses": 573,
+          "total": 1212,
+          "win_pct": 52.72
+        },
+        "edge_1pt": {
+          "wins": 466,
+          "losses": 406,
+          "total": 872,
+          "win_pct": 53.44
+        },
+        "edge_2pt": {
+          "wins": 314,
+          "losses": 263,
+          "total": 577,
+          "win_pct": 54.42
+        },
+        "edge_3pt": {
+          "wins": 198,
+          "losses": 158,
+          "total": 356,
+          "win_pct": 55.62
+        }
+      },
+      "ats_v7": {
+        "all": {
+          "wins": 640,
+          "losses": 572,
+          "total": 1212,
+          "win_pct": 52.81
+        },
+        "edge_1pt": {
+          "wins": 473,
+          "losses": 403,
+          "total": 876,
+          "win_pct": 54.0
+        },
+        "edge_2pt": {
+          "wins": 311,
+          "losses": 255,
+          "total": 566,
+          "win_pct": 54.95
+        },
+        "edge_3pt": {
+          "wins": 184,
+          "losses": 162,
+          "total": 346,
+          "win_pct": 53.18
+        }
+      }
+    }
+  },
+  "cv_2021_2025_fold_coefs_huber": {
+    "non_gt_adj_ortg_diff": [
+      0.1078,
+      0.2677,
+      0.3213,
+      0.6029,
+      0.7305
+    ],
+    "adj_zreg_drtg_diff": [
+      -0.6642,
+      -0.3401,
+      -0.7155,
+      -0.3461,
+      0.1372
+    ],
+    "def_3opp_luck_slow": [
+      -0.0971,
+      -0.2038,
+      -0.2879,
+      -0.3689,
+      -0.4907
+    ],
+    "fast_drtg_3opp_delta": [
+      -0.1522,
+      -0.2208,
+      -0.2278,
+      -0.0897,
+      -0.2126
+    ],
+    "fast_def_3luck_delta": [
+      0.0396,
+      0.2167,
+      0.2679,
+      0.4774,
+      0.5467
+    ],
+    "win_pct_diff": [
+      0.3591,
+      -0.0044,
+      -0.3654,
+      -0.4172,
+      -0.2557
+    ],
+    "rest_diff": [
+      -0.0187,
+      -0.0224,
+      -0.022,
+      -0.0198,
+      0.106
+    ],
+    "altitude_shock": [
+      0.3585,
+      0.5277,
+      0.3399,
+      0.4744,
+      0.576
+    ],
+    "tank_diff": [
+      -0.4529,
+      -0.4961,
+      -0.376,
+      -0.3721,
+      -0.0597
+    ],
+    "early_prior_net_diff": [
+      0.2036,
+      0.128,
+      -0.1132,
+      -0.3264,
+      -0.3306
+    ],
+    "active_par_diff": [
+      0.7898,
+      0.3282,
+      0.018,
+      0.7484,
+      1.0371
+    ],
+    "injury_adj_pts": [
+      -0.0216,
+      0.1757,
+      -0.0485,
+      -0.0775,
+      0.6464
+    ],
+    "roster_par_net_diff": [
+      0.8694,
+      1.3754,
+      1.6652,
+      1.1185,
+      1.1797
+    ],
+    "lineup_med_diff": [
+      1.1994,
+      1.171,
+      0.9129,
+      0.5581,
+      0.5344
+    ],
+    "top3_par_diff": [
+      0.3625,
+      0.1797,
+      0.5131,
+      0.4157,
+      0.539
+    ],
+    "three_vol_collision_diff": [
+      0.2309,
+      0.1681,
+      0.3145,
+      0.2351,
+      0.3088
+    ],
+    "rim_collision_ctr_diff": [
+      0.2116,
+      0.21,
+      0.2187,
+      0.1922,
+      0.1174
+    ],
+    "stint_lineup_orapm_diff": [
+      1.1615,
+      1.3932,
+      1.3404,
+      1.2546,
+      0.7837
+    ],
+    "stint_rapm_upgrade_diff": [
+      -0.0308,
+      0.0909,
+      -0.1199,
+      0.1023,
+      0.6427
+    ],
+    "stint_top2_rapm_diff": [
+      0.3571,
+      0.535,
+      0.4654,
+      0.4563,
+      0.3792
+    ],
+    "prior_cont_played_diff": [
+      0.1348,
+      0.1084,
+      0.423,
+      0.4635,
+      0.4119
+    ],
+    "cont_early_prior_diff": [
+      0.0296,
+      0.1815,
+      0.2771,
+      0.4691,
+      0.5798
+    ],
+    "dn_vol_diff": [
+      0.0859,
+      0.0919,
+      0.2435,
+      0.1687,
+      0.3513
+    ],
+    "rest_bounceback_par_diff": [
+      0.0775,
+      0.0634,
+      0.1834,
+      0.3917,
+      0.3871
+    ],
+    "multi_star_nl_conf_diff": [
+      0.5906,
+      0.7133,
+      0.5918,
+      0.5248,
+      0.3365
+    ],
+    "b2b_ot_fatigue_diff": [
+      -0.3847,
+      -0.2614,
+      -0.3748,
+      -0.307,
+      -0.5077
+    ],
+    "b2b_star_rest_diff": [
+      -0.7911,
+      -0.8481,
+      -1.0335,
+      -0.992,
+      -1.0055
+    ],
+    "b2b_adj_missing_par_diff": [
+      -1.1622,
+      -1.4278,
+      -1.4667,
+      -1.4819,
+      -0.5153
+    ],
+    "nat_tv_hca": [
+      0.2048,
+      0.2428,
+      0.2665,
+      0.4676,
+      0.2619
+    ],
+    "roster_true_ft_skill_diff": [
+      0.2833,
+      0.2312,
+      0.2364,
+      0.2378,
+      0.2901
+    ],
+    "repl_savings_shrunk_damped_diff": [
+      0.4655,
+      0.544,
+      0.574,
+      0.7892,
+      0.7303
+    ],
+    "team_repl_o_diff": [
+      -0.2218,
+      -0.3071,
+      -0.168,
+      -0.2742,
+      -0.1679
+    ],
+    "darko_lineup_upgrade_diff": [
+      0.3348,
+      0.358,
+      0.7594,
+      0.6162,
+      0.3147
+    ],
+    "clinched_seed_lock_diff": [
+      -0.2436,
+      -0.1737,
+      -0.2768,
+      -0.3471,
+      -0.4499
+    ],
+    "playin_cutline_urgency_diff": [
+      0.4227,
+      0.4167,
+      0.3769,
+      0.3678,
+      0.3665
+    ],
+    "both_meaningless_net_diff": [
+      -0.1084,
+      -0.1976,
+      -0.16,
+      -0.1619,
+      -0.1659
+    ],
+    "churn_adj_drtg_diff": [
+      -0.6247,
+      -0.6729,
+      -0.7824,
+      -1.198,
+      -1.5954
+    ],
+    "departed_darko_70d_diff": [
+      -0.1705,
+      -0.3155,
+      -0.3378,
+      -0.2993,
+      -0.3628
+    ],
+    "west_to_east_tz_jetlag": [
+      -0.1018,
+      -0.1003,
+      -0.2201,
+      -0.1681,
+      -0.2158
+    ]
+  },
+  "locked_splits": {
+    "cv_2021_2025": {
+      "regseason_v8": {
+        "n_games": 6002.0,
+        "log_loss": 0.603424,
+        "brier": 0.208475,
+        "accuracy": 0.673775,
+        "accuracy_pct": 67.378,
+        "ece": 0.013002,
+        "delta_ll_vs_bench": -0.029517,
+        "margin_mae": 10.5517,
+        "margin_rmse": 13.5025,
+        "roc_auc": 0.727717,
+        "games_correct": 4044,
+        "games_total": 6002,
+        "delta_games_vs_v7": 6,
+        "delta_ll_bps_vs_v7": -19.91,
+        "delta_brier_bps_vs_v7": -6.77,
+        "delta_mae_vs_v7": -0.0247,
+        "delta_rmse_vs_v7": -0.0332,
+        "flips_vs_v7": {
+          "wins": 56,
+          "losses": 50,
+          "total": 106,
+          "win_pct": 52.83,
+          "net_games": 6
+        },
+        "v7_ref": {
+          "games_correct": 4038,
+          "accuracy_pct": 67.278,
+          "log_loss": 0.605415,
+          "brier": 0.209152,
+          "margin_mae": 10.5764,
+          "margin_rmse": 13.5357
+        },
+        "ats_v8": {
+          "all": {
+            "wins": 3064,
+            "losses": 2837,
+            "total": 5901,
+            "win_pct": 51.92
+          },
+          "edge_1pt": {
+            "wins": 2241,
+            "losses": 2034,
+            "total": 4275,
+            "win_pct": 52.42
+          },
+          "edge_2pt": {
+            "wins": 1494,
+            "losses": 1289,
+            "total": 2783,
+            "win_pct": 53.68
+          },
+          "edge_3pt": {
+            "wins": 945,
+            "losses": 803,
+            "total": 1748,
+            "win_pct": 54.06
+          }
+        },
+        "ats_v7": {
+          "all": {
+            "wins": 3040,
+            "losses": 2861,
+            "total": 5901,
+            "win_pct": 51.52
+          },
+          "edge_1pt": {
+            "wins": 2214,
+            "losses": 2026,
+            "total": 4240,
+            "win_pct": 52.22
+          },
+          "edge_2pt": {
+            "wins": 1499,
+            "losses": 1299,
+            "total": 2798,
+            "win_pct": 53.57
+          },
+          "edge_3pt": {
+            "wins": 923,
+            "losses": 799,
+            "total": 1722,
+            "win_pct": 53.6
+          }
+        }
+      },
+      "sigma_margin_nll": {
+        "const": {
+          "gauss_margin_nll": 4.022871,
+          "t20_margin_nll": 4.019532,
+          "t10_margin_nll": 4.020408
+        },
+        "hetero_phys_rel7": {
+          "gauss_margin_nll": 4.022438,
+          "t20_margin_nll": 4.019257,
+          "t10_margin_nll": 4.020016
+        },
+        "delta_t10_nll_bps": -3.92,
+        "delta_gauss_nll_bps": -4.33
+      },
+      "slices": {
+        "april": {
+          "n_games": 610.0,
+          "log_loss": 0.581668,
+          "brier": 0.197838,
+          "accuracy": 0.691803,
+          "accuracy_pct": 69.18,
+          "ece": 0.041679,
+          "margin_mae": 11.1532,
+          "margin_rmse": 14.2443,
+          "roc_auc": 0.765087,
+          "games_correct": 422,
+          "games_total": 610,
+          "delta_games_vs_v7": -2,
+          "delta_ll_bps_vs_v7": -83.03,
+          "delta_brier_bps_vs_v7": -32.22,
+          "delta_mae_vs_v7": -0.1412,
+          "delta_rmse_vs_v7": -0.1598,
+          "flips_vs_v7": {
+            "wins": 12,
+            "losses": 14,
+            "total": 26,
+            "win_pct": 46.15,
+            "net_games": -2
+          },
+          "v7_ref": {
+            "games_correct": 424,
+            "accuracy_pct": 69.508,
+            "log_loss": 0.589971,
+            "brier": 0.20106,
+            "margin_mae": 11.2944,
+            "margin_rmse": 14.4041
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 300,
+              "losses": 300,
+              "total": 600,
+              "win_pct": 50.0
+            },
+            "edge_1pt": {
+              "wins": 232,
+              "losses": 226,
+              "total": 458,
+              "win_pct": 50.66
+            },
+            "edge_2pt": {
+              "wins": 167,
+              "losses": 170,
+              "total": 337,
+              "win_pct": 49.55
+            },
+            "edge_3pt": {
+              "wins": 125,
+              "losses": 118,
+              "total": 243,
+              "win_pct": 51.44
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 299,
+              "losses": 301,
+              "total": 600,
+              "win_pct": 49.83
+            },
+            "edge_1pt": {
+              "wins": 221,
+              "losses": 231,
+              "total": 452,
+              "win_pct": 48.89
+            },
+            "edge_2pt": {
+              "wins": 169,
+              "losses": 165,
+              "total": 334,
+              "win_pct": 50.6
+            },
+            "edge_3pt": {
+              "wins": 124,
+              "losses": 127,
+              "total": 251,
+              "win_pct": 49.4
+            }
+          }
+        },
+        "feb_apr_post_deadline": {
+          "n_games": 2628.0,
+          "log_loss": 0.592014,
+          "brier": 0.203494,
+          "accuracy": 0.687595,
+          "accuracy_pct": 68.76,
+          "ece": 0.029536,
+          "margin_mae": 10.6635,
+          "margin_rmse": 13.6068,
+          "roc_auc": 0.746714,
+          "games_correct": 1807,
+          "games_total": 2628,
+          "delta_games_vs_v7": 0,
+          "delta_ll_bps_vs_v7": -31.43,
+          "delta_brier_bps_vs_v7": -10.84,
+          "delta_mae_vs_v7": -0.046,
+          "delta_rmse_vs_v7": -0.0586,
+          "flips_vs_v7": {
+            "wins": 27,
+            "losses": 27,
+            "total": 54,
+            "win_pct": 50.0,
+            "net_games": 0
+          },
+          "v7_ref": {
+            "games_correct": 1807,
+            "accuracy_pct": 68.76,
+            "log_loss": 0.595157,
+            "brier": 0.204578,
+            "margin_mae": 10.7095,
+            "margin_rmse": 13.6654
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 1310,
+              "losses": 1269,
+              "total": 2579,
+              "win_pct": 50.79
+            },
+            "edge_1pt": {
+              "wins": 977,
+              "losses": 924,
+              "total": 1901,
+              "win_pct": 51.39
+            },
+            "edge_2pt": {
+              "wins": 670,
+              "losses": 612,
+              "total": 1282,
+              "win_pct": 52.26
+            },
+            "edge_3pt": {
+              "wins": 433,
+              "losses": 398,
+              "total": 831,
+              "win_pct": 52.11
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 1287,
+              "losses": 1292,
+              "total": 2579,
+              "win_pct": 49.9
+            },
+            "edge_1pt": {
+              "wins": 956,
+              "losses": 922,
+              "total": 1878,
+              "win_pct": 50.91
+            },
+            "edge_2pt": {
+              "wins": 662,
+              "losses": 619,
+              "total": 1281,
+              "win_pct": 51.68
+            },
+            "edge_3pt": {
+              "wins": 419,
+              "losses": 395,
+              "total": 814,
+              "win_pct": 51.47
+            }
+          }
+        },
+        "high_injury_par10": {
+          "n_games": 1607.0,
+          "log_loss": 0.581708,
+          "brier": 0.198823,
+          "accuracy": 0.702551,
+          "accuracy_pct": 70.255,
+          "ece": 0.026334,
+          "margin_mae": 10.5449,
+          "margin_rmse": 13.4004,
+          "roc_auc": 0.7554,
+          "games_correct": 1129,
+          "games_total": 1607,
+          "delta_games_vs_v7": -3,
+          "delta_ll_bps_vs_v7": -36.9,
+          "delta_brier_bps_vs_v7": -11.67,
+          "delta_mae_vs_v7": -0.04,
+          "delta_rmse_vs_v7": -0.0549,
+          "flips_vs_v7": {
+            "wins": 17,
+            "losses": 20,
+            "total": 37,
+            "win_pct": 45.95,
+            "net_games": -3
+          },
+          "v7_ref": {
+            "games_correct": 1132,
+            "accuracy_pct": 70.442,
+            "log_loss": 0.585398,
+            "brier": 0.19999,
+            "margin_mae": 10.5849,
+            "margin_rmse": 13.4553
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 802,
+              "losses": 776,
+              "total": 1578,
+              "win_pct": 50.82
+            },
+            "edge_1pt": {
+              "wins": 621,
+              "losses": 590,
+              "total": 1211,
+              "win_pct": 51.28
+            },
+            "edge_2pt": {
+              "wins": 457,
+              "losses": 414,
+              "total": 871,
+              "win_pct": 52.47
+            },
+            "edge_3pt": {
+              "wins": 315,
+              "losses": 294,
+              "total": 609,
+              "win_pct": 51.72
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 795,
+              "losses": 783,
+              "total": 1578,
+              "win_pct": 50.38
+            },
+            "edge_1pt": {
+              "wins": 605,
+              "losses": 587,
+              "total": 1192,
+              "win_pct": 50.76
+            },
+            "edge_2pt": {
+              "wins": 451,
+              "losses": 420,
+              "total": 871,
+              "win_pct": 51.78
+            },
+            "edge_3pt": {
+              "wins": 304,
+              "losses": 281,
+              "total": 585,
+              "win_pct": 51.97
+            }
+          }
+        },
+        "final_5g": {
+          "n_games": 388.0,
+          "log_loss": 0.542206,
+          "brier": 0.182103,
+          "accuracy": 0.721649,
+          "accuracy_pct": 72.165,
+          "ece": 0.038548,
+          "margin_mae": 10.9184,
+          "margin_rmse": 13.8532,
+          "roc_auc": 0.797123,
+          "games_correct": 280,
+          "games_total": 388,
+          "delta_games_vs_v7": 2,
+          "delta_ll_bps_vs_v7": -184.28,
+          "delta_brier_bps_vs_v7": -66.66,
+          "delta_mae_vs_v7": -0.2278,
+          "delta_rmse_vs_v7": -0.2759,
+          "flips_vs_v7": {
+            "wins": 11,
+            "losses": 9,
+            "total": 20,
+            "win_pct": 55.0,
+            "net_games": 2
+          },
+          "v7_ref": {
+            "games_correct": 278,
+            "accuracy_pct": 71.649,
+            "log_loss": 0.560634,
+            "brier": 0.188769,
+            "margin_mae": 11.1462,
+            "margin_rmse": 14.1291
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 190,
+              "losses": 189,
+              "total": 379,
+              "win_pct": 50.13
+            },
+            "edge_1pt": {
+              "wins": 153,
+              "losses": 155,
+              "total": 308,
+              "win_pct": 49.68
+            },
+            "edge_2pt": {
+              "wins": 121,
+              "losses": 124,
+              "total": 245,
+              "win_pct": 49.39
+            },
+            "edge_3pt": {
+              "wins": 88,
+              "losses": 88,
+              "total": 176,
+              "win_pct": 50.0
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 183,
+              "losses": 196,
+              "total": 379,
+              "win_pct": 48.28
+            },
+            "edge_1pt": {
+              "wins": 145,
+              "losses": 156,
+              "total": 301,
+              "win_pct": 48.17
+            },
+            "edge_2pt": {
+              "wins": 120,
+              "losses": 122,
+              "total": 242,
+              "win_pct": 49.59
+            },
+            "edge_3pt": {
+              "wins": 90,
+              "losses": 98,
+              "total": 188,
+              "win_pct": 47.87
+            }
+          }
+        },
+        "high_churn_020": {
+          "n_games": 4085.0,
+          "log_loss": 0.589781,
+          "brier": 0.202397,
+          "accuracy": 0.689351,
+          "accuracy_pct": 68.935,
+          "ece": 0.015797,
+          "margin_mae": 10.5636,
+          "margin_rmse": 13.497,
+          "roc_auc": 0.748029,
+          "games_correct": 2816,
+          "games_total": 4085,
+          "delta_games_vs_v7": 9,
+          "delta_ll_bps_vs_v7": -30.49,
+          "delta_brier_bps_vs_v7": -10.75,
+          "delta_mae_vs_v7": -0.0372,
+          "delta_rmse_vs_v7": -0.0427,
+          "flips_vs_v7": {
+            "wins": 48,
+            "losses": 39,
+            "total": 87,
+            "win_pct": 55.17,
+            "net_games": 9
+          },
+          "v7_ref": {
+            "games_correct": 2807,
+            "accuracy_pct": 68.715,
+            "log_loss": 0.59283,
+            "brier": 0.203472,
+            "margin_mae": 10.6008,
+            "margin_rmse": 13.5397
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 2035,
+              "losses": 1972,
+              "total": 4007,
+              "win_pct": 50.79
+            },
+            "edge_1pt": {
+              "wins": 1503,
+              "losses": 1430,
+              "total": 2933,
+              "win_pct": 51.24
+            },
+            "edge_2pt": {
+              "wins": 1017,
+              "losses": 931,
+              "total": 1948,
+              "win_pct": 52.21
+            },
+            "edge_3pt": {
+              "wins": 647,
+              "losses": 589,
+              "total": 1236,
+              "win_pct": 52.35
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 2016,
+              "losses": 1991,
+              "total": 4007,
+              "win_pct": 50.31
+            },
+            "edge_1pt": {
+              "wins": 1477,
+              "losses": 1434,
+              "total": 2911,
+              "win_pct": 50.74
+            },
+            "edge_2pt": {
+              "wins": 1016,
+              "losses": 934,
+              "total": 1950,
+              "win_pct": 52.1
+            },
+            "edge_3pt": {
+              "wins": 631,
+              "losses": 582,
+              "total": 1213,
+              "win_pct": 52.02
+            }
+          }
+        }
+      }
+    },
+    "val_2025": {
+      "regseason_v8": {
+        "n_games": 1231.0,
+        "log_loss": 0.580991,
+        "brier": 0.198952,
+        "accuracy": 0.69537,
+        "accuracy_pct": 69.537,
+        "ece": 0.020626,
+        "delta_ll_vs_bench": -0.033578,
+        "margin_mae": 10.6045,
+        "margin_rmse": 13.6126,
+        "roc_auc": 0.755717,
+        "games_correct": 856,
+        "games_total": 1231,
+        "delta_games_vs_v7": 1,
+        "delta_ll_bps_vs_v7": -28.8,
+        "delta_brier_bps_vs_v7": -11.29,
+        "delta_mae_vs_v7": -0.0474,
+        "delta_rmse_vs_v7": -0.0507,
+        "flips_vs_v7": {
+          "wins": 10,
+          "losses": 9,
+          "total": 19,
+          "win_pct": 52.63,
+          "net_games": 1
+        },
+        "v7_ref": {
+          "games_correct": 855,
+          "accuracy_pct": 69.456,
+          "log_loss": 0.583871,
+          "brier": 0.200081,
+          "margin_mae": 10.6519,
+          "margin_rmse": 13.6633
+        },
+        "ats_v8": {
+          "all": {
+            "wins": 639,
+            "losses": 573,
+            "total": 1212,
+            "win_pct": 52.72
+          },
+          "edge_1pt": {
+            "wins": 466,
+            "losses": 406,
+            "total": 872,
+            "win_pct": 53.44
+          },
+          "edge_2pt": {
+            "wins": 314,
+            "losses": 263,
+            "total": 577,
+            "win_pct": 54.42
+          },
+          "edge_3pt": {
+            "wins": 198,
+            "losses": 158,
+            "total": 356,
+            "win_pct": 55.62
+          }
+        },
+        "ats_v7": {
+          "all": {
+            "wins": 640,
+            "losses": 572,
+            "total": 1212,
+            "win_pct": 52.81
+          },
+          "edge_1pt": {
+            "wins": 473,
+            "losses": 403,
+            "total": 876,
+            "win_pct": 54.0
+          },
+          "edge_2pt": {
+            "wins": 311,
+            "losses": 255,
+            "total": 566,
+            "win_pct": 54.95
+          },
+          "edge_3pt": {
+            "wins": 184,
+            "losses": 162,
+            "total": 346,
+            "win_pct": 53.18
+          }
+        }
+      },
+      "sigma_margin_nll": {
+        "const": {
+          "gauss_margin_nll": 4.030068,
+          "t20_margin_nll": 4.027475,
+          "t10_margin_nll": 4.028562
+        },
+        "hetero_phys_rel7": {
+          "gauss_margin_nll": 4.030269,
+          "t20_margin_nll": 4.02778,
+          "t10_margin_nll": 4.028762
+        },
+        "delta_t10_nll_bps": 2.0,
+        "delta_gauss_nll_bps": 2.01
+      },
+      "slices": {
+        "april": {
+          "n_games": 105.0,
+          "log_loss": 0.511125,
+          "brier": 0.170065,
+          "accuracy": 0.752381,
+          "accuracy_pct": 75.238,
+          "ece": 0.059679,
+          "margin_mae": 10.6132,
+          "margin_rmse": 13.2202,
+          "roc_auc": 0.83164,
+          "games_correct": 79,
+          "games_total": 105,
+          "delta_games_vs_v7": 1,
+          "delta_ll_bps_vs_v7": -156.22,
+          "delta_brier_bps_vs_v7": -70.73,
+          "delta_mae_vs_v7": -0.2262,
+          "delta_rmse_vs_v7": -0.255,
+          "flips_vs_v7": {
+            "wins": 1,
+            "losses": 0,
+            "total": 1,
+            "win_pct": 100.0,
+            "net_games": 1
+          },
+          "v7_ref": {
+            "games_correct": 78,
+            "accuracy_pct": 74.286,
+            "log_loss": 0.526747,
+            "brier": 0.177138,
+            "margin_mae": 10.8394,
+            "margin_rmse": 13.4752
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 49,
+              "losses": 55,
+              "total": 104,
+              "win_pct": 47.12
+            },
+            "edge_1pt": {
+              "wins": 35,
+              "losses": 45,
+              "total": 80,
+              "win_pct": 43.75
+            },
+            "edge_2pt": {
+              "wins": 29,
+              "losses": 36,
+              "total": 65,
+              "win_pct": 44.62
+            },
+            "edge_3pt": {
+              "wins": 23,
+              "losses": 23,
+              "total": 46,
+              "win_pct": 50.0
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 50,
+              "losses": 54,
+              "total": 104,
+              "win_pct": 48.08
+            },
+            "edge_1pt": {
+              "wins": 34,
+              "losses": 44,
+              "total": 78,
+              "win_pct": 43.59
+            },
+            "edge_2pt": {
+              "wins": 31,
+              "losses": 30,
+              "total": 61,
+              "win_pct": 50.82
+            },
+            "edge_3pt": {
+              "wins": 21,
+              "losses": 27,
+              "total": 48,
+              "win_pct": 43.75
+            }
+          }
+        },
+        "feb_apr_post_deadline": {
+          "n_games": 519.0,
+          "log_loss": 0.561197,
+          "brier": 0.190051,
+          "accuracy": 0.722543,
+          "accuracy_pct": 72.254,
+          "ece": 0.046615,
+          "margin_mae": 10.4791,
+          "margin_rmse": 13.4889,
+          "roc_auc": 0.780082,
+          "games_correct": 375,
+          "games_total": 519,
+          "delta_games_vs_v7": 2,
+          "delta_ll_bps_vs_v7": -54.57,
+          "delta_brier_bps_vs_v7": -23.08,
+          "delta_mae_vs_v7": -0.0931,
+          "delta_rmse_vs_v7": -0.0865,
+          "flips_vs_v7": {
+            "wins": 4,
+            "losses": 2,
+            "total": 6,
+            "win_pct": 66.67,
+            "net_games": 2
+          },
+          "v7_ref": {
+            "games_correct": 373,
+            "accuracy_pct": 71.869,
+            "log_loss": 0.566654,
+            "brier": 0.192359,
+            "margin_mae": 10.5722,
+            "margin_rmse": 13.5754
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 273,
+              "losses": 239,
+              "total": 512,
+              "win_pct": 53.32
+            },
+            "edge_1pt": {
+              "wins": 201,
+              "losses": 177,
+              "total": 378,
+              "win_pct": 53.17
+            },
+            "edge_2pt": {
+              "wins": 144,
+              "losses": 121,
+              "total": 265,
+              "win_pct": 54.34
+            },
+            "edge_3pt": {
+              "wins": 101,
+              "losses": 75,
+              "total": 176,
+              "win_pct": 57.39
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 269,
+              "losses": 243,
+              "total": 512,
+              "win_pct": 52.54
+            },
+            "edge_1pt": {
+              "wins": 201,
+              "losses": 171,
+              "total": 372,
+              "win_pct": 54.03
+            },
+            "edge_2pt": {
+              "wins": 140,
+              "losses": 117,
+              "total": 257,
+              "win_pct": 54.47
+            },
+            "edge_3pt": {
+              "wins": 93,
+              "losses": 79,
+              "total": 172,
+              "win_pct": 54.07
+            }
+          }
+        },
+        "high_injury_par10": {
+          "n_games": 340.0,
+          "log_loss": 0.534962,
+          "brier": 0.180746,
+          "accuracy": 0.741176,
+          "accuracy_pct": 74.118,
+          "ece": 0.05785,
+          "margin_mae": 10.2866,
+          "margin_rmse": 12.9371,
+          "roc_auc": 0.800007,
+          "games_correct": 252,
+          "games_total": 340,
+          "delta_games_vs_v7": -2,
+          "delta_ll_bps_vs_v7": -46.99,
+          "delta_brier_bps_vs_v7": -17.22,
+          "delta_mae_vs_v7": -0.0856,
+          "delta_rmse_vs_v7": -0.095,
+          "flips_vs_v7": {
+            "wins": 2,
+            "losses": 4,
+            "total": 6,
+            "win_pct": 33.33,
+            "net_games": -2
+          },
+          "v7_ref": {
+            "games_correct": 254,
+            "accuracy_pct": 74.706,
+            "log_loss": 0.539661,
+            "brier": 0.182468,
+            "margin_mae": 10.3722,
+            "margin_rmse": 13.0321
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 173,
+              "losses": 163,
+              "total": 336,
+              "win_pct": 51.49
+            },
+            "edge_1pt": {
+              "wins": 131,
+              "losses": 124,
+              "total": 255,
+              "win_pct": 51.37
+            },
+            "edge_2pt": {
+              "wins": 101,
+              "losses": 88,
+              "total": 189,
+              "win_pct": 53.44
+            },
+            "edge_3pt": {
+              "wins": 71,
+              "losses": 59,
+              "total": 130,
+              "win_pct": 54.62
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 175,
+              "losses": 161,
+              "total": 336,
+              "win_pct": 52.08
+            },
+            "edge_1pt": {
+              "wins": 131,
+              "losses": 121,
+              "total": 252,
+              "win_pct": 51.98
+            },
+            "edge_2pt": {
+              "wins": 98,
+              "losses": 86,
+              "total": 184,
+              "win_pct": 53.26
+            },
+            "edge_3pt": {
+              "wins": 67,
+              "losses": 61,
+              "total": 128,
+              "win_pct": 52.34
+            }
+          }
+        },
+        "final_5g": {
+          "n_games": 79.0,
+          "log_loss": 0.512643,
+          "brier": 0.171374,
+          "accuracy": 0.746835,
+          "accuracy_pct": 74.684,
+          "ece": 0.05098,
+          "margin_mae": 11.2855,
+          "margin_rmse": 13.8105,
+          "roc_auc": 0.823492,
+          "games_correct": 59,
+          "games_total": 79,
+          "delta_games_vs_v7": 1,
+          "delta_ll_bps_vs_v7": -187.98,
+          "delta_brier_bps_vs_v7": -80.61,
+          "delta_mae_vs_v7": -0.2622,
+          "delta_rmse_vs_v7": -0.2937,
+          "flips_vs_v7": {
+            "wins": 1,
+            "losses": 0,
+            "total": 1,
+            "win_pct": 100.0,
+            "net_games": 1
+          },
+          "v7_ref": {
+            "games_correct": 58,
+            "accuracy_pct": 73.418,
+            "log_loss": 0.531441,
+            "brier": 0.179435,
+            "margin_mae": 11.5477,
+            "margin_rmse": 14.1042
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 35,
+              "losses": 43,
+              "total": 78,
+              "win_pct": 44.87
+            },
+            "edge_1pt": {
+              "wins": 27,
+              "losses": 36,
+              "total": 63,
+              "win_pct": 42.86
+            },
+            "edge_2pt": {
+              "wins": 24,
+              "losses": 31,
+              "total": 55,
+              "win_pct": 43.64
+            },
+            "edge_3pt": {
+              "wins": 19,
+              "losses": 20,
+              "total": 39,
+              "win_pct": 48.72
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 36,
+              "losses": 42,
+              "total": 78,
+              "win_pct": 46.15
+            },
+            "edge_1pt": {
+              "wins": 26,
+              "losses": 33,
+              "total": 59,
+              "win_pct": 44.07
+            },
+            "edge_2pt": {
+              "wins": 26,
+              "losses": 25,
+              "total": 51,
+              "win_pct": 50.98
+            },
+            "edge_3pt": {
+              "wins": 18,
+              "losses": 24,
+              "total": 42,
+              "win_pct": 42.86
+            }
+          }
+        },
+        "high_churn_020": {
+          "n_games": 834.0,
+          "log_loss": 0.56023,
+          "brier": 0.190025,
+          "accuracy": 0.721823,
+          "accuracy_pct": 72.182,
+          "ece": 0.027909,
+          "margin_mae": 10.5031,
+          "margin_rmse": 13.5617,
+          "roc_auc": 0.780359,
+          "games_correct": 602,
+          "games_total": 834,
+          "delta_games_vs_v7": 3,
+          "delta_ll_bps_vs_v7": -41.99,
+          "delta_brier_bps_vs_v7": -16.86,
+          "delta_mae_vs_v7": -0.0668,
+          "delta_rmse_vs_v7": -0.0685,
+          "flips_vs_v7": {
+            "wins": 9,
+            "losses": 6,
+            "total": 15,
+            "win_pct": 60.0,
+            "net_games": 3
+          },
+          "v7_ref": {
+            "games_correct": 599,
+            "accuracy_pct": 71.823,
+            "log_loss": 0.564429,
+            "brier": 0.191711,
+            "margin_mae": 10.5699,
+            "margin_rmse": 13.6302
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 420,
+              "losses": 399,
+              "total": 819,
+              "win_pct": 51.28
+            },
+            "edge_1pt": {
+              "wins": 303,
+              "losses": 294,
+              "total": 597,
+              "win_pct": 50.75
+            },
+            "edge_2pt": {
+              "wins": 207,
+              "losses": 194,
+              "total": 401,
+              "win_pct": 51.62
+            },
+            "edge_3pt": {
+              "wins": 139,
+              "losses": 117,
+              "total": 256,
+              "win_pct": 54.3
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 418,
+              "losses": 401,
+              "total": 819,
+              "win_pct": 51.04
+            },
+            "edge_1pt": {
+              "wins": 307,
+              "losses": 287,
+              "total": 594,
+              "win_pct": 51.68
+            },
+            "edge_2pt": {
+              "wins": 204,
+              "losses": 185,
+              "total": 389,
+              "win_pct": 52.44
+            },
+            "edge_3pt": {
+              "wins": 130,
+              "losses": 122,
+              "total": 252,
+              "win_pct": 51.59
+            }
+          }
+        }
+      }
+    },
+    "holdout_2026": {
+      "regseason_v8": {
+        "n_games": 1231.0,
+        "log_loss": 0.5829,
+        "brier": 0.200431,
+        "accuracy": 0.693745,
+        "accuracy_pct": 69.374,
+        "ece": 0.032237,
+        "delta_ll_vs_bench": -0.016914,
+        "margin_mae": 11.1368,
+        "margin_rmse": 14.1912,
+        "roc_auc": 0.749933,
+        "games_correct": 854,
+        "games_total": 1231,
+        "delta_games_vs_v7": 2,
+        "delta_ll_bps_vs_v7": -17.95,
+        "delta_brier_bps_vs_v7": -6.14,
+        "delta_mae_vs_v7": -0.0286,
+        "delta_rmse_vs_v7": -0.0379,
+        "flips_vs_v7": {
+          "wins": 20,
+          "losses": 18,
+          "total": 38,
+          "win_pct": 52.63,
+          "net_games": 2
+        },
+        "v7_ref": {
+          "games_correct": 852,
+          "accuracy_pct": 69.212,
+          "log_loss": 0.584695,
+          "brier": 0.201045,
+          "margin_mae": 11.1654,
+          "margin_rmse": 14.2291
+        },
+        "ats_v8": {
+          "all": {
+            "wins": 624,
+            "losses": 602,
+            "total": 1226,
+            "win_pct": 50.9
+          },
+          "edge_1pt": {
+            "wins": 479,
+            "losses": 455,
+            "total": 934,
+            "win_pct": 51.28
+          },
+          "edge_2pt": {
+            "wins": 334,
+            "losses": 323,
+            "total": 657,
+            "win_pct": 50.84
+          },
+          "edge_3pt": {
+            "wins": 228,
+            "losses": 208,
+            "total": 436,
+            "win_pct": 52.29
+          }
+        },
+        "ats_v7": {
+          "all": {
+            "wins": 633,
+            "losses": 593,
+            "total": 1226,
+            "win_pct": 51.63
+          },
+          "edge_1pt": {
+            "wins": 482,
+            "losses": 444,
+            "total": 926,
+            "win_pct": 52.05
+          },
+          "edge_2pt": {
+            "wins": 339,
+            "losses": 312,
+            "total": 651,
+            "win_pct": 52.07
+          },
+          "edge_3pt": {
+            "wins": 208,
+            "losses": 216,
+            "total": 424,
+            "win_pct": 49.06
+          }
+        }
+      },
+      "sigma_margin_nll": {
+        "const": {
+          "gauss_margin_nll": 4.073779,
+          "t20_margin_nll": 4.069467,
+          "t10_margin_nll": 4.070623
+        },
+        "hetero_phys_rel7": {
+          "gauss_margin_nll": 4.073441,
+          "t20_margin_nll": 4.069155,
+          "t10_margin_nll": 4.070085
+        },
+        "delta_t10_nll_bps": -5.38,
+        "delta_gauss_nll_bps": -3.38
+      },
+      "slices": {
+        "april": {
+          "n_games": 96.0,
+          "log_loss": 0.432981,
+          "brier": 0.13867,
+          "accuracy": 0.8125,
+          "accuracy_pct": 81.25,
+          "ece": 0.096938,
+          "margin_mae": 11.2955,
+          "margin_rmse": 14.1848,
+          "roc_auc": 0.883041,
+          "games_correct": 78,
+          "games_total": 96,
+          "delta_games_vs_v7": 1,
+          "delta_ll_bps_vs_v7": -95.86,
+          "delta_brier_bps_vs_v7": -36.0,
+          "delta_mae_vs_v7": -0.4797,
+          "delta_rmse_vs_v7": -0.4191,
+          "flips_vs_v7": {
+            "wins": 4,
+            "losses": 3,
+            "total": 7,
+            "win_pct": 57.14,
+            "net_games": 1
+          },
+          "v7_ref": {
+            "games_correct": 77,
+            "accuracy_pct": 80.208,
+            "log_loss": 0.442567,
+            "brier": 0.14227,
+            "margin_mae": 11.7752,
+            "margin_rmse": 14.6039
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 44,
+              "losses": 52,
+              "total": 96,
+              "win_pct": 45.83
+            },
+            "edge_1pt": {
+              "wins": 41,
+              "losses": 41,
+              "total": 82,
+              "win_pct": 50.0
+            },
+            "edge_2pt": {
+              "wins": 38,
+              "losses": 32,
+              "total": 70,
+              "win_pct": 54.29
+            },
+            "edge_3pt": {
+              "wins": 26,
+              "losses": 17,
+              "total": 43,
+              "win_pct": 60.47
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 40,
+              "losses": 56,
+              "total": 96,
+              "win_pct": 41.67
+            },
+            "edge_1pt": {
+              "wins": 35,
+              "losses": 38,
+              "total": 73,
+              "win_pct": 47.95
+            },
+            "edge_2pt": {
+              "wins": 31,
+              "losses": 33,
+              "total": 64,
+              "win_pct": 48.44
+            },
+            "edge_3pt": {
+              "wins": 23,
+              "losses": 22,
+              "total": 45,
+              "win_pct": 51.11
+            }
+          }
+        },
+        "feb_apr_post_deadline": {
+          "n_games": 501.0,
+          "log_loss": 0.510576,
+          "brier": 0.170125,
+          "accuracy": 0.756487,
+          "accuracy_pct": 75.649,
+          "ece": 0.045187,
+          "margin_mae": 11.2946,
+          "margin_rmse": 14.4989,
+          "roc_auc": 0.823146,
+          "games_correct": 379,
+          "games_total": 501,
+          "delta_games_vs_v7": 4,
+          "delta_ll_bps_vs_v7": -23.99,
+          "delta_brier_bps_vs_v7": -5.5,
+          "delta_mae_vs_v7": -0.0489,
+          "delta_rmse_vs_v7": -0.0561,
+          "flips_vs_v7": {
+            "wins": 11,
+            "losses": 7,
+            "total": 18,
+            "win_pct": 61.11,
+            "net_games": 4
+          },
+          "v7_ref": {
+            "games_correct": 375,
+            "accuracy_pct": 74.85,
+            "log_loss": 0.512975,
+            "brier": 0.170675,
+            "margin_mae": 11.3435,
+            "margin_rmse": 14.555
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 242,
+              "losses": 259,
+              "total": 501,
+              "win_pct": 48.3
+            },
+            "edge_1pt": {
+              "wins": 189,
+              "losses": 198,
+              "total": 387,
+              "win_pct": 48.84
+            },
+            "edge_2pt": {
+              "wins": 145,
+              "losses": 137,
+              "total": 282,
+              "win_pct": 51.42
+            },
+            "edge_3pt": {
+              "wins": 107,
+              "losses": 83,
+              "total": 190,
+              "win_pct": 56.32
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 248,
+              "losses": 253,
+              "total": 501,
+              "win_pct": 49.5
+            },
+            "edge_1pt": {
+              "wins": 196,
+              "losses": 182,
+              "total": 378,
+              "win_pct": 51.85
+            },
+            "edge_2pt": {
+              "wins": 134,
+              "losses": 126,
+              "total": 260,
+              "win_pct": 51.54
+            },
+            "edge_3pt": {
+              "wins": 91,
+              "losses": 84,
+              "total": 175,
+              "win_pct": 52.0
+            }
+          }
+        },
+        "high_injury_par10": {
+          "n_games": 393.0,
+          "log_loss": 0.556819,
+          "brier": 0.190098,
+          "accuracy": 0.697201,
+          "accuracy_pct": 69.72,
+          "ece": 0.045917,
+          "margin_mae": 11.1731,
+          "margin_rmse": 14.31,
+          "roc_auc": 0.778067,
+          "games_correct": 274,
+          "games_total": 393,
+          "delta_games_vs_v7": 0,
+          "delta_ll_bps_vs_v7": -51.99,
+          "delta_brier_bps_vs_v7": -20.96,
+          "delta_mae_vs_v7": -0.0885,
+          "delta_rmse_vs_v7": -0.1076,
+          "flips_vs_v7": {
+            "wins": 8,
+            "losses": 8,
+            "total": 16,
+            "win_pct": 50.0,
+            "net_games": 0
+          },
+          "v7_ref": {
+            "games_correct": 274,
+            "accuracy_pct": 69.72,
+            "log_loss": 0.562018,
+            "brier": 0.192194,
+            "margin_mae": 11.2616,
+            "margin_rmse": 14.4176
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 202,
+              "losses": 190,
+              "total": 392,
+              "win_pct": 51.53
+            },
+            "edge_1pt": {
+              "wins": 159,
+              "losses": 151,
+              "total": 310,
+              "win_pct": 51.29
+            },
+            "edge_2pt": {
+              "wins": 121,
+              "losses": 110,
+              "total": 231,
+              "win_pct": 52.38
+            },
+            "edge_3pt": {
+              "wins": 86,
+              "losses": 76,
+              "total": 162,
+              "win_pct": 53.09
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 197,
+              "losses": 195,
+              "total": 392,
+              "win_pct": 50.26
+            },
+            "edge_1pt": {
+              "wins": 157,
+              "losses": 143,
+              "total": 300,
+              "win_pct": 52.33
+            },
+            "edge_2pt": {
+              "wins": 120,
+              "losses": 100,
+              "total": 220,
+              "win_pct": 54.55
+            },
+            "edge_3pt": {
+              "wins": 78,
+              "losses": 75,
+              "total": 153,
+              "win_pct": 50.98
+            }
+          }
+        },
+        "final_5g": {
+          "n_games": 78.0,
+          "log_loss": 0.438633,
+          "brier": 0.141685,
+          "accuracy": 0.794872,
+          "accuracy_pct": 79.487,
+          "ece": 0.104709,
+          "margin_mae": 10.9502,
+          "margin_rmse": 14.0624,
+          "roc_auc": 0.866864,
+          "games_correct": 62,
+          "games_total": 78,
+          "delta_games_vs_v7": 0,
+          "delta_ll_bps_vs_v7": -65.34,
+          "delta_brier_bps_vs_v7": -26.01,
+          "delta_mae_vs_v7": -0.435,
+          "delta_rmse_vs_v7": -0.3557,
+          "flips_vs_v7": {
+            "wins": 3,
+            "losses": 3,
+            "total": 6,
+            "win_pct": 50.0,
+            "net_games": 0
+          },
+          "v7_ref": {
+            "games_correct": 62,
+            "accuracy_pct": 79.487,
+            "log_loss": 0.445167,
+            "brier": 0.144286,
+            "margin_mae": 11.3852,
+            "margin_rmse": 14.4181
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 33,
+              "losses": 45,
+              "total": 78,
+              "win_pct": 42.31
+            },
+            "edge_1pt": {
+              "wins": 33,
+              "losses": 36,
+              "total": 69,
+              "win_pct": 47.83
+            },
+            "edge_2pt": {
+              "wins": 30,
+              "losses": 27,
+              "total": 57,
+              "win_pct": 52.63
+            },
+            "edge_3pt": {
+              "wins": 20,
+              "losses": 14,
+              "total": 34,
+              "win_pct": 58.82
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 33,
+              "losses": 45,
+              "total": 78,
+              "win_pct": 42.31
+            },
+            "edge_1pt": {
+              "wins": 28,
+              "losses": 32,
+              "total": 60,
+              "win_pct": 46.67
+            },
+            "edge_2pt": {
+              "wins": 24,
+              "losses": 27,
+              "total": 51,
+              "win_pct": 47.06
+            },
+            "edge_3pt": {
+              "wins": 18,
+              "losses": 19,
+              "total": 37,
+              "win_pct": 48.65
+            }
+          }
+        },
+        "high_churn_020": {
+          "n_games": 833.0,
+          "log_loss": 0.566805,
+          "brier": 0.19364,
+          "accuracy": 0.703481,
+          "accuracy_pct": 70.348,
+          "ece": 0.030954,
+          "margin_mae": 11.2286,
+          "margin_rmse": 14.3138,
+          "roc_auc": 0.768821,
+          "games_correct": 586,
+          "games_total": 833,
+          "delta_games_vs_v7": -1,
+          "delta_ll_bps_vs_v7": -19.71,
+          "delta_brier_bps_vs_v7": -6.02,
+          "delta_mae_vs_v7": -0.0289,
+          "delta_rmse_vs_v7": -0.0421,
+          "flips_vs_v7": {
+            "wins": 13,
+            "losses": 14,
+            "total": 27,
+            "win_pct": 48.15,
+            "net_games": -1
+          },
+          "v7_ref": {
+            "games_correct": 587,
+            "accuracy_pct": 70.468,
+            "log_loss": 0.568776,
+            "brier": 0.194242,
+            "margin_mae": 11.2575,
+            "margin_rmse": 14.3559
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 408,
+              "losses": 424,
+              "total": 832,
+              "win_pct": 49.04
+            },
+            "edge_1pt": {
+              "wins": 315,
+              "losses": 323,
+              "total": 638,
+              "win_pct": 49.37
+            },
+            "edge_2pt": {
+              "wins": 225,
+              "losses": 222,
+              "total": 447,
+              "win_pct": 50.34
+            },
+            "edge_3pt": {
+              "wins": 155,
+              "losses": 139,
+              "total": 294,
+              "win_pct": 52.72
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 419,
+              "losses": 413,
+              "total": 832,
+              "win_pct": 50.36
+            },
+            "edge_1pt": {
+              "wins": 320,
+              "losses": 308,
+              "total": 628,
+              "win_pct": 50.96
+            },
+            "edge_2pt": {
+              "wins": 226,
+              "losses": 214,
+              "total": 440,
+              "win_pct": 51.36
+            },
+            "edge_3pt": {
+              "wins": 138,
+              "losses": 144,
+              "total": 282,
+              "win_pct": 48.94
+            }
+          }
+        }
+      }
+    },
+    "forward_2027": {
+      "regseason_v8": {
+        "n_games": 411.0,
+        "log_loss": 0.613293,
+        "brier": 0.212375,
+        "accuracy": 0.673966,
+        "accuracy_pct": 67.397,
+        "ece": 0.051408,
+        "delta_ll_vs_bench": -0.038131,
+        "margin_mae": 10.9528,
+        "margin_rmse": 14.0997,
+        "roc_auc": 0.728268,
+        "games_correct": 277,
+        "games_total": 411,
+        "delta_games_vs_v7": -2,
+        "delta_ll_bps_vs_v7": 2.23,
+        "delta_brier_bps_vs_v7": 0.91,
+        "delta_mae_vs_v7": 0.0227,
+        "delta_rmse_vs_v7": 0.0034,
+        "flips_vs_v7": {
+          "wins": 3,
+          "losses": 5,
+          "total": 8,
+          "win_pct": 37.5,
+          "net_games": -2
+        },
+        "v7_ref": {
+          "games_correct": 279,
+          "accuracy_pct": 67.883,
+          "log_loss": 0.61307,
+          "brier": 0.212284,
+          "margin_mae": 10.9301,
+          "margin_rmse": 14.0963
+        },
+        "ats_v8": {
+          "all": {
+            "wins": 210,
+            "losses": 201,
+            "total": 411,
+            "win_pct": 51.09
+          },
+          "edge_1pt": {
+            "wins": 145,
+            "losses": 148,
+            "total": 293,
+            "win_pct": 49.49
+          },
+          "edge_2pt": {
+            "wins": 96,
+            "losses": 91,
+            "total": 187,
+            "win_pct": 51.34
+          },
+          "edge_3pt": {
+            "wins": 61,
+            "losses": 53,
+            "total": 114,
+            "win_pct": 53.51
+          }
+        },
+        "ats_v7": {
+          "all": {
+            "wins": 209,
+            "losses": 202,
+            "total": 411,
+            "win_pct": 50.85
+          },
+          "edge_1pt": {
+            "wins": 144,
+            "losses": 142,
+            "total": 286,
+            "win_pct": 50.35
+          },
+          "edge_2pt": {
+            "wins": 100,
+            "losses": 88,
+            "total": 188,
+            "win_pct": 53.19
+          },
+          "edge_3pt": {
+            "wins": 55,
+            "losses": 54,
+            "total": 109,
+            "win_pct": 50.46
+          }
+        }
+      },
+      "sigma_margin_nll": {
+        "const": {
+          "gauss_margin_nll": 4.065683,
+          "t20_margin_nll": 4.062761,
+          "t10_margin_nll": 4.063413
+        },
+        "hetero_phys_rel7": {
+          "gauss_margin_nll": 4.063458,
+          "t20_margin_nll": 4.06099,
+          "t10_margin_nll": 4.061772
+        },
+        "delta_t10_nll_bps": -16.41,
+        "delta_gauss_nll_bps": -22.25
+      },
+      "slices": {
+        "april": {
+          "games_total": 0
+        },
+        "feb_apr_post_deadline": {
+          "games_total": 0
+        },
+        "high_injury_par10": {
+          "n_games": 52.0,
+          "log_loss": 0.690681,
+          "brier": 0.248014,
+          "accuracy": 0.596154,
+          "accuracy_pct": 59.615,
+          "ece": 0.11313,
+          "margin_mae": 10.7532,
+          "margin_rmse": 13.3503,
+          "roc_auc": 0.581818,
+          "games_correct": 31,
+          "games_total": 52,
+          "delta_games_vs_v7": -2,
+          "delta_ll_bps_vs_v7": 1.56,
+          "delta_brier_bps_vs_v7": -3.26,
+          "delta_mae_vs_v7": 0.0167,
+          "delta_rmse_vs_v7": 0.0481,
+          "flips_vs_v7": {
+            "wins": 0,
+            "losses": 2,
+            "total": 2,
+            "win_pct": 0.0,
+            "net_games": -2
+          },
+          "v7_ref": {
+            "games_correct": 33,
+            "accuracy_pct": 63.462,
+            "log_loss": 0.690525,
+            "brier": 0.24834,
+            "margin_mae": 10.7365,
+            "margin_rmse": 13.3022
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 25,
+              "losses": 27,
+              "total": 52,
+              "win_pct": 48.08
+            },
+            "edge_1pt": {
+              "wins": 20,
+              "losses": 21,
+              "total": 41,
+              "win_pct": 48.78
+            },
+            "edge_2pt": {
+              "wins": 19,
+              "losses": 17,
+              "total": 36,
+              "win_pct": 52.78
+            },
+            "edge_3pt": {
+              "wins": 16,
+              "losses": 6,
+              "total": 22,
+              "win_pct": 72.73
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 27,
+              "losses": 25,
+              "total": 52,
+              "win_pct": 51.92
+            },
+            "edge_1pt": {
+              "wins": 21,
+              "losses": 22,
+              "total": 43,
+              "win_pct": 48.84
+            },
+            "edge_2pt": {
+              "wins": 17,
+              "losses": 15,
+              "total": 32,
+              "win_pct": 53.12
+            },
+            "edge_3pt": {
+              "wins": 15,
+              "losses": 7,
+              "total": 22,
+              "win_pct": 68.18
+            }
+          }
+        },
+        "final_5g": {
+          "games_total": 0
+        },
+        "high_churn_020": {
+          "n_games": 128.0,
+          "log_loss": 0.675074,
+          "brier": 0.238794,
+          "accuracy": 0.640625,
+          "accuracy_pct": 64.062,
+          "ece": 0.125352,
+          "margin_mae": 10.8934,
+          "margin_rmse": 14.0408,
+          "roc_auc": 0.650061,
+          "games_correct": 82,
+          "games_total": 128,
+          "delta_games_vs_v7": 1,
+          "delta_ll_bps_vs_v7": -1.26,
+          "delta_brier_bps_vs_v7": -1.9,
+          "delta_mae_vs_v7": -0.0461,
+          "delta_rmse_vs_v7": -0.0396,
+          "flips_vs_v7": {
+            "wins": 2,
+            "losses": 1,
+            "total": 3,
+            "win_pct": 66.67,
+            "net_games": 1
+          },
+          "v7_ref": {
+            "games_correct": 81,
+            "accuracy_pct": 63.281,
+            "log_loss": 0.6752,
+            "brier": 0.238984,
+            "margin_mae": 10.9395,
+            "margin_rmse": 14.0804
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 65,
+              "losses": 63,
+              "total": 128,
+              "win_pct": 50.78
+            },
+            "edge_1pt": {
+              "wins": 45,
+              "losses": 49,
+              "total": 94,
+              "win_pct": 47.87
+            },
+            "edge_2pt": {
+              "wins": 32,
+              "losses": 31,
+              "total": 63,
+              "win_pct": 50.79
+            },
+            "edge_3pt": {
+              "wins": 24,
+              "losses": 19,
+              "total": 43,
+              "win_pct": 55.81
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 65,
+              "losses": 63,
+              "total": 128,
+              "win_pct": 50.78
+            },
+            "edge_1pt": {
+              "wins": 48,
+              "losses": 49,
+              "total": 97,
+              "win_pct": 49.48
+            },
+            "edge_2pt": {
+              "wins": 33,
+              "losses": 35,
+              "total": 68,
+              "win_pct": 48.53
+            },
+            "edge_3pt": {
+              "wins": 22,
+              "losses": 22,
+              "total": 44,
+              "win_pct": 50.0
+            }
+          }
+        }
+      }
+    },
+    "recent_2025_2027": {
+      "regseason_v8": {
+        "n_games": 2873.0,
+        "log_loss": 0.58643,
+        "brier": 0.201506,
+        "accuracy": 0.691612,
+        "accuracy_pct": 69.161,
+        "ece": 0.019013,
+        "delta_ll_vs_bench": -0.027089,
+        "margin_mae": 10.8824,
+        "margin_rmse": 13.933,
+        "roc_auc": 0.749436,
+        "games_correct": 1987,
+        "games_total": 2873,
+        "delta_games_vs_v7": 1,
+        "delta_ll_bps_vs_v7": -19.71,
+        "delta_brier_bps_vs_v7": -7.34,
+        "delta_mae_vs_v7": -0.0294,
+        "delta_rmse_vs_v7": -0.0372,
+        "flips_vs_v7": {
+          "wins": 33,
+          "losses": 32,
+          "total": 65,
+          "win_pct": 50.77,
+          "net_games": 1
+        },
+        "v7_ref": {
+          "games_correct": 1986,
+          "accuracy_pct": 69.126,
+          "log_loss": 0.588401,
+          "brier": 0.20224,
+          "margin_mae": 10.9118,
+          "margin_rmse": 13.9702
+        },
+        "ats_v8": {
+          "all": {
+            "wins": 1473,
+            "losses": 1376,
+            "total": 2849,
+            "win_pct": 51.7
+          },
+          "edge_1pt": {
+            "wins": 1090,
+            "losses": 1009,
+            "total": 2099,
+            "win_pct": 51.93
+          },
+          "edge_2pt": {
+            "wins": 744,
+            "losses": 677,
+            "total": 1421,
+            "win_pct": 52.36
+          },
+          "edge_3pt": {
+            "wins": 487,
+            "losses": 419,
+            "total": 906,
+            "win_pct": 53.75
+          }
+        },
+        "ats_v7": {
+          "all": {
+            "wins": 1482,
+            "losses": 1367,
+            "total": 2849,
+            "win_pct": 52.02
+          },
+          "edge_1pt": {
+            "wins": 1099,
+            "losses": 989,
+            "total": 2088,
+            "win_pct": 52.63
+          },
+          "edge_2pt": {
+            "wins": 750,
+            "losses": 655,
+            "total": 1405,
+            "win_pct": 53.38
+          },
+          "edge_3pt": {
+            "wins": 447,
+            "losses": 432,
+            "total": 879,
+            "win_pct": 50.85
+          }
+        }
+      },
+      "sigma_margin_nll": {
+        "const": {
+          "gauss_margin_nll": 4.053892,
+          "t20_margin_nll": 4.050515,
+          "t10_margin_nll": 4.05157
+        },
+        "hetero_phys_rel7": {
+          "gauss_margin_nll": 4.053515,
+          "t20_margin_nll": 4.050259,
+          "t10_margin_nll": 4.05119
+        },
+        "delta_t10_nll_bps": -3.8,
+        "delta_gauss_nll_bps": -3.77
+      },
+      "slices": {
+        "april": {
+          "n_games": 201.0,
+          "log_loss": 0.473803,
+          "brier": 0.155071,
+          "accuracy": 0.781095,
+          "accuracy_pct": 78.109,
+          "ece": 0.057313,
+          "margin_mae": 10.9391,
+          "margin_rmse": 13.6894,
+          "roc_auc": 0.856044,
+          "games_correct": 157,
+          "games_total": 201,
+          "delta_games_vs_v7": 2,
+          "delta_ll_bps_vs_v7": -127.39,
+          "delta_brier_bps_vs_v7": -54.14,
+          "delta_mae_vs_v7": -0.3473,
+          "delta_rmse_vs_v7": -0.3363,
+          "flips_vs_v7": {
+            "wins": 5,
+            "losses": 3,
+            "total": 8,
+            "win_pct": 62.5,
+            "net_games": 2
+          },
+          "v7_ref": {
+            "games_correct": 155,
+            "accuracy_pct": 77.114,
+            "log_loss": 0.486542,
+            "brier": 0.160485,
+            "margin_mae": 11.2864,
+            "margin_rmse": 14.0257
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 93,
+              "losses": 107,
+              "total": 200,
+              "win_pct": 46.5
+            },
+            "edge_1pt": {
+              "wins": 76,
+              "losses": 86,
+              "total": 162,
+              "win_pct": 46.91
+            },
+            "edge_2pt": {
+              "wins": 67,
+              "losses": 68,
+              "total": 135,
+              "win_pct": 49.63
+            },
+            "edge_3pt": {
+              "wins": 49,
+              "losses": 40,
+              "total": 89,
+              "win_pct": 55.06
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 90,
+              "losses": 110,
+              "total": 200,
+              "win_pct": 45.0
+            },
+            "edge_1pt": {
+              "wins": 69,
+              "losses": 82,
+              "total": 151,
+              "win_pct": 45.7
+            },
+            "edge_2pt": {
+              "wins": 62,
+              "losses": 63,
+              "total": 125,
+              "win_pct": 49.6
+            },
+            "edge_3pt": {
+              "wins": 44,
+              "losses": 49,
+              "total": 93,
+              "win_pct": 47.31
+            }
+          }
+        },
+        "feb_apr_post_deadline": {
+          "n_games": 1020.0,
+          "log_loss": 0.536333,
+          "brier": 0.180264,
+          "accuracy": 0.739216,
+          "accuracy_pct": 73.922,
+          "ece": 0.041305,
+          "margin_mae": 10.8797,
+          "margin_rmse": 13.9941,
+          "roc_auc": 0.801685,
+          "games_correct": 754,
+          "games_total": 1020,
+          "delta_games_vs_v7": 6,
+          "delta_ll_bps_vs_v7": -39.55,
+          "delta_brier_bps_vs_v7": -14.44,
+          "delta_mae_vs_v7": -0.0713,
+          "delta_rmse_vs_v7": -0.071,
+          "flips_vs_v7": {
+            "wins": 15,
+            "losses": 9,
+            "total": 24,
+            "win_pct": 62.5,
+            "net_games": 6
+          },
+          "v7_ref": {
+            "games_correct": 748,
+            "accuracy_pct": 73.333,
+            "log_loss": 0.540288,
+            "brier": 0.181708,
+            "margin_mae": 10.951,
+            "margin_rmse": 14.0651
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 515,
+              "losses": 498,
+              "total": 1013,
+              "win_pct": 50.84
+            },
+            "edge_1pt": {
+              "wins": 390,
+              "losses": 375,
+              "total": 765,
+              "win_pct": 50.98
+            },
+            "edge_2pt": {
+              "wins": 289,
+              "losses": 258,
+              "total": 547,
+              "win_pct": 52.83
+            },
+            "edge_3pt": {
+              "wins": 208,
+              "losses": 158,
+              "total": 366,
+              "win_pct": 56.83
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 517,
+              "losses": 496,
+              "total": 1013,
+              "win_pct": 51.04
+            },
+            "edge_1pt": {
+              "wins": 397,
+              "losses": 353,
+              "total": 750,
+              "win_pct": 52.93
+            },
+            "edge_2pt": {
+              "wins": 274,
+              "losses": 243,
+              "total": 517,
+              "win_pct": 53.0
+            },
+            "edge_3pt": {
+              "wins": 184,
+              "losses": 163,
+              "total": 347,
+              "win_pct": 53.03
+            }
+          }
+        },
+        "high_injury_par10": {
+          "n_games": 785.0,
+          "log_loss": 0.55622,
+          "brier": 0.189884,
+          "accuracy": 0.709554,
+          "accuracy_pct": 70.955,
+          "ece": 0.039169,
+          "margin_mae": 10.7613,
+          "margin_rmse": 13.668,
+          "roc_auc": 0.777865,
+          "games_correct": 557,
+          "games_total": 785,
+          "delta_games_vs_v7": -4,
+          "delta_ll_bps_vs_v7": -46.27,
+          "delta_brier_bps_vs_v7": -18.17,
+          "delta_mae_vs_v7": -0.0803,
+          "delta_rmse_vs_v7": -0.0923,
+          "flips_vs_v7": {
+            "wins": 10,
+            "losses": 14,
+            "total": 24,
+            "win_pct": 41.67,
+            "net_games": -4
+          },
+          "v7_ref": {
+            "games_correct": 561,
+            "accuracy_pct": 71.465,
+            "log_loss": 0.560847,
+            "brier": 0.191701,
+            "margin_mae": 10.8416,
+            "margin_rmse": 13.7603
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 400,
+              "losses": 380,
+              "total": 780,
+              "win_pct": 51.28
+            },
+            "edge_1pt": {
+              "wins": 310,
+              "losses": 296,
+              "total": 606,
+              "win_pct": 51.16
+            },
+            "edge_2pt": {
+              "wins": 241,
+              "losses": 215,
+              "total": 456,
+              "win_pct": 52.85
+            },
+            "edge_3pt": {
+              "wins": 173,
+              "losses": 141,
+              "total": 314,
+              "win_pct": 55.1
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 399,
+              "losses": 381,
+              "total": 780,
+              "win_pct": 51.15
+            },
+            "edge_1pt": {
+              "wins": 309,
+              "losses": 286,
+              "total": 595,
+              "win_pct": 51.93
+            },
+            "edge_2pt": {
+              "wins": 235,
+              "losses": 201,
+              "total": 436,
+              "win_pct": 53.9
+            },
+            "edge_3pt": {
+              "wins": 160,
+              "losses": 143,
+              "total": 303,
+              "win_pct": 52.81
+            }
+          }
+        },
+        "final_5g": {
+          "n_games": 157.0,
+          "log_loss": 0.475874,
+          "brier": 0.156624,
+          "accuracy": 0.770701,
+          "accuracy_pct": 77.07,
+          "ece": 0.060333,
+          "margin_mae": 11.1189,
+          "margin_rmse": 13.9363,
+          "roc_auc": 0.845262,
+          "games_correct": 121,
+          "games_total": 157,
+          "delta_games_vs_v7": 1,
+          "delta_ll_bps_vs_v7": -127.05,
+          "delta_brier_bps_vs_v7": -53.48,
+          "delta_mae_vs_v7": -0.3481,
+          "delta_rmse_vs_v7": -0.3247,
+          "flips_vs_v7": {
+            "wins": 4,
+            "losses": 3,
+            "total": 7,
+            "win_pct": 57.14,
+            "net_games": 1
+          },
+          "v7_ref": {
+            "games_correct": 120,
+            "accuracy_pct": 76.433,
+            "log_loss": 0.488579,
+            "brier": 0.161972,
+            "margin_mae": 11.467,
+            "margin_rmse": 14.261
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 68,
+              "losses": 88,
+              "total": 156,
+              "win_pct": 43.59
+            },
+            "edge_1pt": {
+              "wins": 60,
+              "losses": 72,
+              "total": 132,
+              "win_pct": 45.45
+            },
+            "edge_2pt": {
+              "wins": 54,
+              "losses": 58,
+              "total": 112,
+              "win_pct": 48.21
+            },
+            "edge_3pt": {
+              "wins": 39,
+              "losses": 34,
+              "total": 73,
+              "win_pct": 53.42
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 69,
+              "losses": 87,
+              "total": 156,
+              "win_pct": 44.23
+            },
+            "edge_1pt": {
+              "wins": 54,
+              "losses": 65,
+              "total": 119,
+              "win_pct": 45.38
+            },
+            "edge_2pt": {
+              "wins": 50,
+              "losses": 52,
+              "total": 102,
+              "win_pct": 49.02
+            },
+            "edge_3pt": {
+              "wins": 36,
+              "losses": 43,
+              "total": 79,
+              "win_pct": 45.57
+            }
+          }
+        },
+        "high_churn_020": {
+          "n_games": 1795.0,
+          "log_loss": 0.57147,
+          "brier": 0.19518,
+          "accuracy": 0.707521,
+          "accuracy_pct": 70.752,
+          "ece": 0.024684,
+          "margin_mae": 10.8676,
+          "margin_rmse": 13.9496,
+          "roc_auc": 0.766969,
+          "games_correct": 1270,
+          "games_total": 1795,
+          "delta_games_vs_v7": 3,
+          "delta_ll_bps_vs_v7": -28.75,
+          "delta_brier_bps_vs_v7": -10.77,
+          "delta_mae_vs_v7": -0.0477,
+          "delta_rmse_vs_v7": -0.0539,
+          "flips_vs_v7": {
+            "wins": 24,
+            "losses": 21,
+            "total": 45,
+            "win_pct": 53.33,
+            "net_games": 3
+          },
+          "v7_ref": {
+            "games_correct": 1267,
+            "accuracy_pct": 70.585,
+            "log_loss": 0.574345,
+            "brier": 0.196257,
+            "margin_mae": 10.9153,
+            "margin_rmse": 14.0035
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 893,
+              "losses": 886,
+              "total": 1779,
+              "win_pct": 50.2
+            },
+            "edge_1pt": {
+              "wins": 663,
+              "losses": 666,
+              "total": 1329,
+              "win_pct": 49.89
+            },
+            "edge_2pt": {
+              "wins": 464,
+              "losses": 447,
+              "total": 911,
+              "win_pct": 50.93
+            },
+            "edge_3pt": {
+              "wins": 318,
+              "losses": 275,
+              "total": 593,
+              "win_pct": 53.63
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 902,
+              "losses": 877,
+              "total": 1779,
+              "win_pct": 50.7
+            },
+            "edge_1pt": {
+              "wins": 675,
+              "losses": 644,
+              "total": 1319,
+              "win_pct": 51.18
+            },
+            "edge_2pt": {
+              "wins": 463,
+              "losses": 434,
+              "total": 897,
+              "win_pct": 51.62
+            },
+            "edge_3pt": {
+              "wins": 290,
+              "losses": 288,
+              "total": 578,
+              "win_pct": 50.17
+            }
+          }
+        }
+      }
+    },
+    "pooled_2021_2027": {
+      "regseason_v8": {
+        "n_games": 7644.0,
+        "log_loss": 0.600649,
+        "brier": 0.207389,
+        "accuracy": 0.677002,
+        "accuracy_pct": 67.7,
+        "ece": 0.015047,
+        "delta_ll_vs_bench": -0.027951,
+        "margin_mae": 10.6675,
+        "margin_rmse": 13.6482,
+        "roc_auc": 0.731453,
+        "games_correct": 5175,
+        "games_total": 7644,
+        "delta_games_vs_v7": 6,
+        "delta_ll_bps_vs_v7": -18.41,
+        "delta_brier_bps_vs_v7": -6.26,
+        "delta_mae_vs_v7": -0.0228,
+        "delta_rmse_vs_v7": -0.032,
+        "flips_vs_v7": {
+          "wins": 79,
+          "losses": 73,
+          "total": 152,
+          "win_pct": 51.97,
+          "net_games": 6
+        },
+        "v7_ref": {
+          "games_correct": 5169,
+          "accuracy_pct": 67.622,
+          "log_loss": 0.60249,
+          "brier": 0.208015,
+          "margin_mae": 10.6903,
+          "margin_rmse": 13.6802
+        },
+        "ats_v8": {
+          "all": {
+            "wins": 3898,
+            "losses": 3640,
+            "total": 7538,
+            "win_pct": 51.71
+          },
+          "edge_1pt": {
+            "wins": 2865,
+            "losses": 2637,
+            "total": 5502,
+            "win_pct": 52.07
+          },
+          "edge_2pt": {
+            "wins": 1924,
+            "losses": 1703,
+            "total": 3627,
+            "win_pct": 53.05
+          },
+          "edge_3pt": {
+            "wins": 1234,
+            "losses": 1064,
+            "total": 2298,
+            "win_pct": 53.7
+          }
+        },
+        "ats_v7": {
+          "all": {
+            "wins": 3882,
+            "losses": 3656,
+            "total": 7538,
+            "win_pct": 51.5
+          },
+          "edge_1pt": {
+            "wins": 2840,
+            "losses": 2612,
+            "total": 5452,
+            "win_pct": 52.09
+          },
+          "edge_2pt": {
+            "wins": 1938,
+            "losses": 1699,
+            "total": 3637,
+            "win_pct": 53.29
+          },
+          "edge_3pt": {
+            "wins": 1186,
+            "losses": 1069,
+            "total": 2255,
+            "win_pct": 52.59
+          }
+        }
+      },
+      "sigma_margin_nll": {
+        "const": {
+          "gauss_margin_nll": 4.033371,
+          "t20_margin_nll": 4.029898,
+          "t10_margin_nll": 4.030807
+        },
+        "hetero_phys_rel7": {
+          "gauss_margin_nll": 4.032857,
+          "t20_margin_nll": 4.029536,
+          "t10_margin_nll": 4.030324
+        },
+        "delta_t10_nll_bps": -4.83,
+        "delta_gauss_nll_bps": -5.14
+      },
+      "slices": {
+        "april": {
+          "n_games": 706.0,
+          "log_loss": 0.56145,
+          "brier": 0.189792,
+          "accuracy": 0.708215,
+          "accuracy_pct": 70.822,
+          "ece": 0.032287,
+          "margin_mae": 11.1726,
+          "margin_rmse": 14.2362,
+          "roc_auc": 0.781245,
+          "games_correct": 500,
+          "games_total": 706,
+          "delta_games_vs_v7": -1,
+          "delta_ll_bps_vs_v7": -84.77,
+          "delta_brier_bps_vs_v7": -32.74,
+          "delta_mae_vs_v7": -0.1872,
+          "delta_rmse_vs_v7": -0.1952,
+          "flips_vs_v7": {
+            "wins": 16,
+            "losses": 17,
+            "total": 33,
+            "win_pct": 48.48,
+            "net_games": -1
+          },
+          "v7_ref": {
+            "games_correct": 501,
+            "accuracy_pct": 70.963,
+            "log_loss": 0.569927,
+            "brier": 0.193066,
+            "margin_mae": 11.3598,
+            "margin_rmse": 14.4314
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 344,
+              "losses": 352,
+              "total": 696,
+              "win_pct": 49.43
+            },
+            "edge_1pt": {
+              "wins": 273,
+              "losses": 267,
+              "total": 540,
+              "win_pct": 50.56
+            },
+            "edge_2pt": {
+              "wins": 205,
+              "losses": 202,
+              "total": 407,
+              "win_pct": 50.37
+            },
+            "edge_3pt": {
+              "wins": 151,
+              "losses": 135,
+              "total": 286,
+              "win_pct": 52.8
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 339,
+              "losses": 357,
+              "total": 696,
+              "win_pct": 48.71
+            },
+            "edge_1pt": {
+              "wins": 256,
+              "losses": 269,
+              "total": 525,
+              "win_pct": 48.76
+            },
+            "edge_2pt": {
+              "wins": 200,
+              "losses": 198,
+              "total": 398,
+              "win_pct": 50.25
+            },
+            "edge_3pt": {
+              "wins": 147,
+              "losses": 149,
+              "total": 296,
+              "win_pct": 49.66
+            }
+          }
+        },
+        "feb_apr_post_deadline": {
+          "n_games": 3129.0,
+          "log_loss": 0.578974,
+          "brier": 0.198151,
+          "accuracy": 0.698626,
+          "accuracy_pct": 69.863,
+          "ece": 0.029064,
+          "margin_mae": 10.7646,
+          "margin_rmse": 13.7536,
+          "roc_auc": 0.759849,
+          "games_correct": 2186,
+          "games_total": 3129,
+          "delta_games_vs_v7": 4,
+          "delta_ll_bps_vs_v7": -30.24,
+          "delta_brier_bps_vs_v7": -9.99,
+          "delta_mae_vs_v7": -0.0464,
+          "delta_rmse_vs_v7": -0.0581,
+          "flips_vs_v7": {
+            "wins": 38,
+            "losses": 34,
+            "total": 72,
+            "win_pct": 52.78,
+            "net_games": 4
+          },
+          "v7_ref": {
+            "games_correct": 2182,
+            "accuracy_pct": 69.735,
+            "log_loss": 0.581998,
+            "brier": 0.19915,
+            "margin_mae": 10.811,
+            "margin_rmse": 13.8117
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 1552,
+              "losses": 1528,
+              "total": 3080,
+              "win_pct": 50.39
+            },
+            "edge_1pt": {
+              "wins": 1166,
+              "losses": 1122,
+              "total": 2288,
+              "win_pct": 50.96
+            },
+            "edge_2pt": {
+              "wins": 815,
+              "losses": 749,
+              "total": 1564,
+              "win_pct": 52.11
+            },
+            "edge_3pt": {
+              "wins": 540,
+              "losses": 481,
+              "total": 1021,
+              "win_pct": 52.89
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 1535,
+              "losses": 1545,
+              "total": 3080,
+              "win_pct": 49.84
+            },
+            "edge_1pt": {
+              "wins": 1152,
+              "losses": 1104,
+              "total": 2256,
+              "win_pct": 51.06
+            },
+            "edge_2pt": {
+              "wins": 796,
+              "losses": 745,
+              "total": 1541,
+              "win_pct": 51.65
+            },
+            "edge_3pt": {
+              "wins": 510,
+              "losses": 479,
+              "total": 989,
+              "win_pct": 51.57
+            }
+          }
+        },
+        "high_injury_par10": {
+          "n_games": 2052.0,
+          "log_loss": 0.579702,
+          "brier": 0.198399,
+          "accuracy": 0.69883,
+          "accuracy_pct": 69.883,
+          "ece": 0.024073,
+          "margin_mae": 10.6705,
+          "margin_rmse": 13.5781,
+          "roc_auc": 0.756522,
+          "games_correct": 1434,
+          "games_total": 2052,
+          "delta_games_vs_v7": -5,
+          "delta_ll_bps_vs_v7": -38.82,
+          "delta_brier_bps_vs_v7": -13.23,
+          "delta_mae_vs_v7": -0.0478,
+          "delta_rmse_vs_v7": -0.0629,
+          "flips_vs_v7": {
+            "wins": 25,
+            "losses": 30,
+            "total": 55,
+            "win_pct": 45.45,
+            "net_games": -5
+          },
+          "v7_ref": {
+            "games_correct": 1439,
+            "accuracy_pct": 70.127,
+            "log_loss": 0.583584,
+            "brier": 0.199722,
+            "margin_mae": 10.7183,
+            "margin_rmse": 13.641
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 1029,
+              "losses": 993,
+              "total": 2022,
+              "win_pct": 50.89
+            },
+            "edge_1pt": {
+              "wins": 800,
+              "losses": 762,
+              "total": 1562,
+              "win_pct": 51.22
+            },
+            "edge_2pt": {
+              "wins": 597,
+              "losses": 541,
+              "total": 1138,
+              "win_pct": 52.46
+            },
+            "edge_3pt": {
+              "wins": 417,
+              "losses": 376,
+              "total": 793,
+              "win_pct": 52.59
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 1019,
+              "losses": 1003,
+              "total": 2022,
+              "win_pct": 50.4
+            },
+            "edge_1pt": {
+              "wins": 783,
+              "losses": 752,
+              "total": 1535,
+              "win_pct": 51.01
+            },
+            "edge_2pt": {
+              "wins": 588,
+              "losses": 535,
+              "total": 1123,
+              "win_pct": 52.36
+            },
+            "edge_3pt": {
+              "wins": 397,
+              "losses": 363,
+              "total": 760,
+              "win_pct": 52.24
+            }
+          }
+        },
+        "final_5g": {
+          "n_games": 466.0,
+          "log_loss": 0.52487,
+          "brier": 0.175338,
+          "accuracy": 0.733906,
+          "accuracy_pct": 73.391,
+          "ece": 0.028061,
+          "margin_mae": 10.9238,
+          "margin_rmse": 13.8884,
+          "roc_auc": 0.808556,
+          "games_correct": 342,
+          "games_total": 466,
+          "delta_games_vs_v7": 2,
+          "delta_ll_bps_vs_v7": -164.37,
+          "delta_brier_bps_vs_v7": -59.85,
+          "delta_mae_vs_v7": -0.2624,
+          "delta_rmse_vs_v7": -0.2895,
+          "flips_vs_v7": {
+            "wins": 14,
+            "losses": 12,
+            "total": 26,
+            "win_pct": 53.85,
+            "net_games": 2
+          },
+          "v7_ref": {
+            "games_correct": 340,
+            "accuracy_pct": 72.961,
+            "log_loss": 0.541307,
+            "brier": 0.181323,
+            "margin_mae": 11.1862,
+            "margin_rmse": 14.1779
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 223,
+              "losses": 234,
+              "total": 457,
+              "win_pct": 48.8
+            },
+            "edge_1pt": {
+              "wins": 186,
+              "losses": 191,
+              "total": 377,
+              "win_pct": 49.34
+            },
+            "edge_2pt": {
+              "wins": 151,
+              "losses": 151,
+              "total": 302,
+              "win_pct": 50.0
+            },
+            "edge_3pt": {
+              "wins": 108,
+              "losses": 102,
+              "total": 210,
+              "win_pct": 51.43
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 216,
+              "losses": 241,
+              "total": 457,
+              "win_pct": 47.26
+            },
+            "edge_1pt": {
+              "wins": 173,
+              "losses": 188,
+              "total": 361,
+              "win_pct": 47.92
+            },
+            "edge_2pt": {
+              "wins": 144,
+              "losses": 149,
+              "total": 293,
+              "win_pct": 49.15
+            },
+            "edge_3pt": {
+              "wins": 108,
+              "losses": 117,
+              "total": 225,
+              "win_pct": 48.0
+            }
+          }
+        },
+        "high_churn_020": {
+          "n_games": 5046.0,
+          "log_loss": 0.588152,
+          "brier": 0.201875,
+          "accuracy": 0.690448,
+          "accuracy_pct": 69.045,
+          "ece": 0.016601,
+          "margin_mae": 10.6818,
+          "margin_rmse": 13.6491,
+          "roc_auc": 0.749329,
+          "games_correct": 3484,
+          "games_total": 5046,
+          "delta_games_vs_v7": 9,
+          "delta_ll_bps_vs_v7": -27.97,
+          "delta_brier_bps_vs_v7": -9.74,
+          "delta_mae_vs_v7": -0.036,
+          "delta_rmse_vs_v7": -0.0425,
+          "flips_vs_v7": {
+            "wins": 63,
+            "losses": 54,
+            "total": 117,
+            "win_pct": 53.85,
+            "net_games": 9
+          },
+          "v7_ref": {
+            "games_correct": 3475,
+            "accuracy_pct": 68.866,
+            "log_loss": 0.590949,
+            "brier": 0.202849,
+            "margin_mae": 10.7178,
+            "margin_rmse": 13.6916
+          },
+          "ats_v8": {
+            "all": {
+              "wins": 2508,
+              "losses": 2459,
+              "total": 4967,
+              "win_pct": 50.49
+            },
+            "edge_1pt": {
+              "wins": 1863,
+              "losses": 1802,
+              "total": 3665,
+              "win_pct": 50.83
+            },
+            "edge_2pt": {
+              "wins": 1274,
+              "losses": 1184,
+              "total": 2458,
+              "win_pct": 51.83
+            },
+            "edge_3pt": {
+              "wins": 826,
+              "losses": 747,
+              "total": 1573,
+              "win_pct": 52.51
+            }
+          },
+          "ats_v7": {
+            "all": {
+              "wins": 2500,
+              "losses": 2467,
+              "total": 4967,
+              "win_pct": 50.33
+            },
+            "edge_1pt": {
+              "wins": 1845,
+              "losses": 1791,
+              "total": 3636,
+              "win_pct": 50.74
+            },
+            "edge_2pt": {
+              "wins": 1275,
+              "losses": 1183,
+              "total": 2458,
+              "win_pct": 51.87
+            },
+            "edge_3pt": {
+              "wins": 791,
+              "losses": 748,
+              "total": 1539,
+              "win_pct": 51.4
+            }
+          }
+        }
+      }
+    },
+    "holdout_2026_tr_le_2024": {
+      "regseason_v8": {
+        "n_games": 1231.0,
+        "log_loss": 0.585019,
+        "brier": 0.201211,
+        "accuracy": 0.688058,
+        "accuracy_pct": 68.806,
+        "ece": 0.026307,
+        "margin_mae": 11.1685,
+        "margin_rmse": 14.2226,
+        "roc_auc": 0.747852,
+        "games_correct": 847,
+        "games_total": 1231,
+        "delta_games_vs_v7": -4,
+        "delta_ll_bps_vs_v7": -12.59,
+        "delta_brier_bps_vs_v7": -3.66,
+        "delta_mae_vs_v7": -0.0232,
+        "delta_rmse_vs_v7": -0.0288,
+        "flips_vs_v7": {
+          "wins": 17,
+          "losses": 21,
+          "total": 38,
+          "win_pct": 44.74,
+          "net_games": -4
+        },
+        "v7_ref": {
+          "games_correct": 851,
+          "accuracy_pct": 69.131,
+          "log_loss": 0.586278,
+          "brier": 0.201577,
+          "margin_mae": 11.1917,
+          "margin_rmse": 14.2514
+        },
+        "ats_v8": {
+          "all": {
+            "wins": 627,
+            "losses": 599,
+            "total": 1226,
+            "win_pct": 51.14
+          },
+          "edge_1pt": {
+            "wins": 485,
+            "losses": 464,
+            "total": 949,
+            "win_pct": 51.11
+          },
+          "edge_2pt": {
+            "wins": 332,
+            "losses": 339,
+            "total": 671,
+            "win_pct": 49.48
+          },
+          "edge_3pt": {
+            "wins": 213,
+            "losses": 209,
+            "total": 422,
+            "win_pct": 50.47
+          }
+        },
+        "ats_v7": {
+          "all": {
+            "wins": 623,
+            "losses": 603,
+            "total": 1226,
+            "win_pct": 50.82
+          },
+          "edge_1pt": {
+            "wins": 482,
+            "losses": 467,
+            "total": 949,
+            "win_pct": 50.79
+          },
+          "edge_2pt": {
+            "wins": 333,
+            "losses": 315,
+            "total": 648,
+            "win_pct": 51.39
+          },
+          "edge_3pt": {
+            "wins": 203,
+            "losses": 204,
+            "total": 407,
+            "win_pct": 49.88
+          }
+        }
+      }
+    }
+  }
+}

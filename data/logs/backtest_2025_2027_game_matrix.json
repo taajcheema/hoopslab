@@ -435,6 +435,90 @@
             "win_pct": 0.0
           }
         }
+      },
+      "v8": {
+        "correct": 856,
+        "total": 1231,
+        "record": "856/1231",
+        "accuracy_pct": 69.537,
+        "log_loss": 0.580991,
+        "brier": 0.198952,
+        "roc_auc": 0.755717,
+        "ece": 0.020626,
+        "margin_mae": 10.6045,
+        "margin_rmse": 13.6126,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 639,
+            "losses": 573,
+            "pushes": 19,
+            "n_bets": 1212,
+            "win_pct": 52.72
+          },
+          "edge_ge_1pt": {
+            "wins": 466,
+            "losses": 406,
+            "pushes": 14,
+            "n_bets": 872,
+            "win_pct": 53.44
+          },
+          "edge_ge_2pt": {
+            "wins": 314,
+            "losses": 263,
+            "pushes": 7,
+            "n_bets": 577,
+            "win_pct": 54.42
+          },
+          "edge_ge_3pt": {
+            "wins": 198,
+            "losses": 158,
+            "pushes": 4,
+            "n_bets": 356,
+            "win_pct": 55.62
+          }
+        }
+      },
+      "v8_market": {
+        "correct": 862,
+        "total": 1231,
+        "record": "862/1231",
+        "accuracy_pct": 70.024,
+        "log_loss": 0.576204,
+        "brier": 0.196946,
+        "roc_auc": 0.760818,
+        "ece": 0.025188,
+        "margin_mae": 10.4752,
+        "margin_rmse": 13.4899,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 639,
+            "losses": 573,
+            "pushes": 19,
+            "n_bets": 1212,
+            "win_pct": 52.72
+          },
+          "edge_ge_1pt": {
+            "wins": 307,
+            "losses": 243,
+            "pushes": 8,
+            "n_bets": 550,
+            "win_pct": 55.82
+          },
+          "edge_ge_2pt": {
+            "wins": 105,
+            "losses": 77,
+            "pushes": 1,
+            "n_bets": 182,
+            "win_pct": 57.69
+          },
+          "edge_ge_3pt": {
+            "wins": 24,
+            "losses": 12,
+            "pushes": 1,
+            "n_bets": 36,
+            "win_pct": 66.67
+          }
+        }
       }
     },
     "season_2026": {
@@ -855,6 +939,90 @@
             "pushes": 0,
             "n_bets": 0,
             "win_pct": 0.0
+          }
+        }
+      },
+      "v8": {
+        "correct": 854,
+        "total": 1231,
+        "record": "854/1231",
+        "accuracy_pct": 69.374,
+        "log_loss": 0.5829,
+        "brier": 0.200431,
+        "roc_auc": 0.749933,
+        "ece": 0.032237,
+        "margin_mae": 11.1368,
+        "margin_rmse": 14.1912,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 624,
+            "losses": 602,
+            "pushes": 4,
+            "n_bets": 1226,
+            "win_pct": 50.9
+          },
+          "edge_ge_1pt": {
+            "wins": 479,
+            "losses": 455,
+            "pushes": 3,
+            "n_bets": 934,
+            "win_pct": 51.28
+          },
+          "edge_ge_2pt": {
+            "wins": 334,
+            "losses": 323,
+            "pushes": 2,
+            "n_bets": 657,
+            "win_pct": 50.84
+          },
+          "edge_ge_3pt": {
+            "wins": 228,
+            "losses": 208,
+            "pushes": 1,
+            "n_bets": 436,
+            "win_pct": 52.29
+          }
+        }
+      },
+      "v8_market": {
+        "correct": 855,
+        "total": 1230,
+        "record": "855/1230",
+        "accuracy_pct": 69.512,
+        "log_loss": 0.572024,
+        "brier": 0.195431,
+        "roc_auc": 0.763055,
+        "ece": 0.027158,
+        "margin_mae": 10.8928,
+        "margin_rmse": 13.9283,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 624,
+            "losses": 602,
+            "pushes": 4,
+            "n_bets": 1226,
+            "win_pct": 50.9
+          },
+          "edge_ge_1pt": {
+            "wins": 315,
+            "losses": 299,
+            "pushes": 2,
+            "n_bets": 614,
+            "win_pct": 51.3
+          },
+          "edge_ge_2pt": {
+            "wins": 118,
+            "losses": 113,
+            "pushes": 1,
+            "n_bets": 231,
+            "win_pct": 51.08
+          },
+          "edge_ge_3pt": {
+            "wins": 20,
+            "losses": 31,
+            "pushes": 0,
+            "n_bets": 51,
+            "win_pct": 39.22
           }
         }
       }
@@ -1279,6 +1447,90 @@
             "win_pct": 0.0
           }
         }
+      },
+      "v8": {
+        "correct": 277,
+        "total": 411,
+        "record": "277/411",
+        "accuracy_pct": 67.397,
+        "log_loss": 0.613293,
+        "brier": 0.212375,
+        "roc_auc": 0.728268,
+        "ece": 0.051408,
+        "margin_mae": 10.9528,
+        "margin_rmse": 14.0997,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 210,
+            "losses": 201,
+            "pushes": 0,
+            "n_bets": 411,
+            "win_pct": 51.09
+          },
+          "edge_ge_1pt": {
+            "wins": 145,
+            "losses": 148,
+            "pushes": 0,
+            "n_bets": 293,
+            "win_pct": 49.49
+          },
+          "edge_ge_2pt": {
+            "wins": 96,
+            "losses": 91,
+            "pushes": 0,
+            "n_bets": 187,
+            "win_pct": 51.34
+          },
+          "edge_ge_3pt": {
+            "wins": 61,
+            "losses": 53,
+            "pushes": 0,
+            "n_bets": 114,
+            "win_pct": 53.51
+          }
+        }
+      },
+      "v8_market": {
+        "correct": 277,
+        "total": 411,
+        "record": "277/411",
+        "accuracy_pct": 67.397,
+        "log_loss": 0.607172,
+        "brier": 0.21022,
+        "roc_auc": 0.732176,
+        "ece": 0.044858,
+        "margin_mae": 10.8248,
+        "margin_rmse": 13.9377,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 210,
+            "losses": 201,
+            "pushes": 0,
+            "n_bets": 411,
+            "win_pct": 51.09
+          },
+          "edge_ge_1pt": {
+            "wins": 115,
+            "losses": 106,
+            "pushes": 0,
+            "n_bets": 221,
+            "win_pct": 52.04
+          },
+          "edge_ge_2pt": {
+            "wins": 44,
+            "losses": 43,
+            "pushes": 0,
+            "n_bets": 87,
+            "win_pct": 50.57
+          },
+          "edge_ge_3pt": {
+            "wins": 12,
+            "losses": 8,
+            "pushes": 0,
+            "n_bets": 20,
+            "win_pct": 60.0
+          }
+        }
       }
     },
     "combined_2025_2027": {
@@ -1699,6 +1951,90 @@
             "pushes": 0,
             "n_bets": 0,
             "win_pct": 0.0
+          }
+        }
+      },
+      "v8": {
+        "correct": 1987,
+        "total": 2873,
+        "record": "1987/2873",
+        "accuracy_pct": 69.161,
+        "log_loss": 0.58643,
+        "brier": 0.201506,
+        "roc_auc": 0.749436,
+        "ece": 0.019013,
+        "margin_mae": 10.8824,
+        "margin_rmse": 13.933,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 1473,
+            "losses": 1376,
+            "pushes": 23,
+            "n_bets": 2849,
+            "win_pct": 51.7
+          },
+          "edge_ge_1pt": {
+            "wins": 1090,
+            "losses": 1009,
+            "pushes": 17,
+            "n_bets": 2099,
+            "win_pct": 51.93
+          },
+          "edge_ge_2pt": {
+            "wins": 744,
+            "losses": 677,
+            "pushes": 9,
+            "n_bets": 1421,
+            "win_pct": 52.36
+          },
+          "edge_ge_3pt": {
+            "wins": 487,
+            "losses": 419,
+            "pushes": 5,
+            "n_bets": 906,
+            "win_pct": 53.75
+          }
+        }
+      },
+      "v8_market": {
+        "correct": 1994,
+        "total": 2872,
+        "record": "1994/2872",
+        "accuracy_pct": 69.429,
+        "log_loss": 0.578846,
+        "brier": 0.198197,
+        "roc_auc": 0.757996,
+        "ece": 0.01861,
+        "margin_mae": 10.7041,
+        "margin_rmse": 13.7435,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 1473,
+            "losses": 1376,
+            "pushes": 23,
+            "n_bets": 2849,
+            "win_pct": 51.7
+          },
+          "edge_ge_1pt": {
+            "wins": 737,
+            "losses": 648,
+            "pushes": 10,
+            "n_bets": 1385,
+            "win_pct": 53.21
+          },
+          "edge_ge_2pt": {
+            "wins": 267,
+            "losses": 233,
+            "pushes": 2,
+            "n_bets": 500,
+            "win_pct": 53.4
+          },
+          "edge_ge_3pt": {
+            "wins": 56,
+            "losses": 51,
+            "pushes": 1,
+            "n_bets": 107,
+            "win_pct": 52.34
           }
         }
       }
@@ -2123,6 +2459,90 @@
             "win_pct": 0.0
           }
         }
+      },
+      "v8": {
+        "correct": 4044,
+        "total": 6002,
+        "record": "4044/6002",
+        "accuracy_pct": 67.378,
+        "log_loss": 0.603424,
+        "brier": 0.208475,
+        "roc_auc": 0.727717,
+        "ece": 0.013002,
+        "margin_mae": 10.5517,
+        "margin_rmse": 13.5025,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 3064,
+            "losses": 2837,
+            "pushes": 101,
+            "n_bets": 5901,
+            "win_pct": 51.92
+          },
+          "edge_ge_1pt": {
+            "wins": 2241,
+            "losses": 2034,
+            "pushes": 76,
+            "n_bets": 4275,
+            "win_pct": 52.42
+          },
+          "edge_ge_2pt": {
+            "wins": 1494,
+            "losses": 1289,
+            "pushes": 49,
+            "n_bets": 2783,
+            "win_pct": 53.68
+          },
+          "edge_ge_3pt": {
+            "wins": 945,
+            "losses": 803,
+            "pushes": 29,
+            "n_bets": 1748,
+            "win_pct": 54.06
+          }
+        }
+      },
+      "v8_market": {
+        "correct": 4082,
+        "total": 6002,
+        "record": "4082/6002",
+        "accuracy_pct": 68.011,
+        "log_loss": 0.59729,
+        "brier": 0.20572,
+        "roc_auc": 0.736165,
+        "ece": 0.01513,
+        "margin_mae": 10.4019,
+        "margin_rmse": 13.3364,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 3064,
+            "losses": 2837,
+            "pushes": 101,
+            "n_bets": 5901,
+            "win_pct": 51.92
+          },
+          "edge_ge_1pt": {
+            "wins": 1442,
+            "losses": 1225,
+            "pushes": 44,
+            "n_bets": 2667,
+            "win_pct": 54.07
+          },
+          "edge_ge_2pt": {
+            "wins": 468,
+            "losses": 360,
+            "pushes": 8,
+            "n_bets": 828,
+            "win_pct": 56.52
+          },
+          "edge_ge_3pt": {
+            "wins": 98,
+            "losses": 57,
+            "pushes": 3,
+            "n_bets": 155,
+            "win_pct": 63.23
+          }
+        }
       }
     },
     "pooled_2021_2027": {
@@ -2545,6 +2965,90 @@
             "win_pct": 0.0
           }
         }
+      },
+      "v8": {
+        "correct": 5175,
+        "total": 7644,
+        "record": "5175/7644",
+        "accuracy_pct": 67.7,
+        "log_loss": 0.600649,
+        "brier": 0.207389,
+        "roc_auc": 0.731453,
+        "ece": 0.015047,
+        "margin_mae": 10.6675,
+        "margin_rmse": 13.6482,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 3898,
+            "losses": 3640,
+            "pushes": 105,
+            "n_bets": 7538,
+            "win_pct": 51.71
+          },
+          "edge_ge_1pt": {
+            "wins": 2865,
+            "losses": 2637,
+            "pushes": 79,
+            "n_bets": 5502,
+            "win_pct": 52.07
+          },
+          "edge_ge_2pt": {
+            "wins": 1924,
+            "losses": 1703,
+            "pushes": 51,
+            "n_bets": 3627,
+            "win_pct": 53.05
+          },
+          "edge_ge_3pt": {
+            "wins": 1234,
+            "losses": 1064,
+            "pushes": 30,
+            "n_bets": 2298,
+            "win_pct": 53.7
+          }
+        }
+      },
+      "v8_market": {
+        "correct": 5214,
+        "total": 7643,
+        "record": "5214/7643",
+        "accuracy_pct": 68.219,
+        "log_loss": 0.593755,
+        "brier": 0.204307,
+        "roc_auc": 0.740514,
+        "ece": 0.012281,
+        "margin_mae": 10.5036,
+        "margin_rmse": 13.4662,
+        "ats_vs_vegas": {
+          "all_edges": {
+            "wins": 3898,
+            "losses": 3640,
+            "pushes": 105,
+            "n_bets": 7538,
+            "win_pct": 51.71
+          },
+          "edge_ge_1pt": {
+            "wins": 1872,
+            "losses": 1630,
+            "pushes": 46,
+            "n_bets": 3502,
+            "win_pct": 53.46
+          },
+          "edge_ge_2pt": {
+            "wins": 630,
+            "losses": 516,
+            "pushes": 9,
+            "n_bets": 1146,
+            "win_pct": 54.97
+          },
+          "edge_ge_3pt": {
+            "wins": 130,
+            "losses": 96,
+            "pushes": 3,
+            "n_bets": 226,
+            "win_pct": 57.52
+          }
+        }
       }
     }
   },
@@ -2594,6 +3098,34 @@
             "delta_ll_v7_vs_vegas_bps": 164.5
           }
         }
+      },
+      "v8_vs_v7_flips": {
+        "n_flips": 19,
+        "cand_wins": 10,
+        "ref_wins": 9,
+        "net_games": 1,
+        "cand_win_pct": 52.63
+      },
+      "v8_market_vs_v7_market_flips": {
+        "n_flips": 15,
+        "cand_wins": 9,
+        "ref_wins": 6,
+        "net_games": 3,
+        "cand_win_pct": 60.0
+      },
+      "v8_market_vs_vegas_flips": {
+        "n_flips": 41,
+        "cand_wins": 25,
+        "ref_wins": 16,
+        "net_games": 9,
+        "cand_win_pct": 60.98
+      },
+      "v8_vs_vegas_flips": {
+        "n_flips": 135,
+        "cand_wins": 69,
+        "ref_wins": 66,
+        "net_games": 3,
+        "cand_win_pct": 51.11
       }
     },
     "season_2026": {
@@ -2641,6 +3173,34 @@
             "delta_ll_v7_vs_vegas_bps": 474.53
           }
         }
+      },
+      "v8_vs_v7_flips": {
+        "n_flips": 38,
+        "cand_wins": 20,
+        "ref_wins": 18,
+        "net_games": 2,
+        "cand_win_pct": 52.63
+      },
+      "v8_market_vs_v7_market_flips": {
+        "n_flips": 24,
+        "cand_wins": 14,
+        "ref_wins": 10,
+        "net_games": 4,
+        "cand_win_pct": 58.33
+      },
+      "v8_market_vs_vegas_flips": {
+        "n_flips": 50,
+        "cand_wins": 26,
+        "ref_wins": 24,
+        "net_games": 2,
+        "cand_win_pct": 52.0
+      },
+      "v8_vs_vegas_flips": {
+        "n_flips": 156,
+        "cand_wins": 78,
+        "ref_wins": 78,
+        "net_games": 0,
+        "cand_win_pct": 50.0
       }
     },
     "season_2027": {
@@ -2688,6 +3248,34 @@
             "delta_ll_v7_vs_vegas_bps": 162.15
           }
         }
+      },
+      "v8_vs_v7_flips": {
+        "n_flips": 8,
+        "cand_wins": 3,
+        "ref_wins": 5,
+        "net_games": -2,
+        "cand_win_pct": 37.5
+      },
+      "v8_market_vs_v7_market_flips": {
+        "n_flips": 9,
+        "cand_wins": 5,
+        "ref_wins": 4,
+        "net_games": 1,
+        "cand_win_pct": 55.56
+      },
+      "v8_market_vs_vegas_flips": {
+        "n_flips": 22,
+        "cand_wins": 14,
+        "ref_wins": 8,
+        "net_games": 6,
+        "cand_win_pct": 63.64
+      },
+      "v8_vs_vegas_flips": {
+        "n_flips": 50,
+        "cand_wins": 28,
+        "ref_wins": 22,
+        "net_games": 6,
+        "cand_win_pct": 56.0
       }
     },
     "combined_2025_2027": {
@@ -2735,6 +3323,34 @@
             "delta_ll_v7_vs_vegas_bps": 306.8
           }
         }
+      },
+      "v8_vs_v7_flips": {
+        "n_flips": 65,
+        "cand_wins": 33,
+        "ref_wins": 32,
+        "net_games": 1,
+        "cand_win_pct": 50.77
+      },
+      "v8_market_vs_v7_market_flips": {
+        "n_flips": 48,
+        "cand_wins": 28,
+        "ref_wins": 20,
+        "net_games": 8,
+        "cand_win_pct": 58.33
+      },
+      "v8_market_vs_vegas_flips": {
+        "n_flips": 113,
+        "cand_wins": 65,
+        "ref_wins": 48,
+        "net_games": 17,
+        "cand_win_pct": 57.52
+      },
+      "v8_vs_vegas_flips": {
+        "n_flips": 341,
+        "cand_wins": 175,
+        "ref_wins": 166,
+        "net_games": 9,
+        "cand_win_pct": 51.32
       }
     },
     "cv_2021_2025": {
@@ -2782,6 +3398,34 @@
             "delta_ll_v7_vs_vegas_bps": 124.93
           }
         }
+      },
+      "v8_vs_v7_flips": {
+        "n_flips": 106,
+        "cand_wins": 56,
+        "ref_wins": 50,
+        "net_games": 6,
+        "cand_win_pct": 52.83
+      },
+      "v8_market_vs_v7_market_flips": {
+        "n_flips": 88,
+        "cand_wins": 45,
+        "ref_wins": 43,
+        "net_games": 2,
+        "cand_win_pct": 51.14
+      },
+      "v8_market_vs_vegas_flips": {
+        "n_flips": 249,
+        "cand_wins": 130,
+        "ref_wins": 119,
+        "net_games": 11,
+        "cand_win_pct": 52.21
+      },
+      "v8_vs_vegas_flips": {
+        "n_flips": 751,
+        "cand_wins": 362,
+        "ref_wins": 389,
+        "net_games": -27,
+        "cand_win_pct": 48.2
       }
     },
     "pooled_2021_2027": {
@@ -2829,6 +3473,34 @@
             "delta_ll_v7_vs_vegas_bps": 185.3
           }
         }
+      },
+      "v8_vs_v7_flips": {
+        "n_flips": 152,
+        "cand_wins": 79,
+        "ref_wins": 73,
+        "net_games": 6,
+        "cand_win_pct": 51.97
+      },
+      "v8_market_vs_v7_market_flips": {
+        "n_flips": 121,
+        "cand_wins": 64,
+        "ref_wins": 57,
+        "net_games": 7,
+        "cand_win_pct": 52.89
+      },
+      "v8_market_vs_vegas_flips": {
+        "n_flips": 321,
+        "cand_wins": 170,
+        "ref_wins": 151,
+        "net_games": 19,
+        "cand_win_pct": 52.96
+      },
+      "v8_vs_vegas_flips": {
+        "n_flips": 957,
+        "cand_wins": 468,
+        "ref_wins": 489,
+        "net_games": -21,
+        "cand_win_pct": 48.9
       }
     }
   },
@@ -4331,6 +5003,2184 @@
         "injury_chaos_trap": false,
         "high_sigma_shootout_cap": false,
         "low_sigma_boost_active": false
+      }
+    }
+  },
+  "v8_models": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5",
+    "v6",
+    "v7",
+    "v8",
+    "v6_market",
+    "v7_market",
+    "v8_market",
+    "vegas_closing"
+  ],
+  "v8_generated_at": "2026-12-21T01:11:41.271410Z",
+  "decision_tree_v3_promoted": false,
+  "decision_tree_v3_leaf_oot_table": {
+    "pure_fundamental": [
+      {
+        "leaf_id": 14,
+        "rule_path": "conf_sigma>0.6891 AND conf_main>0.8221 AND conf_sigma>0.8534",
+        "path_clauses": [
+          "conf_sigma>0.6891",
+          "conf_main>0.8221",
+          "conf_sigma>0.8534"
+        ],
+        "cv_2021_2025": {
+          "correct": 404,
+          "n_games": 443,
+          "accuracy_pct": 91.2
+        },
+        "holdout_2026": {
+          "correct": 128,
+          "n_games": 138,
+          "accuracy_pct": 92.75
+        },
+        "forward_2027": {
+          "correct": 26,
+          "n_games": 32,
+          "accuracy_pct": 81.25
+        }
+      },
+      {
+        "leaf_id": 13,
+        "rule_path": "conf_sigma>0.6891 AND conf_main>0.8221 AND conf_sigma<=0.8534",
+        "path_clauses": [
+          "conf_sigma>0.6891",
+          "conf_main>0.8221",
+          "conf_sigma<=0.8534"
+        ],
+        "cv_2021_2025": {
+          "correct": 235,
+          "n_games": 282,
+          "accuracy_pct": 83.33
+        },
+        "holdout_2026": {
+          "correct": 57,
+          "n_games": 71,
+          "accuracy_pct": 80.28
+        },
+        "forward_2027": {
+          "correct": 12,
+          "n_games": 14,
+          "accuracy_pct": 85.71
+        }
+      },
+      {
+        "leaf_id": 11,
+        "rule_path": "conf_sigma>0.6891 AND conf_main<=0.8221 AND conf_sigma>0.7738",
+        "path_clauses": [
+          "conf_sigma>0.6891",
+          "conf_main<=0.8221",
+          "conf_sigma>0.7738"
+        ],
+        "cv_2021_2025": {
+          "correct": 419,
+          "n_games": 530,
+          "accuracy_pct": 79.06
+        },
+        "holdout_2026": {
+          "correct": 92,
+          "n_games": 114,
+          "accuracy_pct": 80.7
+        },
+        "forward_2027": {
+          "correct": 35,
+          "n_games": 42,
+          "accuracy_pct": 83.33
+        }
+      },
+      {
+        "leaf_id": 10,
+        "rule_path": "conf_sigma>0.6891 AND conf_main<=0.8221 AND conf_sigma<=0.7738",
+        "path_clauses": [
+          "conf_sigma>0.6891",
+          "conf_main<=0.8221",
+          "conf_sigma<=0.7738"
+        ],
+        "cv_2021_2025": {
+          "correct": 908,
+          "n_games": 1244,
+          "accuracy_pct": 72.99
+        },
+        "holdout_2026": {
+          "correct": 170,
+          "n_games": 237,
+          "accuracy_pct": 71.73
+        },
+        "forward_2027": {
+          "correct": 55,
+          "n_games": 82,
+          "accuracy_pct": 67.07
+        }
+      },
+      {
+        "leaf_id": 7,
+        "rule_path": "conf_sigma<=0.6891 AND conf_sigma>0.6226 AND total_missing_par>6.4149",
+        "path_clauses": [
+          "conf_sigma<=0.6891",
+          "conf_sigma>0.6226",
+          "total_missing_par>6.4149"
+        ],
+        "cv_2021_2025": {
+          "correct": 404,
+          "n_games": 594,
+          "accuracy_pct": 68.01
+        },
+        "holdout_2026": {
+          "correct": 69,
+          "n_games": 128,
+          "accuracy_pct": 53.91
+        },
+        "forward_2027": {
+          "correct": 13,
+          "n_games": 26,
+          "accuracy_pct": 50.0
+        }
+      },
+      {
+        "leaf_id": 6,
+        "rule_path": "conf_sigma<=0.6891 AND conf_sigma>0.6226 AND total_missing_par<=6.4149",
+        "path_clauses": [
+          "conf_sigma<=0.6891",
+          "conf_sigma>0.6226",
+          "total_missing_par<=6.4149"
+        ],
+        "cv_2021_2025": {
+          "correct": 333,
+          "n_games": 543,
+          "accuracy_pct": 61.33
+        },
+        "holdout_2026": {
+          "correct": 60,
+          "n_games": 81,
+          "accuracy_pct": 74.07
+        },
+        "forward_2027": {
+          "correct": 36,
+          "n_games": 48,
+          "accuracy_pct": 75.0
+        }
+      },
+      {
+        "leaf_id": 4,
+        "rule_path": "conf_sigma<=0.6891 AND conf_sigma<=0.6226 AND total_missing_par>7.7204",
+        "path_clauses": [
+          "conf_sigma<=0.6891",
+          "conf_sigma<=0.6226",
+          "total_missing_par>7.7204"
+        ],
+        "cv_2021_2025": {
+          "correct": 574,
+          "n_games": 961,
+          "accuracy_pct": 59.73
+        },
+        "holdout_2026": {
+          "correct": 137,
+          "n_games": 235,
+          "accuracy_pct": 58.3
+        },
+        "forward_2027": {
+          "correct": 29,
+          "n_games": 48,
+          "accuracy_pct": 60.42
+        }
+      },
+      {
+        "leaf_id": 3,
+        "rule_path": "conf_sigma<=0.6891 AND conf_sigma<=0.6226 AND total_missing_par<=7.7204",
+        "path_clauses": [
+          "conf_sigma<=0.6891",
+          "conf_sigma<=0.6226",
+          "total_missing_par<=7.7204"
+        ],
+        "cv_2021_2025": {
+          "correct": 767,
+          "n_games": 1405,
+          "accuracy_pct": 54.59
+        },
+        "holdout_2026": {
+          "correct": 141,
+          "n_games": 227,
+          "accuracy_pct": 62.11
+        },
+        "forward_2027": {
+          "correct": 71,
+          "n_games": 119,
+          "accuracy_pct": 59.66
+        }
+      }
+    ],
+    "market_aware": [
+      {
+        "leaf_id": 14,
+        "rule_path": "conf_main>0.6809 AND conf_sigma>0.7870 AND conf_sigma>0.8732",
+        "path_clauses": [
+          "conf_main>0.6809",
+          "conf_sigma>0.7870",
+          "conf_sigma>0.8732"
+        ],
+        "cv_2021_2025": {
+          "correct": 209,
+          "n_games": 223,
+          "accuracy_pct": 93.72
+        },
+        "holdout_2026": {
+          "correct": 109,
+          "n_games": 113,
+          "accuracy_pct": 96.46
+        },
+        "forward_2027": {
+          "correct": 21,
+          "n_games": 22,
+          "accuracy_pct": 95.45
+        }
+      },
+      {
+        "leaf_id": 13,
+        "rule_path": "conf_main>0.6809 AND conf_sigma>0.7870 AND conf_sigma<=0.8732",
+        "path_clauses": [
+          "conf_main>0.6809",
+          "conf_sigma>0.7870",
+          "conf_sigma<=0.8732"
+        ],
+        "cv_2021_2025": {
+          "correct": 696,
+          "n_games": 813,
+          "accuracy_pct": 85.61
+        },
+        "holdout_2026": {
+          "correct": 153,
+          "n_games": 189,
+          "accuracy_pct": 80.95
+        },
+        "forward_2027": {
+          "correct": 40,
+          "n_games": 51,
+          "accuracy_pct": 78.43
+        }
+      },
+      {
+        "leaf_id": 11,
+        "rule_path": "conf_main>0.6809 AND conf_sigma<=0.7870 AND expert_std_spread>0.3193",
+        "path_clauses": [
+          "conf_main>0.6809",
+          "conf_sigma<=0.7870",
+          "expert_std_spread>0.3193"
+        ],
+        "cv_2021_2025": {
+          "correct": 537,
+          "n_games": 704,
+          "accuracy_pct": 76.28
+        },
+        "holdout_2026": {
+          "correct": 99,
+          "n_games": 130,
+          "accuracy_pct": 76.15
+        },
+        "forward_2027": {
+          "correct": 32,
+          "n_games": 48,
+          "accuracy_pct": 66.67
+        }
+      },
+      {
+        "leaf_id": 10,
+        "rule_path": "conf_main>0.6809 AND conf_sigma<=0.7870 AND expert_std_spread<=0.3193",
+        "path_clauses": [
+          "conf_main>0.6809",
+          "conf_sigma<=0.7870",
+          "expert_std_spread<=0.3193"
+        ],
+        "cv_2021_2025": {
+          "correct": 661,
+          "n_games": 931,
+          "accuracy_pct": 71.0
+        },
+        "holdout_2026": {
+          "correct": 125,
+          "n_games": 175,
+          "accuracy_pct": 71.43
+        },
+        "forward_2027": {
+          "correct": 46,
+          "n_games": 65,
+          "accuracy_pct": 70.77
+        }
+      },
+      {
+        "leaf_id": 7,
+        "rule_path": "conf_main<=0.6809 AND conf_sigma>0.6253 AND total_missing_par>6.8919",
+        "path_clauses": [
+          "conf_main<=0.6809",
+          "conf_sigma>0.6253",
+          "total_missing_par>6.8919"
+        ],
+        "cv_2021_2025": {
+          "correct": 380,
+          "n_games": 544,
+          "accuracy_pct": 69.85
+        },
+        "holdout_2026": {
+          "correct": 76,
+          "n_games": 120,
+          "accuracy_pct": 63.33
+        },
+        "forward_2027": {
+          "correct": 12,
+          "n_games": 24,
+          "accuracy_pct": 50.0
+        }
+      },
+      {
+        "leaf_id": 3,
+        "rule_path": "conf_main<=0.6809 AND conf_sigma<=0.6253 AND sigma_ratio<=0.9900",
+        "path_clauses": [
+          "conf_main<=0.6809",
+          "conf_sigma<=0.6253",
+          "sigma_ratio<=0.9900"
+        ],
+        "cv_2021_2025": {
+          "correct": 341,
+          "n_games": 547,
+          "accuracy_pct": 62.34
+        },
+        "holdout_2026": {
+          "correct": 44,
+          "n_games": 85,
+          "accuracy_pct": 51.76
+        },
+        "forward_2027": {
+          "correct": 14,
+          "n_games": 30,
+          "accuracy_pct": 46.67
+        }
+      },
+      {
+        "leaf_id": 6,
+        "rule_path": "conf_main<=0.6809 AND conf_sigma>0.6253 AND total_missing_par<=6.8919",
+        "path_clauses": [
+          "conf_main<=0.6809",
+          "conf_sigma>0.6253",
+          "total_missing_par<=6.8919"
+        ],
+        "cv_2021_2025": {
+          "correct": 329,
+          "n_games": 539,
+          "accuracy_pct": 61.04
+        },
+        "holdout_2026": {
+          "correct": 63,
+          "n_games": 88,
+          "accuracy_pct": 71.59
+        },
+        "forward_2027": {
+          "correct": 30,
+          "n_games": 41,
+          "accuracy_pct": 73.17
+        }
+      },
+      {
+        "leaf_id": 4,
+        "rule_path": "conf_main<=0.6809 AND conf_sigma<=0.6253 AND sigma_ratio>0.9900",
+        "path_clauses": [
+          "conf_main<=0.6809",
+          "conf_sigma<=0.6253",
+          "sigma_ratio>0.9900"
+        ],
+        "cv_2021_2025": {
+          "correct": 929,
+          "n_games": 1701,
+          "accuracy_pct": 54.61
+        },
+        "holdout_2026": {
+          "correct": 186,
+          "n_games": 330,
+          "accuracy_pct": 56.36
+        },
+        "forward_2027": {
+          "correct": 82,
+          "n_games": 130,
+          "accuracy_pct": 63.08
+        }
+      }
+    ]
+  },
+  "decision_tree_v3_metrics": {
+    "cv_2021_2025": {
+      "pure_fundamental": {
+        "n_valid": 6002,
+        "cumulative_tiers": {
+          "ULTRA_90": {
+            "n_games": 300,
+            "correct": 278,
+            "coverage_pct": 5.0,
+            "accuracy_pct": 92.67
+          },
+          "LOCK_85": {
+            "n_games": 740,
+            "correct": 645,
+            "coverage_pct": 12.33,
+            "accuracy_pct": 87.16
+          },
+          "TRUST_80_plus": {
+            "n_games": 1399,
+            "correct": 1150,
+            "coverage_pct": 23.31,
+            "accuracy_pct": 82.2
+          },
+          "STRONG_74_plus": {
+            "n_games": 3003,
+            "correct": 2296,
+            "coverage_pct": 50.03,
+            "accuracy_pct": 76.46
+          },
+          "LEAN_66_plus": {
+            "n_games": 4471,
+            "correct": 3181,
+            "coverage_pct": 74.49,
+            "accuracy_pct": 71.15
+          },
+          "ALL": {
+            "n_games": 6002,
+            "correct": 4044,
+            "coverage_pct": 100.0,
+            "accuracy_pct": 67.38
+          }
+        },
+        "exclusive_tiers": {
+          "ULTRA_90": {
+            "n_games": 300,
+            "correct": 278,
+            "coverage_pct": 5.0,
+            "accuracy_pct": 92.67
+          },
+          "LOCK_85": {
+            "n_games": 440,
+            "correct": 367,
+            "coverage_pct": 7.33,
+            "accuracy_pct": 83.41
+          },
+          "TRUST_80": {
+            "n_games": 659,
+            "correct": 505,
+            "coverage_pct": 10.98,
+            "accuracy_pct": 76.63
+          },
+          "STRONG_74": {
+            "n_games": 1604,
+            "correct": 1146,
+            "coverage_pct": 26.72,
+            "accuracy_pct": 71.45
+          },
+          "LEAN_66": {
+            "n_games": 1468,
+            "correct": 885,
+            "coverage_pct": 24.46,
+            "accuracy_pct": 60.29
+          },
+          "PASS": {
+            "n_games": 1531,
+            "correct": 863,
+            "coverage_pct": 25.51,
+            "accuracy_pct": 56.37
+          }
+        },
+        "tree_leaf_bands": {
+          "tree_p_ge_0.90": {
+            "n_games": 443,
+            "correct": 404,
+            "coverage_pct": 7.38,
+            "accuracy_pct": 91.2
+          },
+          "tree_p_ge_0.84": {
+            "n_games": 443,
+            "correct": 404,
+            "coverage_pct": 7.38,
+            "accuracy_pct": 91.2
+          },
+          "tree_p_ge_0.79": {
+            "n_games": 1255,
+            "correct": 1058,
+            "coverage_pct": 20.91,
+            "accuracy_pct": 84.3
+          },
+          "tree_p_ge_0.74": {
+            "n_games": 1255,
+            "correct": 1058,
+            "coverage_pct": 20.91,
+            "accuracy_pct": 84.3
+          }
+        }
+      },
+      "market_aware": {
+        "n_valid": 6002,
+        "cumulative_tiers": {
+          "ULTRA_90": {
+            "n_games": 239,
+            "correct": 220,
+            "coverage_pct": 3.98,
+            "accuracy_pct": 92.05
+          },
+          "LOCK_85": {
+            "n_games": 672,
+            "correct": 591,
+            "coverage_pct": 11.2,
+            "accuracy_pct": 87.95
+          },
+          "TRUST_80_plus": {
+            "n_games": 1401,
+            "correct": 1149,
+            "coverage_pct": 23.34,
+            "accuracy_pct": 82.01
+          },
+          "STRONG_74_plus": {
+            "n_games": 3251,
+            "correct": 2475,
+            "coverage_pct": 54.17,
+            "accuracy_pct": 76.13
+          },
+          "LEAN_66_plus": {
+            "n_games": 4579,
+            "correct": 3286,
+            "coverage_pct": 76.29,
+            "accuracy_pct": 71.76
+          },
+          "ALL": {
+            "n_games": 6002,
+            "correct": 4082,
+            "coverage_pct": 100.0,
+            "accuracy_pct": 68.01
+          }
+        },
+        "exclusive_tiers": {
+          "ULTRA_90": {
+            "n_games": 239,
+            "correct": 220,
+            "coverage_pct": 3.98,
+            "accuracy_pct": 92.05
+          },
+          "LOCK_85": {
+            "n_games": 433,
+            "correct": 371,
+            "coverage_pct": 7.21,
+            "accuracy_pct": 85.68
+          },
+          "TRUST_80": {
+            "n_games": 729,
+            "correct": 558,
+            "coverage_pct": 12.15,
+            "accuracy_pct": 76.54
+          },
+          "STRONG_74": {
+            "n_games": 1850,
+            "correct": 1326,
+            "coverage_pct": 30.82,
+            "accuracy_pct": 71.68
+          },
+          "LEAN_66": {
+            "n_games": 1328,
+            "correct": 811,
+            "coverage_pct": 22.13,
+            "accuracy_pct": 61.07
+          },
+          "PASS": {
+            "n_games": 1423,
+            "correct": 796,
+            "coverage_pct": 23.71,
+            "accuracy_pct": 55.94
+          }
+        },
+        "tree_leaf_bands": {
+          "tree_p_ge_0.90": {
+            "n_games": 223,
+            "correct": 209,
+            "coverage_pct": 3.72,
+            "accuracy_pct": 93.72
+          },
+          "tree_p_ge_0.84": {
+            "n_games": 1036,
+            "correct": 905,
+            "coverage_pct": 17.26,
+            "accuracy_pct": 87.36
+          },
+          "tree_p_ge_0.79": {
+            "n_games": 1036,
+            "correct": 905,
+            "coverage_pct": 17.26,
+            "accuracy_pct": 87.36
+          },
+          "tree_p_ge_0.74": {
+            "n_games": 1740,
+            "correct": 1442,
+            "coverage_pct": 28.99,
+            "accuracy_pct": 82.87
+          }
+        }
+      }
+    },
+    "val_2025": {
+      "pure_fundamental": {
+        "n_valid": 1231,
+        "cumulative_tiers": {
+          "ULTRA_90": {
+            "n_games": 85,
+            "correct": 80,
+            "coverage_pct": 6.9,
+            "accuracy_pct": 94.12
+          },
+          "LOCK_85": {
+            "n_games": 194,
+            "correct": 175,
+            "coverage_pct": 15.76,
+            "accuracy_pct": 90.21
+          },
+          "TRUST_80_plus": {
+            "n_games": 325,
+            "correct": 270,
+            "coverage_pct": 26.4,
+            "accuracy_pct": 83.08
+          },
+          "STRONG_74_plus": {
+            "n_games": 684,
+            "correct": 529,
+            "coverage_pct": 55.56,
+            "accuracy_pct": 77.34
+          },
+          "LEAN_66_plus": {
+            "n_games": 966,
+            "correct": 710,
+            "coverage_pct": 78.47,
+            "accuracy_pct": 73.5
+          },
+          "ALL": {
+            "n_games": 1231,
+            "correct": 856,
+            "coverage_pct": 100.0,
+            "accuracy_pct": 69.54
+          }
+        },
+        "exclusive_tiers": {
+          "ULTRA_90": {
+            "n_games": 85,
+            "correct": 80,
+            "coverage_pct": 6.9,
+            "accuracy_pct": 94.12
+          },
+          "LOCK_85": {
+            "n_games": 109,
+            "correct": 95,
+            "coverage_pct": 8.85,
+            "accuracy_pct": 87.16
+          },
+          "TRUST_80": {
+            "n_games": 131,
+            "correct": 95,
+            "coverage_pct": 10.64,
+            "accuracy_pct": 72.52
+          },
+          "STRONG_74": {
+            "n_games": 359,
+            "correct": 259,
+            "coverage_pct": 29.16,
+            "accuracy_pct": 72.14
+          },
+          "LEAN_66": {
+            "n_games": 282,
+            "correct": 181,
+            "coverage_pct": 22.91,
+            "accuracy_pct": 64.18
+          },
+          "PASS": {
+            "n_games": 265,
+            "correct": 146,
+            "coverage_pct": 21.53,
+            "accuracy_pct": 55.09
+          }
+        },
+        "tree_leaf_bands": {
+          "tree_p_ge_0.90": {
+            "n_games": 127,
+            "correct": 118,
+            "coverage_pct": 10.32,
+            "accuracy_pct": 92.91
+          },
+          "tree_p_ge_0.84": {
+            "n_games": 127,
+            "correct": 118,
+            "coverage_pct": 10.32,
+            "accuracy_pct": 92.91
+          },
+          "tree_p_ge_0.79": {
+            "n_games": 326,
+            "correct": 280,
+            "coverage_pct": 26.48,
+            "accuracy_pct": 85.89
+          },
+          "tree_p_ge_0.74": {
+            "n_games": 326,
+            "correct": 280,
+            "coverage_pct": 26.48,
+            "accuracy_pct": 85.89
+          }
+        }
+      },
+      "market_aware": {
+        "n_valid": 1231,
+        "cumulative_tiers": {
+          "ULTRA_90": {
+            "n_games": 80,
+            "correct": 73,
+            "coverage_pct": 6.5,
+            "accuracy_pct": 91.25
+          },
+          "LOCK_85": {
+            "n_games": 187,
+            "correct": 169,
+            "coverage_pct": 15.19,
+            "accuracy_pct": 90.37
+          },
+          "TRUST_80_plus": {
+            "n_games": 333,
+            "correct": 273,
+            "coverage_pct": 27.05,
+            "accuracy_pct": 81.98
+          },
+          "STRONG_74_plus": {
+            "n_games": 735,
+            "correct": 568,
+            "coverage_pct": 59.71,
+            "accuracy_pct": 77.28
+          },
+          "LEAN_66_plus": {
+            "n_games": 991,
+            "correct": 727,
+            "coverage_pct": 80.5,
+            "accuracy_pct": 73.36
+          },
+          "ALL": {
+            "n_games": 1231,
+            "correct": 862,
+            "coverage_pct": 100.0,
+            "accuracy_pct": 70.02
+          }
+        },
+        "exclusive_tiers": {
+          "ULTRA_90": {
+            "n_games": 80,
+            "correct": 73,
+            "coverage_pct": 6.5,
+            "accuracy_pct": 91.25
+          },
+          "LOCK_85": {
+            "n_games": 107,
+            "correct": 96,
+            "coverage_pct": 8.69,
+            "accuracy_pct": 89.72
+          },
+          "TRUST_80": {
+            "n_games": 146,
+            "correct": 104,
+            "coverage_pct": 11.86,
+            "accuracy_pct": 71.23
+          },
+          "STRONG_74": {
+            "n_games": 402,
+            "correct": 295,
+            "coverage_pct": 32.66,
+            "accuracy_pct": 73.38
+          },
+          "LEAN_66": {
+            "n_games": 256,
+            "correct": 159,
+            "coverage_pct": 20.8,
+            "accuracy_pct": 62.11
+          },
+          "PASS": {
+            "n_games": 240,
+            "correct": 135,
+            "coverage_pct": 19.5,
+            "accuracy_pct": 56.25
+          }
+        },
+        "tree_leaf_bands": {
+          "tree_p_ge_0.90": {
+            "n_games": 70,
+            "correct": 67,
+            "coverage_pct": 5.69,
+            "accuracy_pct": 95.71
+          },
+          "tree_p_ge_0.84": {
+            "n_games": 278,
+            "correct": 247,
+            "coverage_pct": 22.58,
+            "accuracy_pct": 88.85
+          },
+          "tree_p_ge_0.79": {
+            "n_games": 278,
+            "correct": 247,
+            "coverage_pct": 22.58,
+            "accuracy_pct": 88.85
+          },
+          "tree_p_ge_0.74": {
+            "n_games": 429,
+            "correct": 362,
+            "coverage_pct": 34.85,
+            "accuracy_pct": 84.38
+          }
+        }
+      }
+    },
+    "holdout_2026": {
+      "pure_fundamental": {
+        "n_valid": 1231,
+        "cumulative_tiers": {
+          "ULTRA_90": {
+            "n_games": 86,
+            "correct": 80,
+            "coverage_pct": 6.99,
+            "accuracy_pct": 93.02
+          },
+          "LOCK_85": {
+            "n_games": 193,
+            "correct": 166,
+            "coverage_pct": 15.68,
+            "accuracy_pct": 86.01
+          },
+          "TRUST_80_plus": {
+            "n_games": 327,
+            "correct": 271,
+            "coverage_pct": 26.56,
+            "accuracy_pct": 82.87
+          },
+          "STRONG_74_plus": {
+            "n_games": 655,
+            "correct": 507,
+            "coverage_pct": 53.21,
+            "accuracy_pct": 77.4
+          },
+          "LEAN_66_plus": {
+            "n_games": 915,
+            "correct": 669,
+            "coverage_pct": 74.33,
+            "accuracy_pct": 73.11
+          },
+          "ALL": {
+            "n_games": 1231,
+            "correct": 854,
+            "coverage_pct": 100.0,
+            "accuracy_pct": 69.37
+          }
+        },
+        "exclusive_tiers": {
+          "ULTRA_90": {
+            "n_games": 86,
+            "correct": 80,
+            "coverage_pct": 6.99,
+            "accuracy_pct": 93.02
+          },
+          "LOCK_85": {
+            "n_games": 107,
+            "correct": 86,
+            "coverage_pct": 8.69,
+            "accuracy_pct": 80.37
+          },
+          "TRUST_80": {
+            "n_games": 134,
+            "correct": 105,
+            "coverage_pct": 10.89,
+            "accuracy_pct": 78.36
+          },
+          "STRONG_74": {
+            "n_games": 328,
+            "correct": 236,
+            "coverage_pct": 26.65,
+            "accuracy_pct": 71.95
+          },
+          "LEAN_66": {
+            "n_games": 260,
+            "correct": 162,
+            "coverage_pct": 21.12,
+            "accuracy_pct": 62.31
+          },
+          "PASS": {
+            "n_games": 316,
+            "correct": 185,
+            "coverage_pct": 25.67,
+            "accuracy_pct": 58.54
+          }
+        },
+        "tree_leaf_bands": {
+          "tree_p_ge_0.90": {
+            "n_games": 138,
+            "correct": 128,
+            "coverage_pct": 11.21,
+            "accuracy_pct": 92.75
+          },
+          "tree_p_ge_0.84": {
+            "n_games": 138,
+            "correct": 128,
+            "coverage_pct": 11.21,
+            "accuracy_pct": 92.75
+          },
+          "tree_p_ge_0.79": {
+            "n_games": 323,
+            "correct": 277,
+            "coverage_pct": 26.24,
+            "accuracy_pct": 85.76
+          },
+          "tree_p_ge_0.74": {
+            "n_games": 323,
+            "correct": 277,
+            "coverage_pct": 26.24,
+            "accuracy_pct": 85.76
+          }
+        }
+      },
+      "market_aware": {
+        "n_valid": 1230,
+        "cumulative_tiers": {
+          "ULTRA_90": {
+            "n_games": 92,
+            "correct": 85,
+            "coverage_pct": 7.48,
+            "accuracy_pct": 92.39
+          },
+          "LOCK_85": {
+            "n_games": 202,
+            "correct": 173,
+            "coverage_pct": 16.42,
+            "accuracy_pct": 85.64
+          },
+          "TRUST_80_plus": {
+            "n_games": 341,
+            "correct": 279,
+            "coverage_pct": 27.72,
+            "accuracy_pct": 81.82
+          },
+          "STRONG_74_plus": {
+            "n_games": 715,
+            "correct": 554,
+            "coverage_pct": 58.13,
+            "accuracy_pct": 77.48
+          },
+          "LEAN_66_plus": {
+            "n_games": 942,
+            "correct": 703,
+            "coverage_pct": 76.59,
+            "accuracy_pct": 74.63
+          },
+          "ALL": {
+            "n_games": 1230,
+            "correct": 855,
+            "coverage_pct": 100.0,
+            "accuracy_pct": 69.51
+          }
+        },
+        "exclusive_tiers": {
+          "ULTRA_90": {
+            "n_games": 92,
+            "correct": 85,
+            "coverage_pct": 7.48,
+            "accuracy_pct": 92.39
+          },
+          "LOCK_85": {
+            "n_games": 110,
+            "correct": 88,
+            "coverage_pct": 8.94,
+            "accuracy_pct": 80.0
+          },
+          "TRUST_80": {
+            "n_games": 139,
+            "correct": 106,
+            "coverage_pct": 11.3,
+            "accuracy_pct": 76.26
+          },
+          "STRONG_74": {
+            "n_games": 374,
+            "correct": 275,
+            "coverage_pct": 30.41,
+            "accuracy_pct": 73.53
+          },
+          "LEAN_66": {
+            "n_games": 227,
+            "correct": 149,
+            "coverage_pct": 18.46,
+            "accuracy_pct": 65.64
+          },
+          "PASS": {
+            "n_games": 288,
+            "correct": 152,
+            "coverage_pct": 23.41,
+            "accuracy_pct": 52.78
+          }
+        },
+        "tree_leaf_bands": {
+          "tree_p_ge_0.90": {
+            "n_games": 113,
+            "correct": 109,
+            "coverage_pct": 9.19,
+            "accuracy_pct": 96.46
+          },
+          "tree_p_ge_0.84": {
+            "n_games": 302,
+            "correct": 262,
+            "coverage_pct": 24.55,
+            "accuracy_pct": 86.75
+          },
+          "tree_p_ge_0.79": {
+            "n_games": 302,
+            "correct": 262,
+            "coverage_pct": 24.55,
+            "accuracy_pct": 86.75
+          },
+          "tree_p_ge_0.74": {
+            "n_games": 432,
+            "correct": 361,
+            "coverage_pct": 35.12,
+            "accuracy_pct": 83.56
+          }
+        }
+      }
+    },
+    "forward_2027": {
+      "pure_fundamental": {
+        "n_valid": 411,
+        "cumulative_tiers": {
+          "ULTRA_90": {
+            "n_games": 29,
+            "correct": 24,
+            "coverage_pct": 7.06,
+            "accuracy_pct": 82.76
+          },
+          "LOCK_85": {
+            "n_games": 65,
+            "correct": 53,
+            "coverage_pct": 15.82,
+            "accuracy_pct": 81.54
+          },
+          "TRUST_80_plus": {
+            "n_games": 104,
+            "correct": 82,
+            "coverage_pct": 25.3,
+            "accuracy_pct": 78.85
+          },
+          "STRONG_74_plus": {
+            "n_games": 199,
+            "correct": 147,
+            "coverage_pct": 48.42,
+            "accuracy_pct": 73.87
+          },
+          "LEAN_66_plus": {
+            "n_games": 312,
+            "correct": 221,
+            "coverage_pct": 75.91,
+            "accuracy_pct": 70.83
+          },
+          "ALL": {
+            "n_games": 411,
+            "correct": 277,
+            "coverage_pct": 100.0,
+            "accuracy_pct": 67.4
+          }
+        },
+        "exclusive_tiers": {
+          "ULTRA_90": {
+            "n_games": 29,
+            "correct": 24,
+            "coverage_pct": 7.06,
+            "accuracy_pct": 82.76
+          },
+          "LOCK_85": {
+            "n_games": 36,
+            "correct": 29,
+            "coverage_pct": 8.76,
+            "accuracy_pct": 80.56
+          },
+          "TRUST_80": {
+            "n_games": 39,
+            "correct": 29,
+            "coverage_pct": 9.49,
+            "accuracy_pct": 74.36
+          },
+          "STRONG_74": {
+            "n_games": 95,
+            "correct": 65,
+            "coverage_pct": 23.11,
+            "accuracy_pct": 68.42
+          },
+          "LEAN_66": {
+            "n_games": 113,
+            "correct": 74,
+            "coverage_pct": 27.49,
+            "accuracy_pct": 65.49
+          },
+          "PASS": {
+            "n_games": 99,
+            "correct": 56,
+            "coverage_pct": 24.09,
+            "accuracy_pct": 56.57
+          }
+        },
+        "tree_leaf_bands": {
+          "tree_p_ge_0.90": {
+            "n_games": 32,
+            "correct": 26,
+            "coverage_pct": 7.79,
+            "accuracy_pct": 81.25
+          },
+          "tree_p_ge_0.84": {
+            "n_games": 32,
+            "correct": 26,
+            "coverage_pct": 7.79,
+            "accuracy_pct": 81.25
+          },
+          "tree_p_ge_0.79": {
+            "n_games": 88,
+            "correct": 73,
+            "coverage_pct": 21.41,
+            "accuracy_pct": 82.95
+          },
+          "tree_p_ge_0.74": {
+            "n_games": 88,
+            "correct": 73,
+            "coverage_pct": 21.41,
+            "accuracy_pct": 82.95
+          }
+        }
+      },
+      "market_aware": {
+        "n_valid": 411,
+        "cumulative_tiers": {
+          "ULTRA_90": {
+            "n_games": 26,
+            "correct": 23,
+            "coverage_pct": 6.33,
+            "accuracy_pct": 88.46
+          },
+          "LOCK_85": {
+            "n_games": 62,
+            "correct": 54,
+            "coverage_pct": 15.09,
+            "accuracy_pct": 87.1
+          },
+          "TRUST_80_plus": {
+            "n_games": 114,
+            "correct": 95,
+            "coverage_pct": 27.74,
+            "accuracy_pct": 83.33
+          },
+          "STRONG_74_plus": {
+            "n_games": 217,
+            "correct": 160,
+            "coverage_pct": 52.8,
+            "accuracy_pct": 73.73
+          },
+          "LEAN_66_plus": {
+            "n_games": 313,
+            "correct": 224,
+            "coverage_pct": 76.16,
+            "accuracy_pct": 71.57
+          },
+          "ALL": {
+            "n_games": 411,
+            "correct": 277,
+            "coverage_pct": 100.0,
+            "accuracy_pct": 67.4
+          }
+        },
+        "exclusive_tiers": {
+          "ULTRA_90": {
+            "n_games": 26,
+            "correct": 23,
+            "coverage_pct": 6.33,
+            "accuracy_pct": 88.46
+          },
+          "LOCK_85": {
+            "n_games": 36,
+            "correct": 31,
+            "coverage_pct": 8.76,
+            "accuracy_pct": 86.11
+          },
+          "TRUST_80": {
+            "n_games": 52,
+            "correct": 41,
+            "coverage_pct": 12.65,
+            "accuracy_pct": 78.85
+          },
+          "STRONG_74": {
+            "n_games": 103,
+            "correct": 65,
+            "coverage_pct": 25.06,
+            "accuracy_pct": 63.11
+          },
+          "LEAN_66": {
+            "n_games": 96,
+            "correct": 64,
+            "coverage_pct": 23.36,
+            "accuracy_pct": 66.67
+          },
+          "PASS": {
+            "n_games": 98,
+            "correct": 53,
+            "coverage_pct": 23.84,
+            "accuracy_pct": 54.08
+          }
+        },
+        "tree_leaf_bands": {
+          "tree_p_ge_0.90": {
+            "n_games": 22,
+            "correct": 21,
+            "coverage_pct": 5.35,
+            "accuracy_pct": 95.45
+          },
+          "tree_p_ge_0.84": {
+            "n_games": 73,
+            "correct": 61,
+            "coverage_pct": 17.76,
+            "accuracy_pct": 83.56
+          },
+          "tree_p_ge_0.79": {
+            "n_games": 73,
+            "correct": 61,
+            "coverage_pct": 17.76,
+            "accuracy_pct": 83.56
+          },
+          "tree_p_ge_0.74": {
+            "n_games": 121,
+            "correct": 93,
+            "coverage_pct": 29.44,
+            "accuracy_pct": 76.86
+          }
+        }
+      }
+    },
+    "pooled_2021_2027": {
+      "pure_fundamental": {
+        "n_valid": 7644,
+        "cumulative_tiers": {
+          "ULTRA_90": {
+            "n_games": 415,
+            "correct": 382,
+            "coverage_pct": 5.43,
+            "accuracy_pct": 92.05
+          },
+          "LOCK_85": {
+            "n_games": 998,
+            "correct": 864,
+            "coverage_pct": 13.06,
+            "accuracy_pct": 86.57
+          },
+          "TRUST_80_plus": {
+            "n_games": 1830,
+            "correct": 1503,
+            "coverage_pct": 23.94,
+            "accuracy_pct": 82.13
+          },
+          "STRONG_74_plus": {
+            "n_games": 3857,
+            "correct": 2950,
+            "coverage_pct": 50.46,
+            "accuracy_pct": 76.48
+          },
+          "LEAN_66_plus": {
+            "n_games": 5698,
+            "correct": 4071,
+            "coverage_pct": 74.54,
+            "accuracy_pct": 71.45
+          },
+          "ALL": {
+            "n_games": 7644,
+            "correct": 5175,
+            "coverage_pct": 100.0,
+            "accuracy_pct": 67.7
+          }
+        },
+        "exclusive_tiers": {
+          "ULTRA_90": {
+            "n_games": 415,
+            "correct": 382,
+            "coverage_pct": 5.43,
+            "accuracy_pct": 92.05
+          },
+          "LOCK_85": {
+            "n_games": 583,
+            "correct": 482,
+            "coverage_pct": 7.63,
+            "accuracy_pct": 82.68
+          },
+          "TRUST_80": {
+            "n_games": 832,
+            "correct": 639,
+            "coverage_pct": 10.88,
+            "accuracy_pct": 76.8
+          },
+          "STRONG_74": {
+            "n_games": 2027,
+            "correct": 1447,
+            "coverage_pct": 26.52,
+            "accuracy_pct": 71.39
+          },
+          "LEAN_66": {
+            "n_games": 1841,
+            "correct": 1121,
+            "coverage_pct": 24.08,
+            "accuracy_pct": 60.89
+          },
+          "PASS": {
+            "n_games": 1946,
+            "correct": 1104,
+            "coverage_pct": 25.46,
+            "accuracy_pct": 56.73
+          }
+        },
+        "tree_leaf_bands": {
+          "tree_p_ge_0.90": {
+            "n_games": 613,
+            "correct": 558,
+            "coverage_pct": 8.02,
+            "accuracy_pct": 91.03
+          },
+          "tree_p_ge_0.84": {
+            "n_games": 613,
+            "correct": 558,
+            "coverage_pct": 8.02,
+            "accuracy_pct": 91.03
+          },
+          "tree_p_ge_0.79": {
+            "n_games": 1666,
+            "correct": 1408,
+            "coverage_pct": 21.79,
+            "accuracy_pct": 84.51
+          },
+          "tree_p_ge_0.74": {
+            "n_games": 1666,
+            "correct": 1408,
+            "coverage_pct": 21.79,
+            "accuracy_pct": 84.51
+          }
+        }
+      },
+      "market_aware": {
+        "n_valid": 7643,
+        "cumulative_tiers": {
+          "ULTRA_90": {
+            "n_games": 357,
+            "correct": 328,
+            "coverage_pct": 4.67,
+            "accuracy_pct": 91.88
+          },
+          "LOCK_85": {
+            "n_games": 936,
+            "correct": 818,
+            "coverage_pct": 12.25,
+            "accuracy_pct": 87.39
+          },
+          "TRUST_80_plus": {
+            "n_games": 1856,
+            "correct": 1523,
+            "coverage_pct": 24.28,
+            "accuracy_pct": 82.06
+          },
+          "STRONG_74_plus": {
+            "n_games": 4183,
+            "correct": 3189,
+            "coverage_pct": 54.73,
+            "accuracy_pct": 76.24
+          },
+          "LEAN_66_plus": {
+            "n_games": 5834,
+            "correct": 4213,
+            "coverage_pct": 76.33,
+            "accuracy_pct": 72.21
+          },
+          "ALL": {
+            "n_games": 7643,
+            "correct": 5214,
+            "coverage_pct": 100.0,
+            "accuracy_pct": 68.22
+          }
+        },
+        "exclusive_tiers": {
+          "ULTRA_90": {
+            "n_games": 357,
+            "correct": 328,
+            "coverage_pct": 4.67,
+            "accuracy_pct": 91.88
+          },
+          "LOCK_85": {
+            "n_games": 579,
+            "correct": 490,
+            "coverage_pct": 7.58,
+            "accuracy_pct": 84.63
+          },
+          "TRUST_80": {
+            "n_games": 920,
+            "correct": 705,
+            "coverage_pct": 12.04,
+            "accuracy_pct": 76.63
+          },
+          "STRONG_74": {
+            "n_games": 2327,
+            "correct": 1666,
+            "coverage_pct": 30.45,
+            "accuracy_pct": 71.59
+          },
+          "LEAN_66": {
+            "n_games": 1651,
+            "correct": 1024,
+            "coverage_pct": 21.6,
+            "accuracy_pct": 62.02
+          },
+          "PASS": {
+            "n_games": 1809,
+            "correct": 1001,
+            "coverage_pct": 23.67,
+            "accuracy_pct": 55.33
+          }
+        },
+        "tree_leaf_bands": {
+          "tree_p_ge_0.90": {
+            "n_games": 358,
+            "correct": 339,
+            "coverage_pct": 4.68,
+            "accuracy_pct": 94.69
+          },
+          "tree_p_ge_0.84": {
+            "n_games": 1411,
+            "correct": 1228,
+            "coverage_pct": 18.46,
+            "accuracy_pct": 87.03
+          },
+          "tree_p_ge_0.79": {
+            "n_games": 1411,
+            "correct": 1228,
+            "coverage_pct": 18.46,
+            "accuracy_pct": 87.03
+          },
+          "tree_p_ge_0.74": {
+            "n_games": 2293,
+            "correct": 1896,
+            "coverage_pct": 30.0,
+            "accuracy_pct": 82.69
+          }
+        }
+      }
+    }
+  },
+  "v8_market_edge_pockets": {
+    "cv_2021_2025": {
+      "nov_jan_healthy_par_lt_8": {
+        "edge_ge_4pp": {
+          "n_games": 1026,
+          "wins": 496,
+          "win_rate_pct": 48.34,
+          "vegas_implied_pct": 43.92,
+          "v8_avg_prob_pct": 53.19,
+          "edge_vs_vegas_pp": 4.42,
+          "fair_ev_roi_pct": 11.37
+        },
+        "edge_ge_6pp": {
+          "n_games": 712,
+          "wins": 348,
+          "win_rate_pct": 48.88,
+          "vegas_implied_pct": 42.42,
+          "v8_avg_prob_pct": 53.61,
+          "edge_vs_vegas_pp": 6.45,
+          "fair_ev_roi_pct": 15.07
+        },
+        "edge_ge_8pp": {
+          "n_games": 498,
+          "wins": 245,
+          "win_rate_pct": 49.2,
+          "vegas_implied_pct": 40.86,
+          "v8_avg_prob_pct": 53.89,
+          "edge_vs_vegas_pp": 8.34,
+          "fair_ev_roi_pct": 19.93
+        }
+      },
+      "nov_jan_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 1270,
+          "wins": 610,
+          "win_rate_pct": 48.03,
+          "vegas_implied_pct": 43.64,
+          "v8_avg_prob_pct": 52.99,
+          "edge_vs_vegas_pp": 4.39,
+          "fair_ev_roi_pct": 10.03
+        },
+        "edge_ge_6pp": {
+          "n_games": 887,
+          "wins": 425,
+          "win_rate_pct": 47.91,
+          "vegas_implied_pct": 42.04,
+          "v8_avg_prob_pct": 53.3,
+          "edge_vs_vegas_pp": 5.87,
+          "fair_ev_roi_pct": 12.96
+        },
+        "edge_ge_8pp": {
+          "n_games": 621,
+          "wins": 300,
+          "win_rate_pct": 48.31,
+          "vegas_implied_pct": 40.5,
+          "v8_avg_prob_pct": 53.62,
+          "edge_vs_vegas_pp": 7.81,
+          "fair_ev_roi_pct": 18.43
+        }
+      },
+      "oct_nov_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 625,
+          "wins": 335,
+          "win_rate_pct": 53.6,
+          "vegas_implied_pct": 45.61,
+          "v8_avg_prob_pct": 54.82,
+          "edge_vs_vegas_pp": 7.99,
+          "fair_ev_roi_pct": 21.21
+        },
+        "edge_ge_6pp": {
+          "n_games": 441,
+          "wins": 230,
+          "win_rate_pct": 52.15,
+          "vegas_implied_pct": 44.82,
+          "v8_avg_prob_pct": 55.8,
+          "edge_vs_vegas_pp": 7.33,
+          "fair_ev_roi_pct": 16.82
+        },
+        "edge_ge_8pp": {
+          "n_games": 301,
+          "wins": 160,
+          "win_rate_pct": 53.16,
+          "vegas_implied_pct": 43.1,
+          "v8_avg_prob_pct": 55.93,
+          "edge_vs_vegas_pp": 10.06,
+          "fair_ev_roi_pct": 24.52
+        }
+      },
+      "non_april_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 2341,
+          "wins": 1162,
+          "win_rate_pct": 49.64,
+          "vegas_implied_pct": 44.45,
+          "v8_avg_prob_pct": 53.79,
+          "edge_vs_vegas_pp": 5.19,
+          "fair_ev_roi_pct": 13.32
+        },
+        "edge_ge_6pp": {
+          "n_games": 1631,
+          "wins": 796,
+          "win_rate_pct": 48.8,
+          "vegas_implied_pct": 42.8,
+          "v8_avg_prob_pct": 54.06,
+          "edge_vs_vegas_pp": 6.0,
+          "fair_ev_roi_pct": 15.49
+        },
+        "edge_ge_8pp": {
+          "n_games": 1139,
+          "wins": 556,
+          "win_rate_pct": 48.81,
+          "vegas_implied_pct": 40.96,
+          "v8_avg_prob_pct": 54.07,
+          "edge_vs_vegas_pp": 7.86,
+          "fair_ev_roi_pct": 21.27
+        }
+      }
+    },
+    "val_2025": {
+      "nov_jan_healthy_par_lt_8": {
+        "edge_ge_4pp": {
+          "n_games": 210,
+          "wins": 101,
+          "win_rate_pct": 48.1,
+          "vegas_implied_pct": 40.73,
+          "v8_avg_prob_pct": 49.36,
+          "edge_vs_vegas_pp": 7.36,
+          "fair_ev_roi_pct": 29.73
+        },
+        "edge_ge_6pp": {
+          "n_games": 138,
+          "wins": 62,
+          "win_rate_pct": 44.93,
+          "vegas_implied_pct": 38.0,
+          "v8_avg_prob_pct": 48.54,
+          "edge_vs_vegas_pp": 6.93,
+          "fair_ev_roi_pct": 20.98
+        },
+        "edge_ge_8pp": {
+          "n_games": 95,
+          "wins": 43,
+          "win_rate_pct": 45.26,
+          "vegas_implied_pct": 37.71,
+          "v8_avg_prob_pct": 49.92,
+          "edge_vs_vegas_pp": 7.56,
+          "fair_ev_roi_pct": 17.81
+        }
+      },
+      "nov_jan_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 266,
+          "wins": 127,
+          "win_rate_pct": 47.74,
+          "vegas_implied_pct": 41.02,
+          "v8_avg_prob_pct": 49.84,
+          "edge_vs_vegas_pp": 6.72,
+          "fair_ev_roi_pct": 23.17
+        },
+        "edge_ge_6pp": {
+          "n_games": 182,
+          "wins": 79,
+          "win_rate_pct": 43.41,
+          "vegas_implied_pct": 38.32,
+          "v8_avg_prob_pct": 48.93,
+          "edge_vs_vegas_pp": 5.09,
+          "fair_ev_roi_pct": 13.03
+        },
+        "edge_ge_8pp": {
+          "n_games": 119,
+          "wins": 54,
+          "win_rate_pct": 45.38,
+          "vegas_implied_pct": 37.78,
+          "v8_avg_prob_pct": 50.37,
+          "edge_vs_vegas_pp": 7.6,
+          "fair_ev_roi_pct": 17.37
+        }
+      },
+      "oct_nov_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 148,
+          "wins": 77,
+          "win_rate_pct": 52.03,
+          "vegas_implied_pct": 41.35,
+          "v8_avg_prob_pct": 50.22,
+          "edge_vs_vegas_pp": 10.68,
+          "fair_ev_roi_pct": 41.76
+        },
+        "edge_ge_6pp": {
+          "n_games": 102,
+          "wins": 46,
+          "win_rate_pct": 45.1,
+          "vegas_implied_pct": 39.47,
+          "v8_avg_prob_pct": 50.17,
+          "edge_vs_vegas_pp": 5.63,
+          "fair_ev_roi_pct": 15.92
+        },
+        "edge_ge_8pp": {
+          "n_games": 66,
+          "wins": 33,
+          "win_rate_pct": 50.0,
+          "vegas_implied_pct": 39.59,
+          "v8_avg_prob_pct": 52.38,
+          "edge_vs_vegas_pp": 10.41,
+          "fair_ev_roi_pct": 26.87
+        }
+      },
+      "non_april_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 459,
+          "wins": 225,
+          "win_rate_pct": 49.02,
+          "vegas_implied_pct": 41.33,
+          "v8_avg_prob_pct": 50.65,
+          "edge_vs_vegas_pp": 7.69,
+          "fair_ev_roi_pct": 24.45
+        },
+        "edge_ge_6pp": {
+          "n_games": 313,
+          "wins": 144,
+          "win_rate_pct": 46.01,
+          "vegas_implied_pct": 39.05,
+          "v8_avg_prob_pct": 50.43,
+          "edge_vs_vegas_pp": 6.95,
+          "fair_ev_roi_pct": 22.12
+        },
+        "edge_ge_8pp": {
+          "n_games": 216,
+          "wins": 103,
+          "win_rate_pct": 47.69,
+          "vegas_implied_pct": 38.65,
+          "v8_avg_prob_pct": 52.04,
+          "edge_vs_vegas_pp": 9.03,
+          "fair_ev_roi_pct": 27.78
+        }
+      }
+    },
+    "holdout_2026": {
+      "nov_jan_healthy_par_lt_8": {
+        "edge_ge_4pp": {
+          "n_games": 219,
+          "wins": 88,
+          "win_rate_pct": 40.18,
+          "vegas_implied_pct": 37.44,
+          "v8_avg_prob_pct": 47.06,
+          "edge_vs_vegas_pp": 2.74,
+          "fair_ev_roi_pct": 6.01
+        },
+        "edge_ge_6pp": {
+          "n_games": 161,
+          "wins": 66,
+          "win_rate_pct": 40.99,
+          "vegas_implied_pct": 36.52,
+          "v8_avg_prob_pct": 47.79,
+          "edge_vs_vegas_pp": 4.47,
+          "fair_ev_roi_pct": 15.48
+        },
+        "edge_ge_8pp": {
+          "n_games": 114,
+          "wins": 41,
+          "win_rate_pct": 35.96,
+          "vegas_implied_pct": 34.53,
+          "v8_avg_prob_pct": 47.62,
+          "edge_vs_vegas_pp": 1.43,
+          "fair_ev_roi_pct": 1.87
+        }
+      },
+      "nov_jan_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 286,
+          "wins": 121,
+          "win_rate_pct": 42.31,
+          "vegas_implied_pct": 38.29,
+          "v8_avg_prob_pct": 47.82,
+          "edge_vs_vegas_pp": 4.02,
+          "fair_ev_roi_pct": 9.78
+        },
+        "edge_ge_6pp": {
+          "n_games": 206,
+          "wins": 86,
+          "win_rate_pct": 41.75,
+          "vegas_implied_pct": 37.12,
+          "v8_avg_prob_pct": 48.4,
+          "edge_vs_vegas_pp": 4.62,
+          "fair_ev_roi_pct": 15.59
+        },
+        "edge_ge_8pp": {
+          "n_games": 149,
+          "wins": 56,
+          "win_rate_pct": 37.58,
+          "vegas_implied_pct": 35.68,
+          "v8_avg_prob_pct": 48.65,
+          "edge_vs_vegas_pp": 1.9,
+          "fair_ev_roi_pct": 1.68
+        }
+      },
+      "oct_nov_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 164,
+          "wins": 73,
+          "win_rate_pct": 44.51,
+          "vegas_implied_pct": 41.84,
+          "v8_avg_prob_pct": 52.33,
+          "edge_vs_vegas_pp": 2.67,
+          "fair_ev_roi_pct": 2.32
+        },
+        "edge_ge_6pp": {
+          "n_games": 131,
+          "wins": 57,
+          "win_rate_pct": 43.51,
+          "vegas_implied_pct": 40.99,
+          "v8_avg_prob_pct": 52.89,
+          "edge_vs_vegas_pp": 2.52,
+          "fair_ev_roi_pct": 5.82
+        },
+        "edge_ge_8pp": {
+          "n_games": 100,
+          "wins": 39,
+          "win_rate_pct": 39.0,
+          "vegas_implied_pct": 39.44,
+          "v8_avg_prob_pct": 52.87,
+          "edge_vs_vegas_pp": -0.44,
+          "fair_ev_roi_pct": -2.58
+        }
+      },
+      "non_april_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 469,
+          "wins": 204,
+          "win_rate_pct": 43.5,
+          "vegas_implied_pct": 40.18,
+          "v8_avg_prob_pct": 49.82,
+          "edge_vs_vegas_pp": 3.31,
+          "fair_ev_roi_pct": 5.8
+        },
+        "edge_ge_6pp": {
+          "n_games": 344,
+          "wins": 148,
+          "win_rate_pct": 43.02,
+          "vegas_implied_pct": 39.37,
+          "v8_avg_prob_pct": 50.69,
+          "edge_vs_vegas_pp": 3.65,
+          "fair_ev_roi_pct": 8.77
+        },
+        "edge_ge_8pp": {
+          "n_games": 245,
+          "wins": 97,
+          "win_rate_pct": 39.59,
+          "vegas_implied_pct": 37.52,
+          "v8_avg_prob_pct": 50.61,
+          "edge_vs_vegas_pp": 2.08,
+          "fair_ev_roi_pct": 1.68
+        }
+      }
+    },
+    "forward_2027": {
+      "nov_jan_healthy_par_lt_8": {
+        "edge_ge_4pp": {
+          "n_games": 126,
+          "wins": 59,
+          "win_rate_pct": 46.83,
+          "vegas_implied_pct": 44.51,
+          "v8_avg_prob_pct": 53.34,
+          "edge_vs_vegas_pp": 2.32,
+          "fair_ev_roi_pct": 2.82
+        },
+        "edge_ge_6pp": {
+          "n_games": 85,
+          "wins": 42,
+          "win_rate_pct": 49.41,
+          "vegas_implied_pct": 44.75,
+          "v8_avg_prob_pct": 55.45,
+          "edge_vs_vegas_pp": 4.66,
+          "fair_ev_roi_pct": 9.25
+        },
+        "edge_ge_8pp": {
+          "n_games": 56,
+          "wins": 26,
+          "win_rate_pct": 46.43,
+          "vegas_implied_pct": 43.47,
+          "v8_avg_prob_pct": 56.05,
+          "edge_vs_vegas_pp": 2.96,
+          "fair_ev_roi_pct": 8.36
+        }
+      },
+      "nov_jan_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 151,
+          "wins": 69,
+          "win_rate_pct": 45.7,
+          "vegas_implied_pct": 44.15,
+          "v8_avg_prob_pct": 53.13,
+          "edge_vs_vegas_pp": 1.55,
+          "fair_ev_roi_pct": 1.56
+        },
+        "edge_ge_6pp": {
+          "n_games": 101,
+          "wins": 48,
+          "win_rate_pct": 47.52,
+          "vegas_implied_pct": 44.0,
+          "v8_avg_prob_pct": 54.97,
+          "edge_vs_vegas_pp": 3.53,
+          "fair_ev_roi_pct": 8.19
+        },
+        "edge_ge_8pp": {
+          "n_games": 70,
+          "wins": 31,
+          "win_rate_pct": 44.29,
+          "vegas_implied_pct": 42.53,
+          "v8_avg_prob_pct": 55.22,
+          "edge_vs_vegas_pp": 1.76,
+          "fair_ev_roi_pct": 8.23
+        }
+      },
+      "oct_nov_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 143,
+          "wins": 63,
+          "win_rate_pct": 44.06,
+          "vegas_implied_pct": 44.48,
+          "v8_avg_prob_pct": 53.19,
+          "edge_vs_vegas_pp": -0.43,
+          "fair_ev_roi_pct": -8.41
+        },
+        "edge_ge_6pp": {
+          "n_games": 96,
+          "wins": 42,
+          "win_rate_pct": 43.75,
+          "vegas_implied_pct": 43.53,
+          "v8_avg_prob_pct": 54.04,
+          "edge_vs_vegas_pp": 0.22,
+          "fair_ev_roi_pct": -5.76
+        },
+        "edge_ge_8pp": {
+          "n_games": 59,
+          "wins": 23,
+          "win_rate_pct": 38.98,
+          "vegas_implied_pct": 42.53,
+          "v8_avg_prob_pct": 55.22,
+          "edge_vs_vegas_pp": -3.55,
+          "fair_ev_roi_pct": -10.32
+        }
+      },
+      "non_april_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 201,
+          "wins": 91,
+          "win_rate_pct": 45.27,
+          "vegas_implied_pct": 44.78,
+          "v8_avg_prob_pct": 53.74,
+          "edge_vs_vegas_pp": 0.5,
+          "fair_ev_roi_pct": -2.92
+        },
+        "edge_ge_6pp": {
+          "n_games": 135,
+          "wins": 62,
+          "win_rate_pct": 45.93,
+          "vegas_implied_pct": 44.04,
+          "v8_avg_prob_pct": 54.96,
+          "edge_vs_vegas_pp": 1.89,
+          "fair_ev_roi_pct": 1.99
+        },
+        "edge_ge_8pp": {
+          "n_games": 90,
+          "wins": 37,
+          "win_rate_pct": 41.11,
+          "vegas_implied_pct": 42.81,
+          "v8_avg_prob_pct": 55.68,
+          "edge_vs_vegas_pp": -1.7,
+          "fair_ev_roi_pct": -0.8
+        }
+      }
+    },
+    "combined_2025_2027": {
+      "nov_jan_healthy_par_lt_8": {
+        "edge_ge_4pp": {
+          "n_games": 555,
+          "wins": 248,
+          "win_rate_pct": 44.68,
+          "vegas_implied_pct": 40.29,
+          "v8_avg_prob_pct": 49.36,
+          "edge_vs_vegas_pp": 4.39,
+          "fair_ev_roi_pct": 14.26
+        },
+        "edge_ge_6pp": {
+          "n_games": 384,
+          "wins": 170,
+          "win_rate_pct": 44.27,
+          "vegas_implied_pct": 38.87,
+          "v8_avg_prob_pct": 49.76,
+          "edge_vs_vegas_pp": 5.4,
+          "fair_ev_roi_pct": 16.08
+        },
+        "edge_ge_8pp": {
+          "n_games": 265,
+          "wins": 110,
+          "win_rate_pct": 41.51,
+          "vegas_implied_pct": 37.56,
+          "v8_avg_prob_pct": 50.23,
+          "edge_vs_vegas_pp": 3.95,
+          "fair_ev_roi_pct": 8.96
+        }
+      },
+      "nov_jan_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 703,
+          "wins": 317,
+          "win_rate_pct": 45.09,
+          "vegas_implied_pct": 40.58,
+          "v8_avg_prob_pct": 49.72,
+          "edge_vs_vegas_pp": 4.51,
+          "fair_ev_roi_pct": 13.08
+        },
+        "edge_ge_6pp": {
+          "n_games": 489,
+          "wins": 213,
+          "win_rate_pct": 43.56,
+          "vegas_implied_pct": 38.99,
+          "v8_avg_prob_pct": 49.95,
+          "edge_vs_vegas_pp": 4.57,
+          "fair_ev_roi_pct": 13.11
+        },
+        "edge_ge_8pp": {
+          "n_games": 338,
+          "wins": 141,
+          "win_rate_pct": 41.72,
+          "vegas_implied_pct": 37.84,
+          "v8_avg_prob_pct": 50.62,
+          "edge_vs_vegas_pp": 3.88,
+          "fair_ev_roi_pct": 8.56
+        }
+      },
+      "oct_nov_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 455,
+          "wins": 213,
+          "win_rate_pct": 46.81,
+          "vegas_implied_pct": 42.51,
+          "v8_avg_prob_pct": 51.91,
+          "edge_vs_vegas_pp": 4.3,
+          "fair_ev_roi_pct": 11.78
+        },
+        "edge_ge_6pp": {
+          "n_games": 329,
+          "wins": 145,
+          "win_rate_pct": 44.07,
+          "vegas_implied_pct": 41.26,
+          "v8_avg_prob_pct": 52.38,
+          "edge_vs_vegas_pp": 2.81,
+          "fair_ev_roi_pct": 5.58
+        },
+        "edge_ge_8pp": {
+          "n_games": 225,
+          "wins": 95,
+          "win_rate_pct": 42.22,
+          "vegas_implied_pct": 40.29,
+          "v8_avg_prob_pct": 53.34,
+          "edge_vs_vegas_pp": 1.93,
+          "fair_ev_roi_pct": 4.03
+        }
+      },
+      "non_april_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 1129,
+          "wins": 520,
+          "win_rate_pct": 46.06,
+          "vegas_implied_pct": 41.47,
+          "v8_avg_prob_pct": 50.85,
+          "edge_vs_vegas_pp": 4.59,
+          "fair_ev_roi_pct": 11.83
+        },
+        "edge_ge_6pp": {
+          "n_games": 792,
+          "wins": 354,
+          "win_rate_pct": 44.7,
+          "vegas_implied_pct": 40.04,
+          "v8_avg_prob_pct": 51.31,
+          "edge_vs_vegas_pp": 4.66,
+          "fair_ev_roi_pct": 12.89
+        },
+        "edge_ge_8pp": {
+          "n_games": 551,
+          "wins": 237,
+          "win_rate_pct": 43.01,
+          "vegas_implied_pct": 38.83,
+          "v8_avg_prob_pct": 52.0,
+          "edge_vs_vegas_pp": 4.19,
+          "fair_ev_roi_pct": 11.51
+        }
+      }
+    },
+    "pooled_2021_2027": {
+      "nov_jan_healthy_par_lt_8": {
+        "edge_ge_4pp": {
+          "n_games": 1371,
+          "wins": 643,
+          "win_rate_pct": 46.9,
+          "vegas_implied_pct": 42.94,
+          "v8_avg_prob_pct": 52.23,
+          "edge_vs_vegas_pp": 3.96,
+          "fair_ev_roi_pct": 9.73
+        },
+        "edge_ge_6pp": {
+          "n_games": 958,
+          "wins": 456,
+          "win_rate_pct": 47.6,
+          "vegas_implied_pct": 41.64,
+          "v8_avg_prob_pct": 52.8,
+          "edge_vs_vegas_pp": 5.96,
+          "fair_ev_roi_pct": 14.62
+        },
+        "edge_ge_8pp": {
+          "n_games": 668,
+          "wins": 312,
+          "win_rate_pct": 46.71,
+          "vegas_implied_pct": 40.0,
+          "v8_avg_prob_pct": 53.0,
+          "edge_vs_vegas_pp": 6.71,
+          "fair_ev_roi_pct": 15.88
+        }
+      },
+      "nov_jan_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 1707,
+          "wins": 800,
+          "win_rate_pct": 46.87,
+          "vegas_implied_pct": 42.79,
+          "v8_avg_prob_pct": 52.14,
+          "edge_vs_vegas_pp": 4.07,
+          "fair_ev_roi_pct": 9.24
+        },
+        "edge_ge_6pp": {
+          "n_games": 1194,
+          "wins": 559,
+          "win_rate_pct": 46.82,
+          "vegas_implied_pct": 41.36,
+          "v8_avg_prob_pct": 52.6,
+          "edge_vs_vegas_pp": 5.46,
+          "fair_ev_roi_pct": 13.01
+        },
+        "edge_ge_8pp": {
+          "n_games": 840,
+          "wins": 387,
+          "win_rate_pct": 46.07,
+          "vegas_implied_pct": 39.81,
+          "v8_avg_prob_pct": 52.87,
+          "edge_vs_vegas_pp": 6.26,
+          "fair_ev_roi_pct": 14.61
+        }
+      },
+      "oct_nov_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 932,
+          "wins": 471,
+          "win_rate_pct": 50.54,
+          "vegas_implied_pct": 44.77,
+          "v8_avg_prob_pct": 54.13,
+          "edge_vs_vegas_pp": 5.76,
+          "fair_ev_roi_pct": 13.34
+        },
+        "edge_ge_6pp": {
+          "n_games": 668,
+          "wins": 329,
+          "win_rate_pct": 49.25,
+          "vegas_implied_pct": 43.88,
+          "v8_avg_prob_pct": 54.98,
+          "edge_vs_vegas_pp": 5.37,
+          "fair_ev_roi_pct": 11.42
+        },
+        "edge_ge_8pp": {
+          "n_games": 460,
+          "wins": 222,
+          "win_rate_pct": 48.26,
+          "vegas_implied_pct": 42.23,
+          "v8_avg_prob_pct": 55.18,
+          "edge_vs_vegas_pp": 6.03,
+          "fair_ev_roi_pct": 14.16
+        }
+      },
+      "non_april_healthy_par_lt_10": {
+        "edge_ge_4pp": {
+          "n_games": 3011,
+          "wins": 1457,
+          "win_rate_pct": 48.39,
+          "vegas_implied_pct": 43.81,
+          "v8_avg_prob_pct": 53.17,
+          "edge_vs_vegas_pp": 4.58,
+          "fair_ev_roi_pct": 11.07
+        },
+        "edge_ge_6pp": {
+          "n_games": 2110,
+          "wins": 1006,
+          "win_rate_pct": 47.68,
+          "vegas_implied_pct": 42.32,
+          "v8_avg_prob_pct": 53.57,
+          "edge_vs_vegas_pp": 5.36,
+          "fair_ev_roi_pct": 13.53
+        },
+        "edge_ge_8pp": {
+          "n_games": 1474,
+          "wins": 690,
+          "win_rate_pct": 46.81,
+          "vegas_implied_pct": 40.5,
+          "v8_avg_prob_pct": 53.59,
+          "edge_vs_vegas_pp": 6.31,
+          "fair_ev_roi_pct": 16.66
+        }
       }
     }
   }
