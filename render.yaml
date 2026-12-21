@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: hoopslab-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://hoopslab.taajcheema.com
+      - key: SERVE_UI
+        value: "false"
+      - key: PRIVATE_ACCESS_TOKEN
+        value: ""
