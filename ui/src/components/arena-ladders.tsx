@@ -85,7 +85,7 @@ export function RegSeasonLadderTable({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3.5 py-2.5">
         <div>
           <h2 className="text-[13px] font-semibold text-fg">
-            Regular Season Progression Ladder (v1 → v7 + Market Hybrid)
+            Regular Season Progression Ladder (v1 → v8 + Shock Market)
           </h2>
           <p className="mt-0.5 font-mono text-[11px] text-fg-muted">
             Strict rolling OOT CV (2021–25) · Frozen 2026 holdout · Unseen 2027 OOS · Margin MAE &amp; RMSE vs Vegas / NetRtg / Elo
@@ -209,7 +209,16 @@ export function RegSeasonLadderTable({
                         isBestPooled ? 'font-semibold text-accent' : 'text-fg',
                       )}
                     >
-                      {fmtLogLoss(row.pooled_ll)}
+                      <span>{fmtLogLoss(row.pooled_ll)}</span>
+                      {row.pooled_record ? (
+                        <span className="ml-1 hidden text-[10px] text-fg-muted xl:inline">
+                          ({row.pooled_record})
+                        </span>
+                      ) : row.pooled_correct != null && row.pooled_total != null ? (
+                        <span className="ml-1 hidden text-[10px] text-fg-muted xl:inline">
+                          ({row.pooled_correct.toLocaleString()}/{row.pooled_total.toLocaleString()})
+                        </span>
+                      ) : null}
                     </td>
                     <td
                       className={cn(

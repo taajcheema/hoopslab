@@ -19,8 +19,13 @@ import {
   BacktestMatrixSection,
   DecisionTreeLeafAuditTable,
 } from '@/components/arena/backtest-matrix'
+import {
+  LiveRegressionArbCard,
+  PeriodModelsLadderCard,
+} from '@/components/arena/period-and-arb-panels'
+import { MarketEvAndNonlinearSection } from '@/components/arena/v8-audit-panels'
 
-type ArenaView = 'all' | 'locks' | 'backtest' | 'regseason' | 'postseason' | 'bpi'
+type ArenaView = 'all' | 'locks' | 'backtest' | 'regseason' | 'v8_edges' | 'postseason' | 'bpi'
 
 function fmtAccShort(val: number | null | undefined): string {
   if (val === null || val === undefined || Number.isNaN(val)) return '—'
@@ -44,10 +49,10 @@ export function ArenaPage() {
       rows.find(
         (r) =>
           r.key === data?.active_champions?.regseason ||
+          r.key === 'v8' ||
+          r.key === 'regseason_v8' ||
           r.key === 'v7' ||
-          r.key === 'regseason_v7' ||
-          r.key === 'v6' ||
-          r.key === 'regseason_v6',
+          r.key === 'regseason_v7',
       ) ?? rows[0]
     )
   }, [data])
@@ -57,10 +62,10 @@ export function ArenaPage() {
     return rows.find(
       (r) =>
         r.key === data?.active_champions?.regseason_market ||
+        r.key === 'v8_market' ||
+        r.key === 'regseason_v8_market' ||
         r.key === 'v7_market' ||
-        r.key === 'regseason_v7_market' ||
-        r.key === 'v6_market' ||
-        r.key === 'regseason_v6_market',
+        r.key === 'regseason_v7_market',
     )
   }, [data])
 
@@ -89,6 +94,7 @@ export function ArenaPage() {
   const showLocks = view === 'all' || view === 'locks'
   const showBacktest = view === 'all' || view === 'backtest'
   const showReg = view === 'all' || view === 'regseason'
+  const showV8Edges = view === 'all' || view === 'v8_edges'
   const showPost = view === 'all' || view === 'postseason'
   const showBpi = view === 'all' || view === 'bpi'
 
@@ -103,7 +109,7 @@ export function ArenaPage() {
             </h1>
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-fg-secondary">
               <StatusDot tone="emerald" />
-              <span>v7 Frontier Live</span>
+              <span>v8 Frontier Live</span>
             </span>
           </div>
           <p className="font-mono text-[11px] text-fg-muted">
@@ -121,6 +127,7 @@ export function ArenaPage() {
             { value: 'locks', label: 'ULTRA / Locks' },
             { value: 'backtest', label: '25–27 Matrix' },
             { value: 'regseason', label: 'Reg Season' },
+            { value: 'v8_edges', label: '1H/1Q & +EV' },
             { value: 'postseason', label: 'Playoffs & Live' },
             { value: 'bpi', label: 'BPI Check' },
           ]}
@@ -142,35 +149,33 @@ export function ArenaPage() {
       >
         <ChampionCell
           kicker="RegSeason Champion"
-          name={fmtArenaChampionShort(data?.active_champions?.regseason, 'RegSeason v7')}
+          name={fmtArenaChampionShort(data?.active_champions?.regseason, 'RegSeason v8')}
           metric={
             regChampRow?.pooled_ll !== undefined
               ? `LL ${fmtLogLoss(regChampRow.pooled_ll)}`
-              : 'v7 Frontier'
+              : 'LL 0.6006'
           }
           sub={
-            regChampRow?.oos27_acc !== undefined && regChampRow?.oos27_acc !== null
-              ? `2027 OOS ${fmtAccShort(regChampRow.oos27_acc)} · Pure Fundamental`
-              : 'Zero odds · DARKO + 4F + σ_i'
+            regChampRow?.pooled_record
+              ? `${regChampRow.pooled_record} · Pure Fundamental`
+              : regChampRow?.oos27_acc !== undefined && regChampRow?.oos27_acc !== null
+                ? `5,175/7,644 · 27 OOS ${fmtAccShort(regChampRow.oos27_acc)}`
+                : '5,175/7,644 · 39f Zero Odds'
           }
           delta={regChampRow?.delta_vs_v1}
-          to="/predict?version=v7"
+          to="/predict?version=v8"
         />
         <ChampionCell
-          kicker="Market Hybrid"
-          name={fmtArenaChampionShort(data?.active_champions?.regseason_market, 'v7 Market Hybrid')}
+          kicker="Shock Market Hybrid"
+          name={fmtArenaChampionShort(data?.active_champions?.regseason_market, 'v8 Shock Market')}
           metric={
             marketChampRow?.pooled_ll !== undefined
               ? `LL ${fmtLogLoss(marketChampRow.pooled_ll)}`
-              : 'GP-Gated Blend'
+              : 'LL 0.5938'
           }
-          sub={
-            marketChampRow?.oos27_acc !== undefined && marketChampRow?.oos27_acc !== null
-              ? `2027 OOS ${fmtAccShort(marketChampRow.oos27_acc)} · v7 + Market`
-              : 'GP-gated v7 + Market'
-          }
+          sub="-30.2 bps vs Vegas · Wins 6/6 GC"
           delta={marketChampRow?.delta_vs_v1}
-          to="/predict?version=v7_market"
+          to="/predict?version=v8_market"
         />
         <ChampionCell
           kicker="Playoffs & Series"
@@ -188,7 +193,7 @@ export function ArenaPage() {
           to="/series?version=playoffs_v4"
         />
         <ChampionCell
-          kicker="Live 48m Engine"
+          kicker="Live 48m & Regress"
           name={fmtArenaChampionShort(data?.active_champions?.live_48m, 'Live 48m v3')}
           metric={
             liveChampRow?.ho26_std5 !== undefined
@@ -197,8 +202,8 @@ export function ArenaPage() {
           }
           sub={
             liveChampRow?.ho26_acc !== undefined && liveChampRow?.ho26_acc !== null
-              ? `HO26 ${fmtAccShort(liveChampRow.ho26_acc)} · v4 Held`
-              : 'PowOU + xEFG + 4m Run (v4 Held)'
+              ? `HO26 ${fmtAccShort(liveChampRow.ho26_acc)} · BUY +12.6pp`
+              : 'REGRESSION_BUY +12.6pp (v4 Held)'
           }
           to="/live"
         />
@@ -233,6 +238,18 @@ export function ArenaPage() {
           activeMarket={data?.active_champions?.regseason_market}
           isLoading={arenaQuery.isLoading}
         />
+      )}
+
+      {/* 1H/1Q Period Models + Live REGRESSION_BUY Arb + Nov–Jan +EV Pockets + Honest Nonlinear Audit */}
+      {showV8Edges && (
+        <div className="space-y-5">
+          <PeriodModelsLadderCard data={data?.period_models_ladder} />
+          <LiveRegressionArbCard data={data?.live_regression_arb} />
+          <MarketEvAndNonlinearSection
+            evPockets={data?.market_ev_pockets}
+            nonlinearAudit={data?.nonlinear_reject_audit}
+          />
+        </div>
       )}
 
       {/* Playoffs & Best-of-7 Series Ladder + Live 48m Ladder */}

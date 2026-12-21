@@ -46,6 +46,10 @@ class ModelArtifact(BaseModel):
         "nba_regseason_v6_market",
         "nba_regseason_v7",
         "nba_regseason_v7_market",
+        "nba_regseason_v8",
+        "nba_regseason_v8_market",
+        "nba_first_half_v1",
+        "nba_first_quarter_v1",
         "nba_playoffs_v3",
         "nba_playoffs_v4",
         "nba_live_48m_v3",
@@ -176,6 +180,9 @@ class PredictionResponse(BaseModel):
     decision_tier: Optional[Dict[str, Any]] = None
     four_factors_mov: Optional[Dict[str, Any]] = None
     darko_replacement: Optional[Dict[str, Any]] = None
+    first_half: Optional[Dict[str, Any]] = None
+    first_quarter: Optional[Dict[str, Any]] = None
+    v8_context: Optional[Dict[str, Any]] = None
 
 
 class SeriesPredictRequest(BaseModel):
@@ -272,6 +279,12 @@ class LiveCalculateRequest(BaseModel):
     oncourt_bpm_vs_exp: float = 0.0
     live_xefg_qual_diff: float = 0.0
     run_4m_diff: float = 0.0
+    live_fga_home: int = 0
+    live_fga_away: int = 0
+    home_xefg_luck: float = 0.0
+    away_xefg_luck: float = 0.0
+    home_abbr: Optional[str] = None
+    away_abbr: Optional[str] = None
     model_version: Optional[str] = None
 
 
@@ -288,6 +301,7 @@ class LiveProbOutput(BaseModel):
     foul_trouble_pts: float
     live_signal: str
     model_tag: str
+    regression_alert: Optional[Dict[str, Any]] = None
 
 
 class LiveGameRow(BaseModel):

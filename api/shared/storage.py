@@ -36,15 +36,14 @@ from api.shared.contracts import (
     TeamRankingRow,
 )
 
-from api.shared.storage_v6_helpers import (
-    extract_v6_team_fields,
-    resolve_artifact_candidates,
-)
+from api.shared.storage_v6_helpers import extract_v6_team_fields
 from api.shared.storage_v7_helpers import (
     build_fallback_scorecard,
     extract_four_factors_meta,
     extract_v7_team_fields,
+    extract_v8_team_fields,
     load_live_pretip_scorecard_extras,
+    resolve_artifact_candidates_v8,
 )
 
 logger = logging.getLogger(__name__)
@@ -131,34 +130,33 @@ class LocalStorageService:
         """Eagerly load metadata, snapshots, and model artifacts on startup."""
         self.get_arenas_geo()
         self.get_team_profiles()
-        self.load_model_artifact("regseason")
-        self.load_model_artifact("regseason", version="v7_market")
-        self.load_model_artifact("regseason", version="v6_market")
-        self.load_model_artifact("playoffs")
-        self.load_model_artifact("live_48m")
+        for kind, ver in (
+            ("regseason", None), ("regseason", "v8_market"), ("regseason", "v7"),
+            ("regseason", "v7_market"), ("playoffs", None), ("live_48m", None),
+            ("first_half", None), ("first_quarter", None),
+        ):
+            self.load_model_artifact(kind, version=ver)
         self.load_decision_rules()
         self.get_espn_bpi_snapshot()
         self.get_scorecard()
 
     def data_fingerprint(self) -> Tuple[Tuple[str, int, int], ...]:
         """Return mtime signature covering files affecting rankings and simulations."""
-        return self._cache.fingerprint(
-            [
-                self.data_dir / "nba_arenas_geo.json",
-                self.data_dir / "local_team_stats.json",
-                self.snapshots_dir / "latest_standings.json",
-                self.snapshots_dir / "latest_injuries.json",
-                self.snapshots_dir / "latest_kalshi_futures.json",
-                self.snapshots_dir / "latest_espn_bpi.json",
-                self.models_dir / "manifest.json",
-                self.models_dir / "regseason_v7.json",
-                self.models_dir / "regseason_v6.json",
-                self.models_dir / "playoffs_v4.json",
-                self.models_dir / "playoffs_v3.json",
-                self.models_dir / "live_48m_v3.json",
-                self.models_dir / "decision_tree_80.json",
-            ]
+        model_files = (
+            "manifest.json", "regseason_v8.json", "regseason_v8_market.json",
+            "regseason_v7.json", "regseason_v6.json", "playoffs_v4.json",
+            "live_48m_v3.json", "first_half_v1.json", "first_quarter_v1.json",
+            "decision_tree_80.json",
         )
+        return self._cache.fingerprint([
+            self.data_dir / "nba_arenas_geo.json",
+            self.data_dir / "local_team_stats.json",
+            self.snapshots_dir / "latest_standings.json",
+            self.snapshots_dir / "latest_injuries.json",
+            self.snapshots_dir / "latest_kalshi_futures.json",
+            self.snapshots_dir / "latest_espn_bpi.json",
+            *(self.models_dir / mf for mf in model_files),
+        ])
 
     def get_arenas_geo(self) -> Dict[str, Dict[str, Any]]:
         """Load canonical 30-team arena metadata from data/nba_arenas_geo.json."""
@@ -242,21 +240,28 @@ class LocalStorageService:
         return aliases.get(cleaned.replace(".", "").replace("-", " ").strip())
 
     def get_travel_context(self, home_id: str, away_id: str) -> Dict[str, float]:
-        """Compute arena travel miles, timezone delta, and altitude shock."""
+        """Compute arena travel miles, timezone delta, W->E jetlag, and altitude shock."""
         geo = self.get_arenas_geo()
         h, a = geo.get(home_id, {}), geo.get(away_id, {})
         if not h or not a:
-            return {"distance_miles": 0.0, "tz_delta": 0.0, "altitude_shock": 0.0}
+            return {"distance_miles": 0.0, "tz_delta": 0.0, "altitude_shock": 0.0, "west_to_east_tz_jetlag": 0.0}
         dist = haversine_miles(
             float(h.get("lat", 0.0)),
             float(h.get("lon", 0.0)),
             float(a.get("lat", 0.0)),
             float(a.get("lon", 0.0)),
         )
-        tz_delta = abs(float(h.get("tz_offset", -5)) - float(a.get("tz_offset", -5)))
+        h_tz, a_tz = float(h.get("tz_offset", -5)), float(a.get("tz_offset", -5))
+        tz_delta = abs(h_tz - a_tz)
+        w2e = -max(0.0, h_tz - a_tz)
         h_elev, a_elev = float(h.get("elev_ft", 0.0)), float(a.get("elev_ft", 0.0))
         alt = max(0.0, (h_elev - a_elev) / 5280.0) if h_elev >= 4000.0 and a_elev < 3000.0 else 0.0
-        return {"distance_miles": round(dist, 1), "tz_delta": tz_delta, "altitude_shock": round(alt, 4)}
+        return {
+            "distance_miles": round(dist, 1),
+            "tz_delta": tz_delta,
+            "altitude_shock": round(alt, 4),
+            "west_to_east_tz_jetlag": w2e,
+        }
 
     def _load_local_team_stats_raw(self) -> Dict[str, Any]:
         raw = self._cache.load(self.data_dir / "local_team_stats.json", _read_json)
@@ -480,6 +485,13 @@ class LocalStorageService:
                     top8=top8,
                     missing_par=missing_par,
                 ),
+                **extract_v8_team_fields(
+                    loc,
+                    adj_drtg=adj_drtg,
+                    adj_net=adj_net,
+                    gp_val=gp_val,
+                    tz_offset=float(g.get("tz_offset", -5)),
+                ),
                 "kalshi_champ_pct": kalshi_futures.get(tid),
                 "roster": roster,
                 "upcoming_schedule": loc.get("upcoming_schedule", []),
@@ -552,8 +564,8 @@ class LocalStorageService:
     def load_model_artifact(
         self, kind: str, version: Optional[str] = None
     ) -> Optional[ModelArtifact]:
-        """Load and validate a pure-JSON ModelArtifact ('regseason'|'playoffs'|'live_48m'), with optional version."""
-        candidates = resolve_artifact_candidates(kind, version, self.get_model_manifest())
+        """Load and validate a pure-JSON ModelArtifact, with optional explicit version."""
+        candidates = resolve_artifact_candidates_v8(kind, version, self.get_model_manifest())
         for item in candidates:
             path = Path(item)
             if not path.is_absolute():

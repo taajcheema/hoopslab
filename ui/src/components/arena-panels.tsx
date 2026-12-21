@@ -84,9 +84,9 @@ export function DecisionTiersPanel({
 
   const trackMeta: Record<TierTrackTab, string> = {
     fundamental_rs:
-      'Track A · Zero Odds · RegSeason v7 + Heteroscedastic σ_i + DARKO/Four-Factors & B2B guards',
+      'Track A · Zero Odds · RegSeason v8 + Heteroscedastic σ_i + DARKO/Four-Factors & B2B guards',
     market_aware_rs:
-      'Track B · RegSeason v7 Market Hybrid + σ_i · GP-gated ULTRA 90%+ / LOCK 85%+ conviction bands',
+      'Track B · RegSeason v8 Shock Market + σ_i · Shock/April/PAR-gated ULTRA 90%+ / LOCK 85%+ bands',
     playoff_series:
       'Playoffs v4 · Exact 2-2-1-1-1 DP series odds (75.0% Bo7) + Multi-Season Stint Top-7 O-RAPM gate',
   }

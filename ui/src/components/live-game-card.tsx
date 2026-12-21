@@ -19,6 +19,10 @@ import {
   WinProbSparkline,
   type WinProbSample,
 } from '@/components/win-prob-sparkline'
+import {
+  LiveRegressionBadge,
+  isActiveRegressionAlert,
+} from '@/components/live-regression-badge'
 
 export function LiveGameCard({
   game,
@@ -53,6 +57,11 @@ export function LiveGameCard({
   const isPost = game.state === 'post'
   const awayBox = detailQuery.data?.away_box ?? []
   const homeBox = detailQuery.data?.home_box ?? []
+  const regressionAlert = game.live?.regression_alert ?? game.regression_alert ?? null
+  const hasRegressionAlert = isActiveRegressionAlert(regressionAlert)
+  const alertTierUpper = (regressionAlert?.tier ?? '').toUpperCase()
+  const showRegressionBanner =
+    hasRegressionAlert && (alertTierUpper === 'REGRESSION_BUY' || alertTierUpper === 'STRONG_LIVE_EDGE')
 
   return (
     <article className="overflow-hidden rounded-lg border border-hairline bg-surface surface-inset">
@@ -75,7 +84,10 @@ export function LiveGameCard({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {hasRegressionAlert && (
+            <LiveRegressionBadge alert={regressionAlert} variant="compact" />
+          )}
           {game.pretip_locked && (
             <span
               title="Pre-tip anchor frozen before tipoff"
@@ -91,6 +103,12 @@ export function LiveGameCard({
           </span>
         </div>
       </div>
+
+      {showRegressionBanner && regressionAlert && (
+        <div className="border-b border-hairline bg-elevated/25 px-3.5 py-2">
+          <LiveRegressionBadge alert={regressionAlert} variant="panel" />
+        </div>
+      )}
 
       {/* Team Scores */}
       <div className="space-y-1.5 px-3.5 py-3">

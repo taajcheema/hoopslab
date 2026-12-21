@@ -26,14 +26,17 @@ import {
   FourFactorsMovCard,
   KalshiSteamPanel,
 } from '@/components/predict-v7-panels'
+import { FirstHalfQuarterStrip, V8ContextPills } from '@/components/predict-v8-panels'
 
 type SiteType = 'home' | 'neutral'
 
 const REGSEASON_VERSION_OPTIONS = [
-  { id: 'v7', label: 'v7 Frontier' },
-  { id: 'v7_market', label: 'v7 Market' },
+  { id: 'v8', label: 'v8 Frontier' },
+  { id: 'v8_market', label: 'v8 Shock Mkt' },
+  { id: 'v7', label: 'v7' },
+  { id: 'v7_market', label: 'v7 Mkt' },
   { id: 'v6', label: 'v6' },
-  { id: 'v6_market', label: 'v6 Market' },
+  { id: 'v6_market', label: 'v6 Mkt' },
   { id: 'v5', label: 'v5' },
   { id: 'v4', label: 'v4' },
   { id: 'v3', label: 'v3' },
@@ -49,7 +52,7 @@ const PLAYOFF_VERSION_OPTIONS = [
 ] as const
 
 function defaultVersionForMode(m: ModeType): string {
-  return m === 'playoffs' ? 'playoffs_v4' : 'v7'
+  return m === 'playoffs' ? 'playoffs_v4' : 'v8'
 }
 
 function resolveInitialVersion(raw: string | null, m: ModeType): string {
@@ -279,8 +282,8 @@ export function PredictPage() {
             Matchup &amp; Injury Lab
           </h1>
           <span className="font-mono text-[11px] text-fg-muted">
-            {pred?.model_version ?? `${mode === 'playoffs' ? 'nba_playoffs_v4' : 'nba_regseason_v7'}`}
-            {' · '}Dynamic PAR &amp; DARKO 240m
+            {pred?.model_version ?? `${mode === 'playoffs' ? 'nba_playoffs_v4' : 'nba_regseason_v8'}`}
+            {' · '}Dynamic PAR · DARKO 240m · 1H/1Q
           </span>
         </div>
 
@@ -567,6 +570,19 @@ export function PredictPage() {
               className="mt-4"
             />
           </div>
+
+          {/* 1H & 1Q Starter-Dominance Strip + v8 Active Context Pills */}
+          <FirstHalfQuarterStrip
+            firstHalf={pred.first_half}
+            firstQuarter={pred.first_quarter}
+            homeAbbr={homeAbbr}
+            awayAbbr={awayAbbr}
+          />
+          <V8ContextPills
+            context={pred.v8_context}
+            homeAbbr={homeAbbr}
+            awayAbbr={awayAbbr}
+          />
 
           {/* Flat Hairline-Divided Adjustment Strip */}
           <div className="grid grid-cols-2 divide-y divide-hairline border-t border-hairline sm:grid-cols-4 sm:divide-x sm:divide-y-0">

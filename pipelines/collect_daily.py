@@ -40,6 +40,7 @@ from pipelines.shared.espn_nba import fetch_injuries, fetch_scoreboard, fetch_st
 from pipelines.shared.pretip_freeze import freeze_pretip_slate
 from pipelines.shared.sdv_loader import RAW_DATA_DIR
 from pipelines.shared.team_map import all_team_slugs, export_team_map, load_team_map
+from pipelines.shared.v8_exporters import merge_pit_team_scalars, run_pit_exporters
 
 logger = logging.getLogger(__name__)
 
@@ -504,116 +505,11 @@ def run_daily_collect(
     upcoming_map = build_upcoming_schedules(sched_s, max_games=10)
     recent_dates_map = _collect_recent_game_dates(games_s, team_slugs, [yesterday_sb, scoreboard_payload])
 
-    # Overlay exact v2..v7b PIT team scalars when canonical history Parquet exists
-    v2_map: Dict[str, Dict[str, Any]] = {}
-    v3_teams: Dict[str, Dict[str, Any]] = {}
-    v4_teams: Dict[str, Dict[str, Any]] = {}
-    v5_teams: Dict[str, Dict[str, Any]] = {}
-    v5b_teams: Dict[str, Dict[str, Any]] = {}
-    v7a_teams: Dict[str, Dict[str, Any]] = {}
-    v7b_teams: Dict[str, Dict[str, Any]] = {}
-    league_baselines: Dict[str, float] = {}
-    context_baselines: Dict[str, float] = {}
-    ff_baselines: Dict[str, float] = {}
-    thesis_weights: Dict[str, Any] = {}
-    exporters_ok: List[str] = []
-
-    canon_games_path = raw_dir / "canonical_games.parquet"
-    canon_pbox_path = raw_dir / "canonical_player_box.parquet"
-    if canon_games_path.is_file() and canon_pbox_path.is_file():
-        all_games = pd.read_parquet(canon_games_path)
-        all_pbox = pd.read_parquet(canon_pbox_path)
-
-        try:
-            from ml.features_pit import export_latest_team_v2_snapshot
-
-            v2_map = export_latest_team_v2_snapshot(
-                all_games, all_pbox, int(season), injuries_by_team=injuries_payload["teams"]
-            )
-            exporters_ok.append("v2")
-            logger.info("Computed v2 PIT snapshot scalars for %d teams", len(v2_map))
-        except Exception as exc:
-            logger.warning("Skipping v2 PIT exporter: %s", exc)
-
-        try:
-            from ml.shot_quality_pit import export_latest_team_shot_quality
-
-            v3_snap = export_latest_team_shot_quality(
-                int(season), games_df=all_games, cache_path=raw_dir / "pit_shot_quality.parquet"
-            )
-            v3_teams = v3_snap.get("teams") or {}
-            league_baselines = dict(v3_snap.get("league_baselines") or {})
-            exporters_ok.append("v3")
-            logger.info("Computed v3 spatial shot-quality scalars for %d teams", len(v3_teams))
-        except Exception as exc:
-            logger.warning("Skipping v3 shot-quality exporter: %s", exc)
-
-        try:
-            from ml.stint_rapm_pit import export_latest_team_stint_rapm
-
-            v4_teams = export_latest_team_stint_rapm(
-                int(season),
-                games_df=all_games,
-                player_box_df=all_pbox,
-                injuries_by_team=injuries_payload["teams"],
-                raw_dir=raw_dir,
-            )
-            exporters_ok.append("v4")
-            logger.info("Computed v4 5v5 stint-RAPM scalars for %d teams", len(v4_teams))
-        except Exception as exc:
-            logger.warning("Skipping v4 stint-RAPM exporter: %s", exc)
-
-        try:
-            from ml.injury_role_model import export_latest_team_injury_roles
-
-            v5_teams = export_latest_team_injury_roles(
-                int(season),
-                injuries_by_team=injuries_payload["teams"],
-                games_df=all_games,
-                player_box_df=all_pbox,
-            )
-            exporters_ok.append("v5")
-            logger.info("Computed v5 role-aware injury scalars for %d teams", len(v5_teams))
-        except Exception as exc:
-            logger.warning("Skipping v5 injury-role exporter: %s", exc)
-
-        try:
-            from ml.nba_context_pit import export_latest_team_context
-
-            v5b_snap = export_latest_team_context(int(season), games_df=all_games, raw_dir=raw_dir)
-            v5b_teams = v5b_snap.get("teams") or {}
-            context_baselines = dict(v5b_snap.get("league_baselines") or {})
-            exporters_ok.append("v5b")
-            logger.info("Computed v5b schedule/play-style context scalars for %d teams", len(v5b_teams))
-        except Exception as exc:
-            logger.warning("Skipping v5b context exporter: %s", exc)
-
-        try:
-            from ml.darko_rapm_pit import export_latest_team_darko_240
-
-            v7a_teams = export_latest_team_darko_240(
-                int(season), games_df=all_games, player_box_df=all_pbox,
-                injuries_by_team=injuries_payload["teams"], raw_dir=raw_dir,
-            )
-            exporters_ok.append("v7a")
-            logger.info("Computed v7a DARKO 240-min replacement scalars for %d teams", len(v7a_teams))
-        except Exception as exc:
-            logger.warning("Skipping v7a DARKO exporter: %s", exc)
-
-        try:
-            from ml.four_factors_skill_pit import export_latest_team_four_factors_v7
-
-            v7b_snap = export_latest_team_four_factors_v7(
-                int(season), games_df=all_games, player_box_df=all_pbox,
-                raw_dir=raw_dir, injuries_by_team=injuries_payload["teams"],
-            )
-            v7b_teams = v7b_snap.get("teams") or {}
-            ff_baselines = dict(v7b_snap.get("league_baselines") or {})
-            thesis_weights = dict(v7b_snap.get("thesis_lm_mov_weights") or {})
-            exporters_ok.append("v7b")
-            logger.info("Computed v7b Four-Factors Skill-MOV scalars for %d teams", len(v7b_teams))
-        except Exception as exc:
-            logger.warning("Skipping v7b Four-Factors exporter: %s", exc)
+    # Overlay exact v2..v8c & 1H/1Q PIT team scalars when canonical history Parquet exists
+    pit_bundle = run_pit_exporters(
+        int(season), injuries_by_team=injuries_payload["teams"], raw_dir=raw_dir
+    )
+    exporters_ok: List[str] = pit_bundle["exporters_ok"]
 
     standings_teams = standings_payload["teams"]
     now_iso = _utc_now_iso()
@@ -649,54 +545,7 @@ def run_daily_collect(
             "roster": rost["roster"],
             "upcoming_schedule": upcoming_map[tid],
         }
-        v2 = v2_map.get(tid, {})
-        if v2:
-            for k, val in v2.items():
-                if k in ("wins", "losses"):
-                    continue
-                if k == "roster" and not val:
-                    continue
-                entry[k] = val
-        for k, val in (v3_teams.get(tid) or {}).items():
-            entry[k] = val
-        for k, val in (v4_teams.get(tid) or {}).items():
-            if k in ("roster", "gp"):
-                continue
-            entry[k] = val
-        for k, val in (v5_teams.get(tid) or {}).items():
-            if k == "roster":
-                continue
-            entry[k] = val
-        for k, val in (v5b_teams.get(tid) or {}).items():
-            entry[k] = val
-        v7a = v7a_teams.get(tid) or {}
-        if v7a:
-            for k, val in v7a.items():
-                if k not in ("roster", "replacement_bench", "gp", "is_b2b"):
-                    entry[k] = val
-            d_rost = sorted(
-                (r for r in (v7a.get("roster") or []) if float(r.get("base_mpg", 0.0)) >= 6.0),
-                key=lambda r: (float(r.get("darko_net", 0.0)), float(r.get("base_mpg", 0.0))),
-                reverse=True,
-            )
-            top7_w = (40.0, 38.0, 36.0, 33.0, 31.0, 24.0, 20.0)
-            entry["ms_top7_orapm"] = round(
-                sum((top7_w[idx7] / 48.0) * float(r.get("darko_orapm", 0.0)) for idx7, r in enumerate(d_rost[:7]))
-                * (float(entry.get("pace", 100.0)) / 100.0),
-                4,
-            )
-        v7b = v7b_teams.get(tid) or {}
-        if v7b:
-            for k, val in v7b.items():
-                entry[k] = val
-            lg_ft = float(ff_baselines.get("lg_ft", 0.78))
-            entry["off_orb_pct"] = v7b.get("orb_off", entry.get("orb_pct", 0.255))
-            entry["def_orb_allowed_pct"] = v7b.get("opp_orb_def", entry.get("opp_orb_pct", 0.255))
-            entry["off_ftf"] = round(float(v7b.get("ftr_off", 0.26)) * lg_ft, 6)
-            entry["def_ftf_allowed"] = round(float(v7b.get("opp_ftr_def", 0.26)) * lg_ft, 6)
-            entry["ff_factors"] = {
-                k: v7b.get(k) for k in ("ff_efg_pts100", "ff_tov_pts100", "ff_orb_pts100", "ff_ftf_pts100", "ff_skill_mov", "mov_ff_luck_resid")
-            }
+        merge_pit_team_scalars(entry, tid, pit_bundle)
         # Ensure `last_game_date` & `recent_game_dates` reflect completed yesterday/SDV games
         rec_dates = sorted(
             {d for d in (recent_dates_map.get(tid) or []) + ([entry.get("last_game_date")] if entry.get("last_game_date") else []) if d}
@@ -715,10 +564,12 @@ def run_daily_collect(
         "exporters_applied": exporters_ok,
         "games_processed": int(len(games_s)),
         "team_count": len(teams_stats),
-        "league_baselines": league_baselines,
-        "context_league_baselines": context_baselines,
-        "four_factors_baselines": ff_baselines,
-        "thesis_lm_mov_weights": thesis_weights,
+        "league_baselines": pit_bundle["league_baselines"],
+        "context_league_baselines": pit_bundle["context_baselines"],
+        "four_factors_baselines": pit_bundle["ff_baselines"],
+        "thesis_lm_mov_weights": pit_bundle["thesis_weights"],
+        "splits_v8_baselines": pit_bundle["splits_v8_baselines"],
+        "first_half_baselines": pit_bundle["first_half_baselines"],
         "teams": teams_stats,
     }
     stats_path = _write_json_atomic(local_payload, local_stats_path)

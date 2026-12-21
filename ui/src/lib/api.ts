@@ -219,6 +219,46 @@ export async function getSlate(modelVersion?: string): Promise<SlateResponse> {
           : typeof g.model_version === 'string'
             ? g.model_version
             : undefined,
+      first_half_prob_home:
+        typeof g.first_half_prob_home === 'number'
+          ? g.first_half_prob_home
+          : typeof pred.first_half_prob_home === 'number'
+            ? pred.first_half_prob_home
+            : typeof (pred.first_half as Record<string, unknown> | undefined)?.win_prob_home === 'number'
+              ? Number((pred.first_half as Record<string, unknown>).win_prob_home)
+              : null,
+      first_half_margin_home:
+        typeof g.first_half_margin_home === 'number'
+          ? g.first_half_margin_home
+          : typeof pred.first_half_margin_home === 'number'
+            ? pred.first_half_margin_home
+            : typeof (pred.first_half as Record<string, unknown> | undefined)?.fair_margin_home === 'number'
+              ? Number((pred.first_half as Record<string, unknown>).fair_margin_home)
+              : null,
+      first_half_tier:
+        typeof g.first_half_tier === 'string'
+          ? g.first_half_tier
+          : typeof pred.first_half_tier === 'string'
+            ? pred.first_half_tier
+            : typeof (pred.first_half as Record<string, unknown> | undefined)?.tier === 'string'
+              ? String((pred.first_half as Record<string, unknown>).tier)
+              : null,
+      first_quarter_prob_home:
+        typeof g.first_quarter_prob_home === 'number'
+          ? g.first_quarter_prob_home
+          : typeof pred.first_quarter_prob_home === 'number'
+            ? pred.first_quarter_prob_home
+            : typeof (pred.first_quarter as Record<string, unknown> | undefined)?.win_prob_home === 'number'
+              ? Number((pred.first_quarter as Record<string, unknown>).win_prob_home)
+              : null,
+      first_quarter_margin_home:
+        typeof g.first_quarter_margin_home === 'number'
+          ? g.first_quarter_margin_home
+          : typeof pred.first_quarter_margin_home === 'number'
+            ? pred.first_quarter_margin_home
+            : typeof (pred.first_quarter as Record<string, unknown> | undefined)?.fair_margin_home === 'number'
+              ? Number((pred.first_quarter as Record<string, unknown>).fair_margin_home)
+              : null,
     }
   })
 

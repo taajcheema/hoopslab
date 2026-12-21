@@ -133,6 +133,13 @@ export function fmtFeatureLabel(key: string): string {
     adj_xnet_diff: 'Spatial Adj. xNet Diff',
     series_prev_3p_lg_luck_diff: 'Series Prev-Game 3P Luck',
     ms_top7_orapm_diff: 'Multi-Season Top-7 O-RAPM',
+    clinched_seed_lock_diff: 'Clinched Seed-Lock Diff',
+    playin_cutline_urgency_diff: 'Play-In Cutline Urgency',
+    both_meaningless_net_diff: 'Both-Meaningless Net Diff',
+    churn_adj_drtg_diff: 'Trade-Churn Adj. Defense',
+    departed_darko_70d_diff: 'Departed DARKO (70d)',
+    west_to_east_tz_jetlag: 'West→East TZ Jetlag',
+    shock_gate_weight: 'Shock-Gate Blend Weight',
   }
   if (map[key]) return map[key]
   return key

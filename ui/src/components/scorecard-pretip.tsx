@@ -12,6 +12,8 @@ import { DecisionTierBadge } from '@/components/decision-tier-badge'
 type PretipTierTrack = 'track_a' | 'track_b'
 
 const MODEL_PRIORITY = [
+  'v8',
+  'v8_market',
   'v7',
   'v7_market',
   'v6',
@@ -21,8 +23,10 @@ const MODEL_PRIORITY = [
 ]
 
 const MODEL_META: Record<string, { label: string; isBench?: boolean; isPrimary?: boolean }> = {
-  v7: { label: 'HoopsLab v7 Frontier (Zero Odds)', isPrimary: true },
-  v7_market: { label: 'HoopsLab v7 Market Hybrid', isPrimary: true },
+  v8: { label: 'HoopsLab v8 Frontier (Zero Odds)', isPrimary: true },
+  v8_market: { label: 'HoopsLab v8 Shock Market', isPrimary: true },
+  v7: { label: 'HoopsLab v7 Frontier' },
+  v7_market: { label: 'HoopsLab v7 Market Hybrid' },
   v6: { label: 'HoopsLab v6 Frontier' },
   v6_market: { label: 'HoopsLab v6 Market Hybrid' },
   draftkings_close: { label: 'DraftKings Closing Line', isBench: true },

@@ -26,6 +26,7 @@ from api.shared.contracts import (
     PredictionRequest,
 )
 from api.shared.inference_service import InferenceService, get_inference_service
+from api.shared.inference_v8_helpers import evaluate_live_regression_alert
 from api.shared.storage import LocalStorageService, get_storage
 
 logger = logging.getLogger(__name__)
@@ -54,15 +55,34 @@ def _try_ml_live():
         return None
 
 
-def calculate_live_win_prob(req: LiveCalculateRequest) -> LiveProbOutput:
-    """Evaluate exact antisymmetric 48-minute NBA live win probability."""
+def _attach_regression_alert(
+    out: LiveProbOutput,
+    req: LiveCalculateRequest,
+    *,
+    home_abbr: Optional[str] = None,
+    away_abbr: Optional[str] = None,
+) -> LiveProbOutput:
+    alert = evaluate_live_regression_alert(
+        req, out.win_prob_home, out.brownian_win_prob,
+        home_abbr=home_abbr, away_abbr=away_abbr,
+    )
+    return out.model_copy(update={"regression_alert": alert})
+
+
+def calculate_live_win_prob(
+    req: LiveCalculateRequest,
+    *,
+    home_abbr: Optional[str] = None,
+    away_abbr: Optional[str] = None,
+) -> LiveProbOutput:
+    """Evaluate exact antisymmetric 48-minute NBA live win probability + Q1-Q3 regression alert."""
     ml_mod = _try_ml_live()
     ml_fn = getattr(ml_mod, "calculate_live_win_prob", None) if ml_mod else None
     if callable(ml_fn):
         try:
             res = ml_fn(req)
             if isinstance(res, LiveProbOutput):
-                return res
+                return _attach_regression_alert(res, req, home_abbr=home_abbr, away_abbr=away_abbr)
         except Exception as exc:
             logger.debug("ml.live_48m delegation fallback: %s", exc)
 
@@ -81,19 +101,24 @@ def calculate_live_win_prob(req: LiveCalculateRequest) -> LiveProbOutput:
     if seconds_remaining <= 0.0 and req.score_diff_home != 0.0:
         home_won = req.score_diff_home > 0.0
         p_home = 1.0 if home_won else 0.0
-        return LiveProbOutput(
-            win_prob_home=p_home,
-            win_prob_away=1.0 - p_home,
-            brownian_win_prob=p_home,
-            expected_final_margin=float(req.score_diff_home),
-            sigma_remaining=0.0,
-            tau=0.0,
-            seconds_remaining=0.0,
-            shooting_regression_pts=0.0,
-            repeatable_edge_pts=0.0,
-            foul_trouble_pts=0.0,
-            live_signal="Final — Home Win" if home_won else "Final — Away Win",
-            model_tag="live_48m_brownian_v1",
+        return _attach_regression_alert(
+            LiveProbOutput(
+                win_prob_home=p_home,
+                win_prob_away=1.0 - p_home,
+                brownian_win_prob=p_home,
+                expected_final_margin=float(req.score_diff_home),
+                sigma_remaining=0.0,
+                tau=0.0,
+                seconds_remaining=0.0,
+                shooting_regression_pts=0.0,
+                repeatable_edge_pts=0.0,
+                foul_trouble_pts=0.0,
+                live_signal="Final — Home Win" if home_won else "Final — Away Win",
+                model_tag="live_48m_brownian_v1",
+            ),
+            req,
+            home_abbr=home_abbr,
+            away_abbr=away_abbr,
         )
 
     # Effective remaining fraction: if tied at 0.0s, model upcoming 5-min OT period
@@ -161,19 +186,24 @@ def calculate_live_win_prob(req: LiveCalculateRequest) -> LiveProbOutput:
     else:
         live_signal = "On-Prior"
 
-    return LiveProbOutput(
-        win_prob_home=win_prob_home,
-        win_prob_away=win_prob_away,
-        brownian_win_prob=brownian_win_prob,
-        expected_final_margin=expected_final_margin,
-        sigma_remaining=sigma_remaining,
-        tau=tau,
-        seconds_remaining=seconds_remaining,
-        shooting_regression_pts=shooting_regression_pts,
-        repeatable_edge_pts=repeatable_edge_pts,
-        foul_trouble_pts=foul_trouble_pts,
-        live_signal=live_signal,
-        model_tag="live_48m_brownian_v1",
+    return _attach_regression_alert(
+        LiveProbOutput(
+            win_prob_home=win_prob_home,
+            win_prob_away=win_prob_away,
+            brownian_win_prob=brownian_win_prob,
+            expected_final_margin=expected_final_margin,
+            sigma_remaining=sigma_remaining,
+            tau=tau,
+            seconds_remaining=seconds_remaining,
+            shooting_regression_pts=shooting_regression_pts,
+            repeatable_edge_pts=repeatable_edge_pts,
+            foul_trouble_pts=foul_trouble_pts,
+            live_signal=live_signal,
+            model_tag="live_48m_brownian_v1",
+        ),
+        req,
+        home_abbr=home_abbr,
+        away_abbr=away_abbr,
     )
 
 
@@ -304,6 +334,9 @@ class LivePollerService:
             if pct_v >= 0.0:
                 fg3_pct = pct_v / 100.0 if pct_v > 1.0 else pct_v
 
+        _, fga = _parse_made_att(
+            stats_map.get("fieldgoalsmade-fieldgoalsattempted") or stats_map.get("fg")
+        )
         _, fta = _parse_made_att(
             stats_map.get("freethrowsmade-freethrowsattempted") or stats_map.get("ft")
         )
@@ -311,6 +344,7 @@ class LivePollerService:
             "fg3m": float(fg3m),
             "fg3a": float(fg3a),
             "fg3_pct": fg3_pct if fg3_pct is not None else -1.0,
+            "fga": float(fga),
             "orb": _safe_float(stats_map.get("offensiverebounds"), 0.0),
             "tov": _safe_float(stats_map.get("turnovers"), 0.0),
             "fta": float(fta),
@@ -387,10 +421,16 @@ class LivePollerService:
             live_orb_diff=h_stats["orb"] - a_stats["orb"],
             live_tov_diff=h_stats["tov"] - a_stats["tov"],
             live_fta_diff=h_stats["fta"] - a_stats["fta"],
+            live_fga_home=int(h_stats.get("fga", 0.0)),
+            live_fga_away=int(a_stats.get("fga", 0.0)),
             home_foul_trouble_par=home_foul_par,
             away_foul_trouble_par=away_foul_par,
+            home_abbr=str(h_prof["abbr"]),
+            away_abbr=str(a_prof["abbr"]),
         )
-        live_out = calculate_live_win_prob(live_req)
+        live_out = calculate_live_win_prob(
+            live_req, home_abbr=str(h_prof["abbr"]), away_abbr=str(a_prof["abbr"])
+        )
 
         def _record_str(c: Dict[str, Any], prof: Dict[str, Any]) -> str:
             recs = c.get("records") or []
@@ -468,7 +508,11 @@ class LivePollerService:
                     period=1,
                     seconds_left_in_period=_QUARTER_SECONDS,
                     pace_sum=float(hp["pace"]) + float(ap["pace"]),
-                )
+                    home_abbr=str(hp["abbr"]),
+                    away_abbr=str(ap["abbr"]),
+                ),
+                home_abbr=str(hp["abbr"]),
+                away_abbr=str(ap["abbr"]),
             )
             rows.append(
                 LiveGameRow(
@@ -596,6 +640,8 @@ class LivePollerService:
 
         # Recompute live probability with extracted player foul-trouble PAR if non-zero
         if (foul_par["home"] > 0.0 or foul_par["away"] > 0.0) and base_row.state == "in":
+            h_ab = str(base_row.home.get("abbr") or "HOME")
+            a_ab = str(base_row.away.get("abbr") or "AWAY")
             updated_live = calculate_live_win_prob(
                 LiveCalculateRequest(
                     pregame_spread_home=base_row.pregame_spread_home,
@@ -604,9 +650,20 @@ class LivePollerService:
                     seconds_left_in_period=_parse_clock_seconds(
                         base_row.display_clock, base_row.period, base_row.state
                     ),
+                    live_3p_pct_home=base_row.home.get("fg3_pct"),  # type: ignore[arg-type]
+                    live_3pa_home=int(base_row.home.get("fg3a") or 0),
+                    live_3p_pct_away=base_row.away.get("fg3_pct"),  # type: ignore[arg-type]
+                    live_3pa_away=int(base_row.away.get("fg3a") or 0),
+                    live_orb_diff=float(base_row.home.get("orb") or 0) - float(base_row.away.get("orb") or 0),
+                    live_tov_diff=float(base_row.home.get("tov") or 0) - float(base_row.away.get("tov") or 0),
+                    live_fta_diff=float(base_row.home.get("fta") or 0) - float(base_row.away.get("fta") or 0),
                     home_foul_trouble_par=foul_par["home"],
                     away_foul_trouble_par=foul_par["away"],
-                )
+                    home_abbr=h_ab,
+                    away_abbr=a_ab,
+                ),
+                home_abbr=h_ab,
+                away_abbr=a_ab,
             )
             base_row = base_row.model_copy(update={"live": updated_live})
 

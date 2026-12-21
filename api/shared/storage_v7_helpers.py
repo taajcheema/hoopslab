@@ -6,6 +6,131 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from api.shared.contracts import ModelArtifact
+from api.shared.storage_v6_helpers import MODEL_VERSION_MAP as _V6_MODEL_VERSION_MAP
+
+MODEL_VERSION_MAP_V8: Dict[str, Dict[str, str]] = {
+    "regseason": {
+        "v8": "regseason_v8.json",
+        "regseason_v8": "regseason_v8.json",
+        "nba_regseason_v8": "regseason_v8.json",
+        "v8_market": "regseason_v8_market.json",
+        "regseason_v8_market": "regseason_v8_market.json",
+        "nba_regseason_v8_market": "regseason_v8_market.json",
+        **_V6_MODEL_VERSION_MAP["regseason"],
+    },
+    "playoffs": dict(_V6_MODEL_VERSION_MAP["playoffs"]),
+    "live_48m": dict(_V6_MODEL_VERSION_MAP["live_48m"]),
+    "first_half": {
+        "v1": "first_half_v1.json",
+        "first_half_v1": "first_half_v1.json",
+        "nba_first_half_v1": "first_half_v1.json",
+        "1h": "first_half_v1.json",
+    },
+    "first_quarter": {
+        "v1": "first_quarter_v1.json",
+        "first_quarter_v1": "first_quarter_v1.json",
+        "nba_first_quarter_v1": "first_quarter_v1.json",
+        "1q": "first_quarter_v1.json",
+    },
+}
+
+DEFAULT_MODEL_FALLBACKS_V8: Dict[str, tuple[str, ...]] = {
+    "regseason": ("regseason_v8.json", "regseason_v7.json", "regseason_v6.json", "regseason_v2.json", "regseason_v1.json"),
+    "playoffs": ("playoffs_v4.json", "playoffs_v3.json", "playoffs_v2.json", "playoffs_v1.json"),
+    "live_48m": ("live_48m_v3.json", "live_48m_v2.json", "live_48m_v1.json"),
+    "first_half": ("first_half_v1.json",),
+    "first_quarter": ("first_quarter_v1.json",),
+}
+
+
+def resolve_artifact_candidates_v8(
+    kind: str,
+    version: Optional[str],
+    manifest: Mapping[str, Any],
+) -> List[str]:
+    """Return ordered candidate filenames for regseason/playoffs/live_48m/first_half/first_quarter."""
+    candidates: List[str] = []
+    if version:
+        v_clean = str(version).strip().lower().split(":", 1)[0]
+        mapped = MODEL_VERSION_MAP_V8.get(kind, {}).get(v_clean)
+        if mapped:
+            candidates.append(mapped)
+        elif v_clean.endswith(".json"):
+            candidates.append(v_clean)
+    else:
+        models_block = manifest.get("models") if isinstance(manifest.get("models"), Mapping) else {}
+        cand = models_block.get(kind)
+        rel = (
+            (cand.get("path") or cand.get("file"))
+            if isinstance(cand, Mapping)
+            else (cand if isinstance(cand, str) else None)
+        )
+        if rel:
+            candidates.append(str(rel))
+    for fb in DEFAULT_MODEL_FALLBACKS_V8.get(kind, ()):
+        if fb not in candidates:
+            candidates.append(fb)
+    return candidates
+
+
+def extract_v8_team_fields(
+    loc: Mapping[str, Any],
+    *,
+    adj_drtg: float,
+    adj_net: float,
+    gp_val: int,
+    tz_offset: float,
+) -> Dict[str, Any]:
+    """Extract v8a seeding, v8b trade-turnover, v8c travel/starters & 1H/1Q team scalars."""
+    def _f(key: str, default: float) -> float:
+        val = loc.get(key)
+        if val is None:
+            return default
+        try:
+            return float(val)
+        except (TypeError, ValueError):
+            return default
+
+    csl = _f("clinched_seed_lock", 0.0)
+    urg = _f("playin_cutline_urgency", 0.0)
+    default_churn_drtg = _f("adj_zreg_drtg", adj_drtg - 114.0)
+    default_start5 = _f("darko_240_net", adj_net)
+    games_rem_raw = loc.get("games_rem")
+    games_rem = int(games_rem_raw) if games_rem_raw is not None else max(0, 82 - int(gp_val))
+
+    return {
+        # v8a Seeding Leverage
+        "clinched_seed_lock": csl,
+        "playin_cutline_urgency": urg,
+        "no_stakes_inv": _f("no_stakes_inv", 0.0),
+        "net_pit": _f("net_pit", adj_net),
+        "motivation_net": _f("motivation_net", urg - 1.5 * csl),
+        "games_rem": games_rem,
+        "playoff_elim_asym": _f("playoff_elim_asym", 0.0),
+        "math_tier_lock_f3": _f("math_tier_lock_f3", 0.0),
+        "late_rest_mode": _f("late_rest_mode", 0.0),
+        # v8b Trade Turnover & Roster Churn
+        "churn_adj_drtg": _f("churn_adj_drtg", default_churn_drtg),
+        "departed_darko_70d": _f("departed_darko_70d", 0.0),
+        "roster_churn_l1": _f("roster_churn_l1", 0.0),
+        "trade_churn_l1": _f("trade_churn_l1", 0.0),
+        # v8c Travel/Body-TZ, Schedule Congestion & Starters
+        "body_tz": _f("body_tz", tz_offset),
+        "home_tz": _f("home_tz", tz_offset),
+        "is_3in4": bool(loc.get("is_3in4", False)),
+        "is_4in6": bool(loc.get("is_4in6", False)),
+        "darko_start5_net": _f("darko_start5_net", default_start5),
+        # 1H & 1Q Period Splits
+        "adj_1h_net": _f("adj_1h_net", adj_net),
+        "adj_1h_3reg_net": _f("adj_1h_3reg_net", adj_net),
+        "adj_1q_net": _f("adj_1q_net", adj_net),
+        "adj_1q_3reg_net": _f("adj_1q_3reg_net", adj_net),
+        "first_half_minus_full_3reg_net": _f("first_half_minus_full_3reg_net", 0.0),
+        "first_qtr_minus_full_net": _f("first_qtr_minus_full_net", 0.0),
+        "first_qtr_minus_full_3reg_net": _f("first_qtr_minus_full_3reg_net", 0.0),
+        "margin_vol_1h": _f("margin_vol_1h", 10.94),
+        "margin_vol_1q": _f("margin_vol_1q", 8.26),
+    }
 
 DEFAULT_FF_LEAGUE_BASELINES: Dict[str, float] = {
     "lg_ortg": 113.5,
@@ -337,8 +462,8 @@ def load_live_pretip_scorecard_extras(
                     if not isinstance(g, dict):
                         continue
                     preds = g.get("predictions") or {}
-                    p7 = preds.get("v7") or preds.get("v6") or {}
-                    p7m = preds.get("v7_market") or preds.get("v6_market") or {}
+                    p_main = preds.get("v8") or preds.get("v7") or preds.get("v6") or {}
+                    p_mkt = preds.get("v8_market") or preds.get("v7_market") or preds.get("v6_market") or {}
                     dk = g.get("draftkings") or {}
                     kal = g.get("kalshi") or {}
                     compact_games.append({
@@ -354,10 +479,11 @@ def load_live_pretip_scorecard_extras(
                         "dk_open_spread": dk.get("open_spread_home") if dk.get("available") else None,
                         "dk_close_spread": dk.get("close_spread_home") if dk.get("available") else None,
                         "kalshi_pretip_prob": kal.get("pretip_home_prob") if kal.get("available") else None,
-                        "v7_prob_home": p7.get("win_prob_home"),
-                        "v7_spread_home": p7.get("fair_spread_home"),
-                        "v7_sigma_margin": p7.get("sigma_margin"),
-                        "v7_market_prob_home": p7m.get("win_prob_home") if isinstance(p7m, dict) else None,
+                        "v8_prob_home": (preds.get("v8") or {}).get("win_prob_home"),
+                        "v7_prob_home": p_main.get("win_prob_home"),
+                        "v7_spread_home": p_main.get("fair_spread_home"),
+                        "v7_sigma_margin": p_main.get("sigma_margin"),
+                        "v7_market_prob_home": p_mkt.get("win_prob_home") if isinstance(p_mkt, dict) else None,
                         "decision_tier": preds.get("decision_tier"),
                     })
                 latest_slate = {
@@ -397,7 +523,9 @@ def build_fallback_scorecard(
             delta_ll_vs_bench=(round(float(m["delta_ll_vs_bench"]), 4) if m.get("delta_ll_vs_bench") is not None else None),
         )
 
-    reg_m = _row(reg_art, "regseason_v7", "HoopsLab RegSeason v7", "holdout_2026")
+    rs_fam = artifact_model_family(reg_art).replace("nba_", "") if reg_art else "regseason_v8"
+    rs_lbl = "HoopsLab RegSeason v8" if rs_fam == "regseason_v8" else "HoopsLab RegSeason v7"
+    reg_m = _row(reg_art, rs_fam, rs_lbl, "holdout_2026")
     reg_rows = [reg_m] if reg_m else [
         ScorecardRow(
             key="regseason_baseline", label="HoopsLab RegSeason Baseline (Awaiting Train)",

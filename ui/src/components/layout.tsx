@@ -39,7 +39,7 @@ export function Layout({ children }: { children: ReactNode }) {
               className="inline-flex items-baseline gap-1.5 text-[14px] font-semibold tracking-tight text-fg transition-opacity duration-150 hover:opacity-85"
             >
               <span>HoopsLab</span>
-              <span className="font-mono text-[11px] font-normal text-fg-muted">v7</span>
+              <span className="font-mono text-[11px] font-normal text-fg-muted">v8</span>
             </Link>
 
             {/* Text-only desktop navigation with straight border-b-2 */}
@@ -97,7 +97,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Quiet Desktop Footer */}
       <footer className="hidden border-t border-hairline bg-shell/60 py-3 md:block">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between px-6 font-mono text-[11px] text-fg-muted">
-          <span>HoopsLab v7 · Quantitative NBA Engine</span>
+          <span>HoopsLab v8 · Quantitative NBA Engine</span>
           <span>Pure-JSON Inference · Zero-Leakage Walk-Forward Validation</span>
         </div>
       </footer>

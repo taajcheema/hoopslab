@@ -23,6 +23,9 @@ export interface ArenaRegSeasonRow {
   oos27_mae?: number | null
   pooled_ll?: number | null
   pooled_acc?: number | null
+  pooled_correct?: number | null
+  pooled_total?: number | null
+  pooled_record?: string | null
   pooled_mae?: number | null
   pooled_rmse?: number | null
   margin_mae?: number | null
@@ -170,6 +173,14 @@ export interface ArenaBacktestModelSplit {
   } | null
 }
 
+export interface ArenaBacktestFlipPair {
+  n_flips: number
+  cand_wins: number
+  ref_wins: number
+  net_games: number
+  cand_win_pct: number
+}
+
 export interface ArenaBacktestFlipConsensus {
   n_games: number
   v7_vs_v6_flips?: {
@@ -194,6 +205,10 @@ export interface ArenaBacktestFlipConsensus {
     vegas_wins: number
     v7_win_pct: number
   } | null
+  v8_vs_v7_flips?: ArenaBacktestFlipPair | null
+  v8_market_vs_v7_market_flips?: ArenaBacktestFlipPair | null
+  v8_market_vs_vegas_flips?: ArenaBacktestFlipPair | null
+  v8_vs_vegas_flips?: ArenaBacktestFlipPair | null
 }
 
 export interface ArenaBacktestLeafSplit {
@@ -266,6 +281,33 @@ export interface ArenaBacktest20252027 {
   lal_den_dec19_audit?: ArenaLalDenAudit | null
 }
 
+export interface ArenaPeriodModelRow {
+  key?: string
+  segment?: string
+  label: string
+  is_benchmark?: boolean
+  cv_ll?: number | null
+  ho26_ll?: number | null
+  oos27_ll?: number | null
+  pooled_ll?: number | null
+  bench_pooled_ll?: number | null
+  delta_bps?: number | null
+  delta_bps_vs_scaled_v7?: number | null
+  delta_wins?: number | null
+  delta_wins_vs_scaled_v7?: number | null
+  wins_correct?: number | null
+  n_decided?: number | null
+  pooled_acc?: number | null
+  accuracy_pct?: number | null
+  margin_mae?: number | null
+  pooled_mae?: number | null
+  margin_rmse?: number | null
+  trust_80_acc?: number | null
+  trust_80_cov?: number | null
+  trust_80_n?: number | null
+  [key: string]: unknown
+}
+
 export interface ArenaResponse {
   as_of_date: string
   active_champions: {
@@ -273,6 +315,8 @@ export interface ArenaResponse {
     regseason_market?: string
     playoffs: string
     live_48m: string
+    first_half?: string
+    first_quarter?: string
   }
   available_versions: {
     regseason: ArenaVersionOption[]
@@ -290,5 +334,9 @@ export interface ArenaResponse {
     playoff_series: ArenaDecisionTierRow[]
   }
   backtest_2025_2027?: ArenaBacktest20252027 | null
+  period_models_ladder?: ArenaPeriodModelRow[] | Record<string, unknown> | null
+  live_regression_arb?: Record<string, unknown> | null
+  market_ev_pockets?: Record<string, unknown> | null
+  nonlinear_reject_audit?: Record<string, unknown> | null
   espn_bpi_top10: ArenaEspnBpiRow[]
 }

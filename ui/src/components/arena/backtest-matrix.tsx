@@ -20,6 +20,8 @@ type BacktestSplitKey =
 type LeafTrackKey = 'pure_fundamental' | 'market_aware'
 
 const MODEL_ORDER = [
+  'v8_market',
+  'v8',
   'v7_market',
   'v7',
   'v6_market',
@@ -32,9 +34,14 @@ const MODEL_ORDER = [
   'vegas_closing',
 ]
 
-const MODEL_LABELS: Record<string, { label: string; isBench?: boolean; isV7?: boolean }> = {
-  v7_market: { label: 'HoopsLab v7 Market Hybrid', isV7: true },
-  v7: { label: 'HoopsLab v7 Frontier (Zero Odds)', isV7: true },
+const MODEL_LABELS: Record<
+  string,
+  { label: string; isBench?: boolean; isChampion?: boolean; tag?: string }
+> = {
+  v8_market: { label: 'HoopsLab v8 Shock Market', isChampion: true, tag: 'v8 mkt' },
+  v8: { label: 'HoopsLab v8 Frontier (39f, Zero Odds)', isChampion: true, tag: 'v8' },
+  v7_market: { label: 'HoopsLab v7 Market Hybrid' },
+  v7: { label: 'HoopsLab v7 Frontier (Zero Odds)' },
   v6_market: { label: 'HoopsLab v6 Market Hybrid' },
   v6: { label: 'HoopsLab v6 Frontier' },
   v5: { label: 'HoopsLab v5 Role Inj' },
@@ -172,7 +179,7 @@ export function BacktestMatrixSection({ backtest }: { backtest: ArenaBacktest202
                   key={key}
                   className={cn(
                     'transition-colors duration-150 hover:bg-hover',
-                    meta.isV7 && 'bg-accent-soft/25',
+                    meta.isChampion && 'bg-accent-soft/25',
                   )}
                 >
                   <td className="px-3.5 py-2">
@@ -185,9 +192,9 @@ export function BacktestMatrixSection({ backtest }: { backtest: ArenaBacktest202
                       >
                         {meta.label}
                       </span>
-                      {meta.isV7 && (
+                      {meta.isChampion && (
                         <span className="font-mono text-[10px] font-medium uppercase text-accent">
-                          v7
+                          {meta.tag ?? 'v8'}
                         </span>
                       )}
                       {meta.isBench && (
@@ -253,10 +260,93 @@ export function BacktestMatrixSection({ backtest }: { backtest: ArenaBacktest202
 
       {/* Flat Hairline-Divided Flips & Panel Consensus Strip */}
       {flipInfo && (
-        <div className="grid grid-cols-1 divide-y divide-hairline border-t border-hairline bg-elevated/30 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div
+          className={cn(
+            'grid grid-cols-1 divide-y divide-hairline border-t border-hairline bg-elevated/30 sm:grid-cols-2 sm:divide-x sm:divide-y-0',
+            flipInfo.v8_market_vs_vegas_flips ? 'lg:grid-cols-4' : 'sm:grid-cols-3',
+          )}
+        >
+          {flipInfo.v8_market_vs_vegas_flips && (
+            <div className="px-3.5 py-2.5">
+              <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">
+                v8 Shock Mkt vs Vegas
+              </div>
+              <div className="mt-0.5 tabular-mono text-[14px] font-semibold text-emerald-600 dark:text-emerald-400">
+                {flipInfo.v8_market_vs_vegas_flips.cand_win_pct.toFixed(1)}%
+                <span className="ml-1.5 text-[11px] font-normal text-fg-secondary">
+                  ({flipInfo.v8_market_vs_vegas_flips.cand_wins}–
+                  {flipInfo.v8_market_vs_vegas_flips.ref_wins})
+                </span>
+              </div>
+              <div className="mt-0.5 font-mono text-[10px] tabular-nums text-fg-muted">
+                {flipInfo.v8_market_vs_vegas_flips.n_flips} flips · Net{' '}
+                {fmtSigned(flipInfo.v8_market_vs_vegas_flips.net_games, 0)}g vs Vegas
+              </div>
+            </div>
+          )}
+
+          {flipInfo.v8_market_vs_v7_market_flips && (
+            <div className="px-3.5 py-2.5">
+              <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">
+                v8 Mkt vs v7 Mkt Flips
+              </div>
+              <div className="mt-0.5 tabular-mono text-[14px] font-semibold text-fg">
+                {flipInfo.v8_market_vs_v7_market_flips.cand_win_pct.toFixed(1)}%
+                <span className="ml-1.5 text-[11px] font-normal text-fg-secondary">
+                  ({flipInfo.v8_market_vs_v7_market_flips.cand_wins}–
+                  {flipInfo.v8_market_vs_v7_market_flips.ref_wins})
+                </span>
+              </div>
+              <div className="mt-0.5 font-mono text-[10px] tabular-nums text-fg-muted">
+                {flipInfo.v8_market_vs_v7_market_flips.n_flips} flips · Net{' '}
+                {fmtSigned(flipInfo.v8_market_vs_v7_market_flips.net_games, 0)}g
+              </div>
+            </div>
+          )}
+
+          {flipInfo.v8_vs_v7_flips ? (
+            <div className="px-3.5 py-2.5">
+              <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">
+                v8 Frontier vs v7 Flips
+              </div>
+              <div className="mt-0.5 tabular-mono text-[14px] font-semibold text-fg">
+                {flipInfo.v8_vs_v7_flips.n_flips} flips
+                <span className="ml-1.5 text-[11px] font-normal text-fg-secondary">
+                  (v8 {flipInfo.v8_vs_v7_flips.cand_wins}–{flipInfo.v8_vs_v7_flips.ref_wins} v7)
+                </span>
+              </div>
+              <div className="mt-0.5 font-mono text-[10px] tabular-nums text-fg-muted">
+                v8 flip win {flipInfo.v8_vs_v7_flips.cand_win_pct.toFixed(1)}% · Net{' '}
+                {fmtSigned(flipInfo.v8_vs_v7_flips.net_games, 0)}g
+              </div>
+            </div>
+          ) : (
+            <div className="px-3.5 py-2.5">
+              <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">
+                v7 vs v6 Head-to-Head Flips
+              </div>
+              {flipInfo.v7_vs_v6_flips ? (
+                <>
+                  <div className="mt-0.5 tabular-mono text-[14px] font-semibold text-fg">
+                    {flipInfo.v7_vs_v6_flips.n_flips} flips
+                    <span className="ml-1.5 text-[11px] font-normal text-fg-secondary">
+                      (v7 {flipInfo.v7_vs_v6_flips.v7_wins}–{flipInfo.v7_vs_v6_flips.v6_wins} v6)
+                    </span>
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10px] tabular-nums text-fg-muted">
+                    v7 flip win {flipInfo.v7_vs_v6_flips.v7_flip_win_pct.toFixed(1)}% · Net{' '}
+                    {fmtSigned(flipInfo.v7_vs_v6_flips.net_games_gained, 0)}g
+                  </div>
+                </>
+              ) : (
+                <div className="mt-0.5 font-mono text-[12px] text-fg-muted">—</div>
+              )}
+            </div>
+          )}
+
           <div className="px-3.5 py-2.5">
             <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">
-              Unanimous Consensus (v2–v7)
+              Unanimous Consensus
             </div>
             {flipInfo.panel_v2_to_v7_consensus ? (
               <>
@@ -271,51 +361,6 @@ export function BacktestMatrixSection({ backtest }: { backtest: ArenaBacktest202
                   {flipInfo.panel_v2_to_v7_consensus.unanimous_coverage_pct.toFixed(1)}% cov · Split
                   games {flipInfo.panel_v2_to_v7_consensus.split_v7_accuracy_pct.toFixed(1)}% (n=
                   {flipInfo.panel_v2_to_v7_consensus.split_n})
-                </div>
-              </>
-            ) : (
-              <div className="mt-0.5 font-mono text-[12px] text-fg-muted">—</div>
-            )}
-          </div>
-
-          <div className="px-3.5 py-2.5">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">
-              v7 vs v6 Head-to-Head Flips
-            </div>
-            {flipInfo.v7_vs_v6_flips ? (
-              <>
-                <div className="mt-0.5 tabular-mono text-[14px] font-semibold text-fg">
-                  {flipInfo.v7_vs_v6_flips.n_flips} flips
-                  <span className="ml-1.5 text-[11px] font-normal text-fg-secondary">
-                    (v7 {flipInfo.v7_vs_v6_flips.v7_wins}–{flipInfo.v7_vs_v6_flips.v6_wins} v6)
-                  </span>
-                </div>
-                <div className="mt-0.5 font-mono text-[10px] tabular-nums text-fg-muted">
-                  v7 flip win {flipInfo.v7_vs_v6_flips.v7_flip_win_pct.toFixed(1)}% · Net{' '}
-                  {fmtSigned(flipInfo.v7_vs_v6_flips.net_games_gained, 0)}g
-                </div>
-              </>
-            ) : (
-              <div className="mt-0.5 font-mono text-[12px] text-fg-muted">—</div>
-            )}
-          </div>
-
-          <div className="px-3.5 py-2.5">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">
-              v7 vs Vegas Side Disagreements
-            </div>
-            {flipInfo.v7_vs_vegas_divergence ? (
-              <>
-                <div className="mt-0.5 tabular-mono text-[14px] font-semibold text-fg">
-                  {flipInfo.v7_vs_vegas_divergence.v7_win_pct.toFixed(1)}%
-                  <span className="ml-1.5 text-[11px] font-normal text-fg-secondary">
-                    ({flipInfo.v7_vs_vegas_divergence.v7_wins}–
-                    {flipInfo.v7_vs_vegas_divergence.vegas_wins})
-                  </span>
-                </div>
-                <div className="mt-0.5 font-mono text-[10px] tabular-nums text-fg-muted">
-                  {flipInfo.v7_vs_vegas_divergence.side_disagreements_n} side disagreements across{' '}
-                  {flipInfo.n_games.toLocaleString()}g
                 </div>
               </>
             ) : (

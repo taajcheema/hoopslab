@@ -94,6 +94,11 @@ class SlateGameRow(BaseModel):
     steam: Optional[SteamSignal] = None
     model_version: str
     decision_tier: Optional[Dict[str, Any]] = None
+    first_half_prob_home: Optional[float] = None
+    first_half_margin_home: Optional[float] = None
+    first_half_tier: Optional[str] = None
+    first_quarter_prob_home: Optional[float] = None
+    first_quarter_margin_home: Optional[float] = None
 
 
 class SlateResponse(BaseModel):

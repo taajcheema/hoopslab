@@ -33,13 +33,17 @@ LOGS_DIR = REPO_ROOT / "data" / "logs"
 HILLCLIMB_DIR = REPO_ROOT / "hillclimb"
 
 ARTIFACT_CANDIDATES: Dict[str, Tuple[str, ...]] = {
-    "regseason": ("regseason_v7.json", "regseason_v6.json", "regseason_v2.json", "regseason_v1.json"),
-    "regseason_market": ("regseason_v7_market.json", "regseason_v6_market.json"),
+    "regseason": ("regseason_v8.json", "regseason_v7.json", "regseason_v6.json", "regseason_v2.json", "regseason_v1.json"),
+    "regseason_market": ("regseason_v8_market.json", "regseason_v7_market.json", "regseason_v6_market.json"),
     "playoffs": ("playoffs_v4.json", "playoffs_v3.json", "playoffs_v2.json", "playoffs_v1.json"),
     "live_48m": ("live_48m_v3.json", "live_48m_v2.json", "live_48m_v1.json"),
+    "first_half": ("first_half_v1.json",),
+    "first_quarter": ("first_quarter_v1.json",),
 }
 
 ALL_VERSION_FILES: Dict[str, str] = {
+    "regseason_v8": "regseason_v8.json",
+    "regseason_v8_market": "regseason_v8_market.json",
     "regseason_v7": "regseason_v7.json",
     "regseason_v7_market": "regseason_v7_market.json",
     "regseason_v6": "regseason_v6.json",
@@ -56,6 +60,8 @@ ALL_VERSION_FILES: Dict[str, str] = {
     "live_48m_v3": "live_48m_v3.json",
     "live_48m_v2": "live_48m_v2.json",
     "live_48m_v1": "live_48m_v1.json",
+    "first_half_v1": "first_half_v1.json",
+    "first_quarter_v1": "first_quarter_v1.json",
 }
 
 BASELINE_V1_MAP: Dict[str, str] = {
@@ -186,14 +192,19 @@ def _row_from_metric(
 
 
 def _build_regseason_rows_from_v7(
-    v7_res: Dict[str, Any], ks: Dict[str, Any], v1_metrics: Dict[str, Any], split_key: str
+    v7_res: Dict[str, Any], ks: Dict[str, Any], v1_metrics: Dict[str, Any], split_key: str,
+    v8_res: Optional[Dict[str, Any]] = None, v8_mkt_res: Optional[Dict[str, Any]] = None,
 ) -> List[ScorecardRow]:
+    v8_blk = ((v8_res or {}).get("locked_splits") or {}).get(split_key) or {}
+    v8m_blk = ((v8_mkt_res or {}).get("locked_splits") or {}).get(split_key) or {}
     v7_blk = (v7_res.get("locked_splits") or {}).get(split_key) or {}
     ks_blk = (ks.get("locked_model_splits") or {}).get(split_key) or {}
-    if not v7_blk and not ks_blk:
+    if not v8_blk and not v7_blk and not ks_blk:
         return []
     bench_ll = float((ks_blk.get("elo_baseline") or {}).get("log_loss", 0.0)) or None
     specs = [
+        ("regseason_v8_market", "HoopsLab RegSeason v8 Shock Market Hybrid", False, v8m_blk.get("v8_market_shock")),
+        ("regseason_v8", "HoopsLab RegSeason v8 Frontier (39f, Zero Odds)", False, v8_blk.get("regseason_v8")),
         ("regseason_v7_market", "HoopsLab RegSeason v7 Market Hybrid", False, v7_blk.get("regseason_v7_market")),
         ("regseason_v7", "HoopsLab RegSeason v7 Frontier (33f, Zero Odds)", False, v7_blk.get("regseason_v7")),
         ("regseason_v6_market", "HoopsLab RegSeason v6 Market Hybrid", False, v7_blk.get("regseason_v6_market") or ks_blk.get("regseason_v6_market")),
@@ -291,7 +302,9 @@ def build_arena_leaderboard() -> Dict[str, Any]:
 
 
 def build_scorecard(season: int = 2027) -> ScorecardResponse:
-    """Merge v7 + playoffs_v4 + live_48m_v3 OOT eval logs into forward_2027_scorecard.json."""
+    """Merge v8 + v7 + playoffs_v4 + live_48m_v3 OOT eval logs into forward_2027_scorecard.json."""
+    v8_res = _load_json(HILLCLIMB_DIR / "v8_stack_results.json")
+    v8_mkt_res = _load_json(HILLCLIMB_DIR / "v8_market_shock_results.json")
     v7_res = _load_json(HILLCLIMB_DIR / "v7_stack_results.json")
     v7d_res = _load_json(HILLCLIMB_DIR / "v7d_playoffs_live_results.json")
     ks = _load_json(HILLCLIMB_DIR / "v6_kitchen_sink_results.json")
@@ -304,8 +317,8 @@ def build_scorecard(season: int = 2027) -> ScorecardResponse:
     local_stats = _load_json(REPO_ROOT / "data" / "local_team_stats.json")
     as_of_date = str(local_stats.get("as_of_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))
 
-    reg_2026 = _build_regseason_rows_from_v7(v7_res, ks, v1_metrics, "holdout_2026")
-    fwd_2027 = _build_regseason_rows_from_v7(v7_res, ks, v1_metrics, "forward_2027")
+    reg_2026 = _build_regseason_rows_from_v7(v7_res, ks, v1_metrics, "holdout_2026", v8_res=v8_res, v8_mkt_res=v8_mkt_res)
+    fwd_2027 = _build_regseason_rows_from_v7(v7_res, ks, v1_metrics, "forward_2027", v8_res=v8_res, v8_mkt_res=v8_mkt_res)
     if not reg_2026 or not fwd_2027:
         sc_blocks = reg_eval.get("scorecard_rows") or {}
         reg_2026 = reg_2026 or [ScorecardRow.model_validate(r) for r in sc_blocks.get("regseason_holdout_2026", [])]
@@ -347,6 +360,12 @@ def build_scorecard(season: int = 2027) -> ScorecardResponse:
         and (MODELS_DIR / "playoffs_v4.json").is_file()
         and (MODELS_DIR / "live_48m_v3.json").is_file()
     )
+    has_v8 = (
+        (MODELS_DIR / "regseason_v8.json").is_file()
+        and (MODELS_DIR / "regseason_v8_market.json").is_file()
+        and (MODELS_DIR / "first_half_v1.json").is_file()
+        and (MODELS_DIR / "first_quarter_v1.json").is_file()
+    )
 
     scorecard = ScorecardResponse(
         status="ready",
@@ -363,6 +382,7 @@ def build_scorecard(season: int = 2027) -> ScorecardResponse:
             "v2_hillclimb_promoted": has_v2,
             "v6_frontier_promoted": has_v6,
             "v7_frontier_promoted": has_v7,
+            "v8_frontier_promoted": has_v8,
         },
         regseason_holdout_2026=reg_2026,
         playoffs_holdout_2026=po_2026_rows,

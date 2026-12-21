@@ -26,6 +26,7 @@ import {
 import { DecisionTierBadge, isHighConvictionTier } from '@/components/decision-tier-badge'
 
 type ConfFilter = 'All' | ConferenceType
+type SlateModelVersion = 'v8' | 'v8_market' | 'v7' | 'v6'
 type SortKey =
   | 'rank'
   | 'wins'
@@ -43,6 +44,7 @@ function pickPrimaryRow(rows?: ScorecardRow[]): ScorecardRow | undefined {
 export function HomePage() {
   const navigate = useNavigate()
   const [confFilter, setConfFilter] = useState<ConfFilter>('All')
+  const [slateVersion, setSlateVersion] = useState<SlateModelVersion>('v8')
   const [search, setSearch] = useState('')
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
@@ -53,8 +55,8 @@ export function HomePage() {
   })
 
   const slateQuery = useQuery({
-    queryKey: ['slate'],
-    queryFn: () => getSlate(),
+    queryKey: ['slate', slateVersion],
+    queryFn: () => getSlate(slateVersion),
     retry: false,
   })
 
@@ -137,7 +139,7 @@ export function HomePage() {
             <StatusDot tone="emerald" />
             <span>2026–27 LIVE</span>
             <span className="text-fg-muted">·</span>
-            <span>RegSeason v7 + Playoffs v4</span>
+            <span>RegSeason v8 + Playoffs v4</span>
             {rankingsQuery.data?.as_of_date && (
               <>
                 <span className="hidden text-fg-muted sm:inline">·</span>
@@ -220,7 +222,7 @@ export function HomePage() {
       {/* Tonight's Slate Strip (gracefully hides when off-day / no games) */}
       {slateGames.length > 0 && (
         <section className="overflow-hidden rounded-lg border border-hairline bg-surface surface-inset">
-          <div className="flex items-center justify-between gap-2 border-b border-hairline px-3.5 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3.5 py-2">
             <div className="flex items-center gap-2">
               <h2 className="text-[13px] font-semibold text-fg">Tonight&apos;s Slate</h2>
               <span className="font-mono text-[11px] tabular-nums text-fg-muted">
@@ -228,13 +230,26 @@ export function HomePage() {
                 {slateQuery.data?.as_of_date ? ` · ${slateQuery.data.as_of_date}` : ''}
               </span>
             </div>
-            <Link
-              to="/live"
-              className="inline-flex items-center gap-1 font-mono text-[11px] text-fg-secondary transition-colors duration-150 hover:text-fg"
-            >
-              <span>Live 48m</span>
-              <ArrowRight className="h-3 w-3" />
-            </Link>
+            <div className="flex items-center gap-2.5">
+              <SegmentedControl<SlateModelVersion>
+                value={slateVersion}
+                onChange={setSlateVersion}
+                size="xs"
+                options={[
+                  { value: 'v8', label: 'v8' },
+                  { value: 'v8_market', label: 'v8 Mkt' },
+                  { value: 'v7', label: 'v7' },
+                  { value: 'v6', label: 'v6' },
+                ]}
+              />
+              <Link
+                to="/live"
+                className="inline-flex items-center gap-1 font-mono text-[11px] text-fg-secondary transition-colors duration-150 hover:text-fg"
+              >
+                <span>Live 48m</span>
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-px bg-hairline sm:grid-cols-2 lg:grid-cols-3">
@@ -272,10 +287,35 @@ export function HomePage() {
                     .join(' | ')
                 : undefined
 
+              const fhProbHome = g.first_half_prob_home ?? g.first_half?.win_prob_home ?? null
+              const fhMarginHome = g.first_half_margin_home ?? g.first_half?.fair_margin_home ?? null
+              const fhTier = g.first_half_tier ?? g.first_half?.tier ?? null
+              const hasFirstHalf =
+                (typeof fhProbHome === 'number' && !Number.isNaN(fhProbHome)) ||
+                (typeof fhMarginHome === 'number' && !Number.isNaN(fhMarginHome))
+              const fhFavHome =
+                typeof fhProbHome === 'number'
+                  ? fhProbHome >= 0.5
+                  : typeof fhMarginHome === 'number'
+                    ? fhMarginHome >= 0
+                    : favoredHome
+              const fhPickAbbr = fhFavHome ? homeAbbr : awayAbbr
+              const fhPickProb =
+                typeof fhProbHome === 'number' ? (fhFavHome ? fhProbHome : 1 - fhProbHome) : null
+              const fhPickLine =
+                typeof fhMarginHome === 'number'
+                  ? Math.abs(fhMarginHome) < 0.05
+                    ? 'PK'
+                    : `-${Math.abs(fhMarginHome).toFixed(1)}`
+                  : null
+              const isFhTrust = typeof fhTier === 'string' && fhTier.toUpperCase().includes('TRUST')
+              const versionQs =
+                slateVersion !== 'v8' ? `&version=${encodeURIComponent(slateVersion)}` : ''
+
               return (
                 <Link
                   key={g.game_id ?? `${g.away_team}-${g.home_team}-${idx}`}
-                  to={`/predict?away=${encodeURIComponent(g.away_team)}&home=${encodeURIComponent(g.home_team)}`}
+                  to={`/predict?away=${encodeURIComponent(g.away_team)}&home=${encodeURIComponent(g.home_team)}${versionQs}`}
                   className="group flex flex-col justify-between gap-2 bg-surface px-3.5 py-2.5 transition-colors duration-150 hover:bg-hover"
                 >
                   {/* Top Row: Matchup + Conviction Tier / Pre-Tip Lock */}
@@ -344,9 +384,29 @@ export function HomePage() {
                     </span>
                   </div>
 
-                  {/* Bottom Row: DK Open->Close Move, Rest (1d vs B2B), Starters, Injuries */}
+                  {/* Bottom Row: 1H Pill, DK Open->Close Move, Rest (1d vs B2B), Starters, Injuries */}
                   <div className="flex items-center justify-between gap-2 border-t border-hairline/60 pt-1.5 font-mono text-[10px] tabular-nums text-fg-muted">
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                      {hasFirstHalf && (
+                        <span
+                          title={
+                            fhTier
+                              ? `1H Starter-Dominance projection (${fhTier})`
+                              : '1H Starter-Dominance projection'
+                          }
+                          className={cn(
+                            'inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[9.5px] font-medium',
+                            isFhTrust
+                              ? 'border-accent/35 bg-accent-soft text-accent'
+                              : 'border-hairline bg-elevated text-fg-secondary',
+                          )}
+                        >
+                          <span>1H</span>
+                          <span className="text-fg">{fhPickAbbr}</span>
+                          {fhPickProb !== null && <span>{fmtPct(fhPickProb, 0)}</span>}
+                          {fhPickLine && <span className="opacity-80">({fhPickLine})</span>}
+                        </span>
+                      )}
                       {dkMove && (
                         <span
                           className={cn(

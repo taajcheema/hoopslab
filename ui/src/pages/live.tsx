@@ -19,6 +19,10 @@ import {
   StatusDot,
 } from '@/components/ui'
 import { LiveGameCard } from '@/components/live-game-card'
+import {
+  LiveRegressionBadge,
+  isActiveRegressionAlert,
+} from '@/components/live-regression-badge'
 import type { WinProbSample } from '@/components/win-prob-sparkline'
 
 type GameFilter = 'all' | 'in' | 'pre' | 'post'
@@ -194,6 +198,10 @@ export function LivePage() {
         typeof g.away.foul_trouble_par === 'number' ? g.away.foul_trouble_par : 0,
       home_in_bonus: Boolean(g.home.in_bonus),
       away_in_bonus: Boolean(g.away.in_bonus),
+      live_fga_home: typeof g.home.fga === 'number' ? g.home.fga : 0,
+      live_fga_away: typeof g.away.fga === 'number' ? g.away.fga : 0,
+      home_abbr: typeof g.home.abbr === 'string' ? g.home.abbr : undefined,
+      away_abbr: typeof g.away.abbr === 'string' ? g.away.abbr : undefined,
     })
 
     const el = document.getElementById('live-48m-calculator')
@@ -534,6 +542,10 @@ export function LivePage() {
                     <span>Edge {fmtSigned((calc.win_prob_home - calc.brownian_win_prob) * 100, 1, 'pp')}</span>
                   </div>
                 </div>
+
+                {isActiveRegressionAlert(calc.regression_alert) && (
+                  <LiveRegressionBadge alert={calc.regression_alert} variant="panel" />
+                )}
 
                 <div className="divide-y divide-hairline rounded-md border border-hairline bg-surface font-mono text-[12px] tabular-nums">
                   <CalcMetricRow

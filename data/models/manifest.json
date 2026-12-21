@@ -1,26 +1,26 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-20T08:30:37.782418Z",
+  "generated_at": "2026-12-21T01:41:35.682372Z",
   "models": {
     "regseason": {
-      "path": "regseason_v7.json",
-      "kind": "nba_regseason_v6",
-      "model_family": "nba_regseason_v7",
-      "version": "7.0.0",
+      "path": "regseason_v8.json",
+      "kind": "nba_regseason_v7",
+      "model_family": "nba_regseason_v8",
+      "version": "8.0.0",
       "link": "logit",
-      "trained_at": "2026-12-20T08:03:48.627246Z",
-      "sha256": "57fa51f19cf25d710bac64dac8d0bf3c5b083331caa745918b8fabc774a8de2d",
-      "file_sha256": "307e2dd7f317fff6edd0ddd95a685ee709be952b28d61cae8936813f7180cbf3"
+      "trained_at": "2026-12-21T00:48:55.601025Z",
+      "sha256": "7454b1bf77a9c20cf39cf682a379f82a43c4186f26417a57e9a7b456c8be3d31",
+      "file_sha256": "6b91a0e078a99259a531f274a16cfefdcf1df6b5cada62dd2fadf028fec020f5"
     },
     "regseason_market": {
-      "path": "regseason_v7_market.json",
-      "kind": "nba_regseason_v6_market",
-      "model_family": "nba_regseason_v7_market",
-      "version": "7.0.0",
+      "path": "regseason_v8_market.json",
+      "kind": "nba_regseason_v7_market",
+      "model_family": "nba_regseason_v8_market",
+      "version": "8.0.0",
       "link": "logit",
-      "trained_at": "2026-12-20T08:03:48.635683Z",
-      "sha256": "4ba79a8a58ad50e6f4b10f958e349861b6221fc58fe674a26bee87bced5c9b7a",
-      "file_sha256": "0d53813e9b5878f32aad66d4b5e6a8bddc652beb293504ad99a551b1e37c6e0e"
+      "trained_at": "2026-12-21T01:11:40.835762Z",
+      "sha256": "44429b0dc66d582a1f7f094bd77f5a390be76106d9c22ea82369aaa24ce53956",
+      "file_sha256": "b7a9951baf5a1bc1749b08d649a136fc1f5a62d53e69f204a5e7d313f94087f5"
     },
     "playoffs": {
       "path": "playoffs_v4.json",
@@ -41,9 +41,49 @@
       "trained_at": "2026-12-20T04:26:39.748404Z",
       "sha256": "4ec6378b20f0e7b7148a09e0ea6acf667a53a1248bfc22ed3528161a20441acf",
       "file_sha256": "8a0411a5110a06973792fab7ae12cae098736e38cb8eb0bba9705d65765eb5fe"
+    },
+    "first_half": {
+      "path": "first_half_v1.json",
+      "kind": "nba_regseason_v7",
+      "model_family": "nba_first_half_v1",
+      "version": "1.0.0",
+      "link": "logit",
+      "trained_at": "2026-12-21T00:35:55.745690Z",
+      "sha256": "4bb9ce03d5acc3181b117417b5130cf454e8b6acbe8c66c91d8e80a58fb2e730",
+      "file_sha256": "196cc8bb258cc1be943e19a85e3c6fd983da4e762f05fcceb0e7774362299b6c"
+    },
+    "first_quarter": {
+      "path": "first_quarter_v1.json",
+      "kind": "nba_regseason_v7",
+      "model_family": "nba_first_quarter_v1",
+      "version": "1.0.0",
+      "link": "probit",
+      "trained_at": "2026-12-21T00:36:09.900257Z",
+      "sha256": "a9f108e127f7d3fa2185bc5674bbd9672dd7a0124e8f659e4f6c3327ad7275e3",
+      "file_sha256": "c907146ed5bc302d8c407e5aa07322e48afd6afc938ad5cdfb604f1f677e0e9b"
     }
   },
   "all_versions": {
+    "regseason_v8": {
+      "path": "regseason_v8.json",
+      "kind": "nba_regseason_v7",
+      "model_family": "nba_regseason_v8",
+      "version": "8.0.0",
+      "link": "logit",
+      "trained_at": "2026-12-21T00:48:55.601025Z",
+      "sha256": "7454b1bf77a9c20cf39cf682a379f82a43c4186f26417a57e9a7b456c8be3d31",
+      "file_sha256": "6b91a0e078a99259a531f274a16cfefdcf1df6b5cada62dd2fadf028fec020f5"
+    },
+    "regseason_v8_market": {
+      "path": "regseason_v8_market.json",
+      "kind": "nba_regseason_v7_market",
+      "model_family": "nba_regseason_v8_market",
+      "version": "8.0.0",
+      "link": "logit",
+      "trained_at": "2026-12-21T01:11:40.835762Z",
+      "sha256": "44429b0dc66d582a1f7f094bd77f5a390be76106d9c22ea82369aaa24ce53956",
+      "file_sha256": "b7a9951baf5a1bc1749b08d649a136fc1f5a62d53e69f204a5e7d313f94087f5"
+    },
     "regseason_v7": {
       "path": "regseason_v7.json",
       "kind": "nba_regseason_v6",
@@ -203,6 +243,26 @@
       "trained_at": "2026-12-20T01:45:23.607307Z",
       "sha256": "4634e070d0a253cb6c694ccae234706b267b2c9a0ecd5c77b431aade61d9256d",
       "file_sha256": "69fbbad6f10f2b27e5d24a91968d9a8656df886a562fa32958f36c794301082a"
+    },
+    "first_half_v1": {
+      "path": "first_half_v1.json",
+      "kind": "nba_regseason_v7",
+      "model_family": "nba_first_half_v1",
+      "version": "1.0.0",
+      "link": "logit",
+      "trained_at": "2026-12-21T00:35:55.745690Z",
+      "sha256": "4bb9ce03d5acc3181b117417b5130cf454e8b6acbe8c66c91d8e80a58fb2e730",
+      "file_sha256": "196cc8bb258cc1be943e19a85e3c6fd983da4e762f05fcceb0e7774362299b6c"
+    },
+    "first_quarter_v1": {
+      "path": "first_quarter_v1.json",
+      "kind": "nba_regseason_v7",
+      "model_family": "nba_first_quarter_v1",
+      "version": "1.0.0",
+      "link": "probit",
+      "trained_at": "2026-12-21T00:36:09.900257Z",
+      "sha256": "a9f108e127f7d3fa2185bc5674bbd9672dd7a0124e8f659e4f6c3327ad7275e3",
+      "file_sha256": "c907146ed5bc302d8c407e5aa07322e48afd6afc938ad5cdfb604f1f677e0e9b"
     }
   },
   "baseline_v1": {

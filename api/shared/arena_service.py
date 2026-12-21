@@ -1,4 +1,4 @@
-"""HoopsLab Model Arena service — v1..v7 ladders, Playoffs v4, DT v2 (ULTRA_90), 2025-2027 Backtest Matrix & BPI."""
+"""HoopsLab Model Arena service — v1..v8 ladders, Shock Market, 1H/1Q, Live Arb, EV Pockets & Nonlinear Audit."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from api.shared.inference_v8_helpers import build_v8_arena_sections
 from api.shared.storage import LocalStorageService, get_storage
 from api.shared.storage_v7_helpers import artifact_model_family
 
@@ -72,8 +73,13 @@ def _weighted_pooled(
 def _compact_split(blk: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     if not isinstance(blk, dict) or blk.get("log_loss") is None:
         return None
+    corr = _opt_int(blk.get("correct") if blk.get("correct") is not None else blk.get("games_correct"))
+    tot = _opt_int(blk.get("total") if blk.get("total") is not None else (blk.get("games_total") or blk.get("n_games")))
     return {
-        "n_games": _opt_int(blk.get("n_games") or blk.get("total")),
+        "n_games": tot,
+        "correct": corr,
+        "total": tot,
+        "record": f"{corr}/{tot}" if (corr is not None and tot is not None) else None,
         "log_loss": _opt_round(blk.get("log_loss"), 4),
         "accuracy_pct": _opt_round(blk.get("accuracy_pct"), 2),
         "margin_mae": _opt_round(blk.get("margin_mae"), 3),
@@ -83,7 +89,9 @@ def _compact_split(blk: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
 
 def _available_versions(storage: LocalStorageService) -> Dict[str, List[Dict[str, Any]]]:
     rs_specs = [
-        ("v7", "v7 Frontier (33f)", "regseason_v7.json", True, "33f DARKO 240m + Non-GT Four-Factors + Heteroscedastic σ_i"),
+        ("v8", "v8 Frontier (39f)", "regseason_v8.json", True, "39f Pure Fundamental (Seeding Leverage + Cosine Turnover DRtg + W->E Jetlag + σ_i)"),
+        ("v8_market", "v8 Shock Market", "regseason_v8_market.json", False, "Shock + April/Oct-Nov + PAR-gated blend (-30.2 bps vs Vegas, 6/6 Games Correct)"),
+        ("v7", "v7 Frontier (33f)", "regseason_v7.json", False, "33f DARKO 240m + Non-GT Four-Factors + Heteroscedastic σ_i"),
         ("v7_market", "v7 Market Hybrid", "regseason_v7_market.json", False, "GP-gated convex logit blend of v7 + live market + σ_i"),
         ("v6", "v6 Frontier (32f)", "regseason_v6.json", False, "32f Ridge+Huber Simplex (xEFG + Stint-RAPM + Role Inj + NatTV)"),
         ("v6_market", "v6 Market Hybrid", "regseason_v6_market.json", False, "GP-gated convex logit blend of v6 + live Kalshi market"),
@@ -100,7 +108,7 @@ def _available_versions(storage: LocalStorageService) -> Dict[str, List[Dict[str
         ("playoffs_v1", "Playoffs v1 (14f)", "playoffs_v1.json", False, "Initial playoff win-probability baseline"),
     ]
     live_specs = [
-        ("live_48m_v3", "Live 48m v3 (14p)", "live_48m_v3.json", True, "PowOU + Live 5-Man BPM + Spatial xEFG + 4m Clutch Run (v4 held on 2026 tail gate)"),
+        ("live_48m_v3", "Live 48m v3 (14p)", "live_48m_v3.json", True, "PowOU + Live 5-Man BPM + Spatial xEFG + 4m Clutch Run + REGRESSION_BUY Alerts"),
         ("live_48m_v2", "Live 48m v2 (11p)", "live_48m_v2.json", False, "Power-Law OU + Possession & Foul Telemetry"),
         ("live_48m_v1", "Live 48m v1 (9f)", "live_48m_v1.json", False, "Initial Brownian + 3PT Regression baseline"),
     ]
@@ -123,22 +131,33 @@ def _available_versions(storage: LocalStorageService) -> Dict[str, List[Dict[str
 
 def _active_champions(storage: LocalStorageService) -> Dict[str, str]:
     rs = storage.load_model_artifact("regseason")
-    rs_mkt = storage.load_model_artifact("regseason", version="v7_market") or storage.load_model_artifact("regseason", version="v6_market")
+    rs_mkt = (
+        storage.load_model_artifact("regseason", version="v8_market")
+        or storage.load_model_artifact("regseason", version="v7_market")
+        or storage.load_model_artifact("regseason", version="v6_market")
+    )
     po = storage.load_model_artifact("playoffs")
     lv = storage.load_model_artifact("live_48m")
+    fh = storage.load_model_artifact("first_half")
+    fq = storage.load_model_artifact("first_quarter")
     return {
-        "regseason": (artifact_model_family(rs).replace("nba_", "") if rs else "regseason_v7"),
-        "regseason_market": (artifact_model_family(rs_mkt).replace("nba_", "") if rs_mkt else "regseason_v7_market"),
+        "regseason": (artifact_model_family(rs).replace("nba_", "") if rs else "regseason_v8"),
+        "regseason_market": (artifact_model_family(rs_mkt).replace("nba_", "") if rs_mkt else "regseason_v8_market"),
         "playoffs": (artifact_model_family(po).replace("nba_", "") if po else "playoffs_v4"),
         "live_48m": (artifact_model_family(lv).replace("nba_", "") if lv else "live_48m_v3"),
+        "first_half": (artifact_model_family(fh).replace("nba_", "") if fh else "first_half_v1"),
+        "first_quarter": (artifact_model_family(fq).replace("nba_", "") if fq else "first_quarter_v1"),
     }
 
 
 def _build_regseason_ladder(
-    models_dir: Path, ks: Dict[str, Any], v7_res: Dict[str, Any], bt_mat: Dict[str, Any]
+    models_dir: Path, ks: Dict[str, Any], v7_res: Dict[str, Any], bt_mat: Dict[str, Any],
+    v8_res: Dict[str, Any], v8_mkt_res: Dict[str, Any],
 ) -> List[Dict[str, Any]]:
     ks_splits = ks.get("locked_model_splits") or {}
     v7_splits = v7_res.get("locked_splits") or {}
+    v8_splits = v8_res.get("locked_splits") or {}
+    v8m_splits = v8_mkt_res.get("locked_splits") or {}
     bt_splits = bt_mat.get("splits") or {}
     v6_metrics = _read_json(models_dir / "regseason_v6.json").get("metrics") or {}
     v1_bt_cv = (bt_splits.get("cv_2021_2025") or {}).get("v1") or {}
@@ -149,12 +168,15 @@ def _build_regseason_ladder(
     )
 
     def _pick(
-        bt_key: Optional[str], v7_key: Optional[str], ks_key: Optional[str], art_m: Dict[str, Any],
-        bt_sp: str, std_sp: str
+        bt_key: Optional[str], v8m_key: Optional[str], v8_key: Optional[str],
+        v7_key: Optional[str], ks_key: Optional[str], art_m: Dict[str, Any],
+        bt_sp: str, std_sp: str,
     ) -> Dict[str, Any]:
         for src in (
-            (v7_splits.get(std_sp) or {}).get(v7_key) if v7_key else None,
+            (v8m_splits.get(std_sp) or {}).get(v8m_key) if v8m_key else None,
+            (v8_splits.get(std_sp) or {}).get(v8_key) if v8_key else None,
             (bt_splits.get(bt_sp) or {}).get(bt_key) if bt_key else None,
+            (v7_splits.get(std_sp) or {}).get(v7_key) if v7_key else None,
             (ks_splits.get(std_sp) or {}).get(ks_key) if ks_key else None,
             art_m.get(std_sp),
         ):
@@ -162,16 +184,22 @@ def _build_regseason_ladder(
                 return src
         return {}
 
+    def _corr_tot(blk: Dict[str, Any]) -> Tuple[Optional[int], Optional[int]]:
+        c = _opt_int(blk.get("correct") if blk.get("correct") is not None else blk.get("games_correct"))
+        t = _opt_int(blk.get("total") if blk.get("total") is not None else (blk.get("games_total") or blk.get("n_games")))
+        return c, t
+
     def _build_row(
         key: str, label: str, *, is_benchmark: bool, fname: Optional[str] = None,
-        bt_key: Optional[str] = None, v7_key: Optional[str] = None, ks_key: Optional[str] = None
+        bt_key: Optional[str] = None, v8m_key: Optional[str] = None, v8_key: Optional[str] = None,
+        v7_key: Optional[str] = None, ks_key: Optional[str] = None,
     ) -> Dict[str, Any]:
         art_m = (_read_json(models_dir / fname).get("metrics") or {}) if fname else {}
-        cv = _pick(bt_key, v7_key, ks_key, art_m, "cv_2021_2025", "cv_2021_2025")
-        val25 = _pick(bt_key, v7_key, ks_key, art_m, "season_2025", "val_2025")
-        ho26 = _pick(bt_key, v7_key, ks_key, art_m, "season_2026", "holdout_2026")
-        oos27 = _pick(bt_key, v7_key, ks_key, art_m, "season_2027", "forward_2027")
-        pooled = _pick(bt_key, v7_key, ks_key, art_m, "pooled_2021_2027", "pooled_2021_2027")
+        cv = _pick(bt_key, v8m_key, v8_key, v7_key, ks_key, art_m, "cv_2021_2025", "cv_2021_2025")
+        val25 = _pick(bt_key, v8m_key, v8_key, v7_key, ks_key, art_m, "season_2025", "val_2025")
+        ho26 = _pick(bt_key, v8m_key, v8_key, v7_key, ks_key, art_m, "season_2026", "holdout_2026")
+        oos27 = _pick(bt_key, v8m_key, v8_key, v7_key, ks_key, art_m, "season_2027", "forward_2027")
+        pooled = _pick(bt_key, v8m_key, v8_key, v7_key, ks_key, art_m, "pooled_2021_2027", "pooled_2021_2027")
 
         cv_ll = _opt_round(cv.get("log_loss"), 4)
         if key == "v1" and cv_ll is None:
@@ -187,10 +215,12 @@ def _build_regseason_ladder(
                 pooled_acc = p_acc
 
         delta_v1 = None if key == "v1" else (_opt_round(cv_ll - v1_cv_ll, 4) if cv_ll is not None else None)
-        pooled_mae = _opt_round(pooled.get("margin_mae"), 3)
-        pooled_rmse = _opt_round(pooled.get("margin_rmse"), 3)
-        cv_mae = _opt_round(cv.get("margin_mae"), 3)
-        cv_rmse = _opt_round(cv.get("margin_rmse"), 3)
+        pooled_mae, pooled_rmse = _opt_round(pooled.get("margin_mae"), 3), _opt_round(pooled.get("margin_rmse"), 3)
+        cv_mae, cv_rmse = _opt_round(cv.get("margin_mae"), 3), _opt_round(cv.get("margin_rmse"), 3)
+        pl_corr, pl_tot = _corr_tot(pooled)
+        cv_corr, cv_tot = _corr_tot(cv)
+        ho_corr, ho_tot = _corr_tot(ho26)
+        o27_corr, o27_tot = _corr_tot(oos27)
         return {
             "key": key,
             "label": label,
@@ -200,6 +230,8 @@ def _build_regseason_ladder(
             "cv_auc": _opt_round(cv.get("roc_auc"), 4),
             "cv_mae": cv_mae,
             "cv_rmse": cv_rmse,
+            "cv_correct": cv_corr,
+            "cv_total": cv_tot,
             "val25_ll": _opt_round(val25.get("log_loss"), 4),
             "val25_acc": _opt_round(val25.get("accuracy_pct"), 2),
             "val25_mae": _opt_round(val25.get("margin_mae"), 3),
@@ -208,14 +240,23 @@ def _build_regseason_ladder(
             "ho26_acc": _opt_round(ho26.get("accuracy_pct"), 2),
             "ho26_mae": _opt_round(ho26.get("margin_mae"), 3),
             "ho26_rmse": _opt_round(ho26.get("margin_rmse"), 3),
+            "ho26_correct": ho_corr,
+            "ho26_total": ho_tot,
             "oos27_ll": _opt_round(oos27.get("log_loss"), 4),
             "oos27_acc": _opt_round(oos27.get("accuracy_pct"), 2),
             "oos27_mae": _opt_round(oos27.get("margin_mae"), 3),
             "oos27_rmse": _opt_round(oos27.get("margin_rmse"), 3),
+            "oos27_correct": o27_corr,
+            "oos27_total": o27_tot,
             "pooled_ll": pooled_ll,
             "pooled_acc": pooled_acc,
             "pooled_mae": pooled_mae,
             "pooled_rmse": pooled_rmse,
+            "pooled_correct": pl_corr,
+            "pooled_total": pl_tot,
+            "pooled_record": f"{pl_corr}/{pl_tot}" if (pl_corr is not None and pl_tot is not None) else None,
+            "games_correct": pl_corr,
+            "games_total": pl_tot,
             "margin_mae": pooled_mae if pooled_mae is not None else cv_mae,
             "margin_rmse": pooled_rmse if pooled_rmse is not None else cv_rmse,
             "delta_vs_v1": delta_v1,
@@ -227,6 +268,8 @@ def _build_regseason_ladder(
         }
 
     return [
+        _build_row("v8_market", "HoopsLab v8 Shock Market Hybrid", is_benchmark=False, fname="regseason_v8_market.json", bt_key="v8_market", v8m_key="v8_market_shock"),
+        _build_row("v8", "HoopsLab v8 Frontier (39f, Zero Odds)", is_benchmark=False, fname="regseason_v8.json", bt_key="v8", v8_key="regseason_v8"),
         _build_row("v7_market", "HoopsLab v7 Market Hybrid", is_benchmark=False, fname="regseason_v7_market.json", bt_key="v7_market", v7_key="regseason_v7_market"),
         _build_row("v7", "HoopsLab v7 Frontier (33f, Zero Odds)", is_benchmark=False, fname="regseason_v7.json", bt_key="v7", v7_key="regseason_v7"),
         _build_row("v6_market", "HoopsLab v6 Market Hybrid", is_benchmark=False, fname="regseason_v6_market.json", bt_key="v6_market", v7_key="regseason_v6_market", ks_key="regseason_v6_market"),
@@ -568,8 +611,9 @@ def _build_backtest_2025_2027(logs_dir: Path) -> Optional[Dict[str, Any]]:
         return None
     return {
         "protocol": mat.get("protocol"),
-        "generated_at": mat.get("generated_at"),
-        "models": mat.get("models") or [],
+        "generated_at": mat.get("v8_generated_at") or mat.get("generated_at"),
+        "models": mat.get("v8_models") or mat.get("models") or [],
+        "v8_models": mat.get("v8_models") or [],
         "splits": mat.get("splits") or {},
         "flip_and_consensus_analysis": mat.get("flip_and_consensus_analysis") or {},
         "decision_tree_v2_leaf_oot_table": mat.get("decision_tree_v2_leaf_oot_table") or {},
@@ -615,13 +659,18 @@ def _build_espn_bpi_top10(storage: LocalStorageService) -> List[Dict[str, Any]]:
 
 
 def build_arena_payload(storage: Optional[LocalStorageService] = None) -> Dict[str, Any]:
-    """Assemble the complete HoopsLab v7 Model Arena payload directly from frozen JSONs."""
+    """Assemble the complete HoopsLab v8 Model Arena payload directly from frozen JSONs."""
     st = storage or get_storage()
     hc_dir = st.root / "hillclimb"
     as_of, _ = st.get_metadata_dates()
 
     ks = _read_json(hc_dir / "v6_kitchen_sink_results.json")
     v7_res = _read_json(hc_dir / "v7_stack_results.json")
+    v8_res = _read_json(hc_dir / "v8_stack_results.json")
+    v8_mkt_res = _read_json(hc_dir / "v8_market_shock_results.json")
+    v9_1h_1q = _read_json(hc_dir / "v9_1h_1q_results.json")
+    v9_live_arb = _read_json(hc_dir / "v9_live_arb_results.json")
+    v9_nonlin = _read_json(hc_dir / "v9_nonlinear_results.json")
     v7d_res = _read_json(hc_dir / "v7d_playoffs_live_results.json")
     po_res = _read_json(hc_dir / "v6_playoffs_v3_results.json")
     lv3 = _read_json(hc_dir / "hc_live_48m_v3_results.json")
@@ -630,12 +679,13 @@ def build_arena_payload(storage: Optional[LocalStorageService] = None) -> Dict[s
     po_art = _read_json(st.models_dir / "playoffs_v4.json") or _read_json(st.models_dir / "playoffs_v3.json")
     bt_mat = _read_json(st.logs_dir / "backtest_2025_2027_game_matrix.json")
     live_rows, lv4_audit = _build_live_48m_ladder(lv3, lv2, v7d_res)
+    v8_sections = build_v8_arena_sections(v9_1h_1q, v9_live_arb, v8_mkt_res, v9_nonlin)
 
     return {
         "as_of_date": as_of,
         "active_champions": _active_champions(st),
         "available_versions": _available_versions(st),
-        "regseason_ladder": _build_regseason_ladder(st.models_dir, ks, v7_res, bt_mat),
+        "regseason_ladder": _build_regseason_ladder(st.models_dir, ks, v7_res, bt_mat, v8_res, v8_mkt_res),
         "layer1_families": _build_layer1_families(ks),
         "playoffs_ladder": _build_playoffs_ladder(po_res, v7d_res, po_art),
         "live_48m_ladder": live_rows,
@@ -644,6 +694,7 @@ def build_arena_payload(storage: Optional[LocalStorageService] = None) -> Dict[s
         "decision_tiers": _build_decision_tiers(dt_art, po_art),
         "backtest_2025_2027": _build_backtest_2025_2027(st.logs_dir),
         "espn_bpi_top10": _build_espn_bpi_top10(st),
+        **v8_sections,
     }
 
 
@@ -654,7 +705,11 @@ def get_arena_payload(storage: Optional[LocalStorageService] = None) -> Dict[str
     if (
         cached
         and isinstance(cached.get("regseason_ladder"), list)
-        and any(r.get("key") == "v7" for r in cached["regseason_ladder"])
+        and any(r.get("key") == "v8" for r in cached["regseason_ladder"])
+        and isinstance(cached.get("period_models_ladder"), list)
+        and isinstance(cached.get("live_regression_arb"), dict)
+        and isinstance(cached.get("market_ev_pockets"), dict)
+        and isinstance(cached.get("nonlinear_reject_audit"), dict)
     ):
         as_of, _ = st.get_metadata_dates()
         out = dict(cached)

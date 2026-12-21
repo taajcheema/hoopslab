@@ -82,8 +82,8 @@ print("API_V7_PURE_JSON_ISOLATED_OK")
 
 
 def test_predictions_v7_cards_sigma_and_neutral_symmetry(client: TestClient) -> None:
-    """Verify /api/predictions exposes v7 default, dynamic sigma_i, Four-Factors MOV & DARKO cards."""
-    r1 = client.post("/api/predictions", json={"home_team": "bos", "away_team": "okc", "mode": "regseason"})
+    """Verify /api/predictions exposes v7 explicit serving, dynamic sigma_i, Four-Factors MOV & DARKO cards."""
+    r1 = client.post("/api/predictions", json={"home_team": "bos", "away_team": "okc", "mode": "regseason", "model_version": "v7"})
     assert r1.status_code == 200
     p1 = PredictionResponse.model_validate(r1.json())
     assert p1.model_version.startswith("nba_regseason_v7:")
@@ -177,13 +177,14 @@ def test_arena_v7_ladders_backtest_2025_2027_and_ultra_90(client: TestClient) ->
     assert resp.status_code == 200
     arena = resp.json()
 
-    assert arena["active_champions"]["regseason"] == "regseason_v7"
-    assert arena["active_champions"]["regseason_market"] == "regseason_v7_market"
+    assert arena["active_champions"]["regseason"] in {"regseason_v8", "regseason_v7"}
+    assert arena["active_champions"]["regseason_market"] in {"regseason_v8_market", "regseason_v7_market"}
     assert arena["active_champions"]["playoffs"] == "playoffs_v4"
     assert arena["active_champions"]["live_48m"] == "live_48m_v3"
 
     rs_vers = [v["id"] for v in arena["available_versions"]["regseason"]]
-    assert rs_vers == ["v7", "v7_market", "v6", "v6_market", "v5", "v4", "v3", "v2", "v1"]
+    for expected_v in ("v7", "v7_market", "v6", "v6_market", "v5", "v4", "v3", "v2", "v1"):
+        assert expected_v in rs_vers
     assert arena["available_versions"]["regseason"][0]["is_default"] is True
     po_vers = [v["id"] for v in arena["available_versions"]["playoffs"]]
     assert po_vers == ["playoffs_v4", "playoffs_v3", "playoffs_v2", "playoffs_v1"]
@@ -219,8 +220,8 @@ def test_arena_v7_ladders_backtest_2025_2027_and_ultra_90(client: TestClient) ->
 
 def test_slate_series_v4_scorecard_manifest_and_team_stats(client: TestClient) -> None:
     """Verify /api/predictions/slate, /api/series/predict (v4), /api/forward/scorecard, manifest & local_team_stats."""
-    # Slate defaults to v7 and exposes additive sigma_margin + starters fields
-    sl_r = client.get("/api/predictions/slate")
+    # Slate supports explicit v7 and exposes additive sigma_margin + starters fields
+    sl_r = client.get("/api/predictions/slate?model_version=v7")
     assert sl_r.status_code == 200
     slate = SlateResponse.model_validate(sl_r.json())
     assert slate.count == len(slate.games)
@@ -250,12 +251,13 @@ def test_slate_series_v4_scorecard_manifest_and_team_stats(client: TestClient) -
     assert isinstance(sc.recent_pretip_grades, list)
     assert isinstance(sc.latest_pretip_slate, dict) and sc.latest_pretip_slate["games_count"] >= 1
 
-    # Manifest covers all 17 frozen artifacts (16 all_versions + 1 decision_tree_80)
+    # Manifest covers all v7+ frozen artifacts (all_versions >= 16 + decision_tree_80)
     manifest = json.loads((REPO_ROOT / "data" / "models" / "manifest.json").read_text(encoding="utf-8"))
-    assert len(manifest["all_versions"]) == 16
+    assert len(manifest["all_versions"]) >= 16
+    assert "regseason_v7" in manifest["all_versions"] and "regseason_v7_market" in manifest["all_versions"]
     assert "decision_tree_80" in manifest
-    assert manifest["models"]["regseason"]["path"] == "regseason_v7.json"
-    assert manifest["models"]["regseason_market"]["path"] == "regseason_v7_market.json"
+    assert manifest["models"]["regseason"]["path"] in {"regseason_v8.json", "regseason_v7.json"}
+    assert manifest["models"]["regseason_market"]["path"] in {"regseason_v8_market.json", "regseason_v7_market.json"}
     assert manifest["models"]["playoffs"]["path"] == "playoffs_v4.json"
     assert manifest["models"]["live_48m"]["path"] == "live_48m_v3.json"
 

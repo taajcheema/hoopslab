@@ -120,6 +120,47 @@ export interface DarkoReplacement {
   b2b_q_prob_away: number
 }
 
+export interface PeriodPrediction {
+  win_prob_home: number
+  win_prob_away: number
+  fair_margin_home: number
+  sigma_margin: number
+  tie_prob_est?: number | null
+  tier?: string | null
+  pick_team?: string | null
+  model_version?: string | null
+}
+
+export interface V8Context {
+  clinched_seed_lock_diff?: number | null
+  playin_cutline_urgency_diff?: number | null
+  both_meaningless_net_diff?: number | null
+  home_churn_drtg?: number | null
+  away_churn_drtg?: number | null
+  departed_darko_70d_diff?: number | null
+  west_to_east_tz_jetlag?: number | null
+  shock_gate_weight?: number | null
+  nov_jan_ev_flag?: boolean | null
+}
+
+export type LiveRegressionAlertTier =
+  | 'REGRESSION_BUY'
+  | 'STRONG_LIVE_EDGE'
+  | 'WATCH'
+  | 'NONE'
+
+export interface LiveRegressionAlert {
+  tier: LiveRegressionAlertTier | string
+  label?: string | null
+  edge_side?: 'home' | 'away' | string | null
+  edge_team?: string | null
+  edge_pp?: number | null
+  is_trailing_fav?: boolean | null
+  opp_hot_shooting?: boolean | null
+  reason?: string | null
+  expected_oot_edge_pp?: number | null
+}
+
 export interface PredictionRequest {
   home_team: string
   away_team: string
@@ -159,6 +200,9 @@ export interface PredictionResponse {
   decision_tier?: DecisionTier | null
   four_factors_mov?: FourFactorsMov | null
   darko_replacement?: DarkoReplacement | null
+  first_half?: PeriodPrediction | null
+  first_quarter?: PeriodPrediction | null
+  v8_context?: V8Context | null
 }
 
 export interface SlateGameRow {
@@ -197,6 +241,13 @@ export interface SlateGameRow {
   steam?: SteamSignal | null
   decision_tier?: DecisionTier | null
   model_version?: string
+  first_half_prob_home?: number | null
+  first_half_margin_home?: number | null
+  first_half_tier?: string | null
+  first_quarter_prob_home?: number | null
+  first_quarter_margin_home?: number | null
+  first_half?: PeriodPrediction | null
+  first_quarter?: PeriodPrediction | null
 }
 
 export interface SlateResponse {
@@ -236,6 +287,7 @@ export interface SeriesPredictResponse {
   games: SeriesGameSlot[]
   model_version: string
   decision_tier?: DecisionTier | null
+  regression_alert?: LiveRegressionAlert | null
 }
 
 export interface PlayoffTeamOdds {
@@ -309,6 +361,12 @@ export interface LiveCalculateRequest {
   oncourt_bpm_vs_exp?: number
   live_xefg_qual_diff?: number
   run_4m_diff?: number
+  live_fga_home?: number
+  live_fga_away?: number
+  home_xefg_luck?: number
+  away_xefg_luck?: number
+  home_abbr?: string | null
+  away_abbr?: string | null
   model_version?: string
 }
 
@@ -325,6 +383,7 @@ export interface LiveProbOutput {
   foul_trouble_pts: number
   live_signal: string
   model_tag: string
+  regression_alert?: LiveRegressionAlert | null
 }
 
 export interface LiveTeamSnapshot {
@@ -370,6 +429,7 @@ export interface LiveGameRow {
   dk_open_spread?: number | null
   dk_close_spread?: number | null
   decision_tier?: DecisionTier | null
+  regression_alert?: LiveRegressionAlert | null
 }
 
 export interface LiveGamesResponse {

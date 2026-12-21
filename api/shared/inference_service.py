@@ -25,9 +25,16 @@ from api.shared.contracts import (
 from api.shared.inference_v7_helpers import (
     build_matchup_decision_tier,
     eval_artifact_sigma,
-    is_market_hybrid_artifact,
     resolve_override_vacated_mins,
     score_market_hybrid_blend,
+)
+from api.shared.inference_v8_helpers import (
+    build_v8_response_extras,
+    compute_v8_matchup_features,
+    is_market_hybrid_artifact_v8,
+    resolve_hybrid_base_version,
+    resolve_matchup_month,
+    score_v8_market_shock_blend,
 )
 from api.shared.storage import INJURY_WEIGHTS, LocalStorageService, get_storage
 from api.shared.storage_v6_helpers import compute_v6_matchup_features
@@ -218,6 +225,7 @@ def _build_matchup_context(
     *,
     home_active_players: Optional[List[str]] = None,
     away_active_players: Optional[List[str]] = None,
+    game_date: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Assemble antisymmetric matchup features and explicit contextual adjustments."""
     repl_floor = -2.0 if req.mode == "playoffs" else -4.0
@@ -281,37 +289,24 @@ def _build_matchup_context(
         float(home_prof.get("prior_net", 0.0)) - float(away_prof.get("prior_net", 0.0))
     )
     v6_extra = compute_v6_matchup_features(
-        home_prof,
-        away_prof,
-        storage.get_league_baselines(),
-        min_gp=min_gp,
-        h_b2b=h_b2b,
-        a_b2b=a_b2b,
-        h_top2=h_top2,
-        a_top2=a_top2,
-        h_missing_par=h_missing_par,
-        a_missing_par=a_missing_par,
-        h_override_par=h_override_par,
-        a_override_par=a_override_par,
-        is_national_tv=bool(req.is_national_tv),
-        neutral=req.neutral,
+        home_prof, away_prof, storage.get_league_baselines(),
+        min_gp=min_gp, h_b2b=h_b2b, a_b2b=a_b2b, h_top2=h_top2, a_top2=a_top2,
+        h_missing_par=h_missing_par, a_missing_par=a_missing_par,
+        h_override_par=h_override_par, a_override_par=a_override_par,
+        is_national_tv=bool(req.is_national_tv), neutral=req.neutral,
     )
-    h_ov_vac = resolve_override_vacated_mins(
-        home_prof, req.home_out_players, override_active=home_active_players
-    )
-    a_ov_vac = resolve_override_vacated_mins(
-        away_prof, req.away_out_players, override_active=away_active_players
-    )
+    h_ov_vac = resolve_override_vacated_mins(home_prof, req.home_out_players, override_active=home_active_players)
+    a_ov_vac = resolve_override_vacated_mins(away_prof, req.away_out_players, override_active=away_active_players)
     ff_meta = storage.get_four_factors_meta()
     v7_extra = compute_v7_matchup_features(
-        home_prof,
-        away_prof,
-        ff_meta["league_baselines"],
-        h_override_par=h_override_par,
-        a_override_par=a_override_par,
-        h_override_vac_mins=h_ov_vac,
-        a_override_vac_mins=a_ov_vac,
+        home_prof, away_prof, ff_meta["league_baselines"],
+        h_override_par=h_override_par, a_override_par=a_override_par,
+        h_override_vac_mins=h_ov_vac, a_override_vac_mins=a_ov_vac,
         series_prev_3p_lg_luck_diff=float(req.series_prev_3p_lg_luck_diff),
+    )
+    v8_extra = compute_v8_matchup_features(
+        home_prof, away_prof, neutral=req.neutral,
+        h_override_par=h_override_par, a_override_par=a_override_par, game_date=game_date,
     )
 
     features: Dict[str, float] = {
@@ -359,6 +354,7 @@ def _build_matchup_context(
         "prior_round_games_g12_diff": prior_round_g12,
         **v6_extra,
         **v7_extra,
+        **v8_extra,
     }
 
     return {
@@ -598,38 +594,37 @@ class InferenceService:
                 mkt_prob_home = steam.market_home_prob if (steam and steam.market_home_prob is not None) else None
 
         artifact = self.storage.load_model_artifact(req.mode, version=req.model_version)
-        is_market_hybrid = is_market_hybrid_artifact(artifact)
+        is_market_hybrid = is_market_hybrid_artifact_v8(artifact)
         art_fam = artifact_model_family(artifact)
-        base_ver_for_hybrid = "v6" if art_fam == "nba_regseason_v6_market" else "v7"
+        base_ver_for_hybrid = resolve_hybrid_base_version(art_fam)
         base_art_for_hybrid = (
             self.storage.load_model_artifact("regseason", version=base_ver_for_hybrid)
             if is_market_hybrid
             else None
         )
 
-        # Graceful fallback from v7_market -> v7 (or v6_market -> v6) when no live market quote exists
+        # Graceful fallback from v8/v7/v6_market -> base model when no live market quote exists
         if is_market_hybrid and mkt_prob_home is None:
             artifact = base_art_for_hybrid or self.storage.load_model_artifact("regseason")
             is_market_hybrid = False
+            art_fam = artifact_model_family(artifact)
 
         model_version = format_model_version(artifact, req.mode)
+        month = resolve_matchup_month(game_date, self.storage)
+        h_rem = int(home_prof.get("games_rem", max(0, 82 - int(home_prof.get("gp", 20)))))
+        a_rem = int(away_prof.get("games_rem", max(0, 82 - int(away_prof.get("gp", 20)))))
+        games_rem_min = float(min(h_rem, a_rem))
 
         ctx_ab = _build_matchup_context(
-            home_prof,
-            away_prof,
-            req,
-            self.storage,
-            home_active_players=home_active_players,
-            away_active_players=away_active_players,
+            home_prof, away_prof, req, self.storage,
+            home_active_players=home_active_players, away_active_players=away_active_players,
+            game_date=game_date,
         )
         ctx_ba = (
             _build_matchup_context(
-                away_prof,
-                home_prof,
-                _swap_request(req, home_id, away_id),
-                self.storage,
-                home_active_players=away_active_players,
-                away_active_players=home_active_players,
+                away_prof, home_prof, _swap_request(req, home_id, away_id), self.storage,
+                home_active_players=away_active_players, away_active_players=home_active_players,
+                game_date=game_date,
             )
             if req.neutral
             else None
@@ -638,15 +633,26 @@ class InferenceService:
         ml_mod = _try_ml_inference()
         ml_scorer = getattr(ml_mod, "score_pure_json_artifact", None) if ml_mod else None
         lg_base = self.storage.get_league_baselines()
+        shock_gate_info: Optional[Dict[str, float]] = None
 
         def _eval_one(ctx: Dict[str, Any], neutral: bool, mkt_p: Optional[float]):
+            nonlocal shock_gate_info
             if is_market_hybrid and artifact is not None and mkt_p is not None:
                 base_art = base_art_for_hybrid or self.storage.load_model_artifact("regseason")
-                z_b, _, _, hca_b, c_b = self._eval_with_artifact(base_art, ctx, "regseason", neutral, ml_scorer)
+                z_b, sp_b, _, hca_b, c_b = self._eval_with_artifact(base_art, ctx, "regseason", neutral, ml_scorer)
+                if art_fam == "nba_regseason_v8_market":
+                    z_m, sp_m, sig_m, hca_m, c_m, ginfo = score_v8_market_shock_blend(
+                        artifact, z_b, sp_b, hca_b, c_b, ctx["features"]["min_gp"], mkt_p,
+                        month=month, games_rem_min=games_rem_min,
+                        total_missing_par=float(ctx.get("total_missing_par", 0.0)), neutral=neutral,
+                        eval_linear_fn=_eval_linear_block, prob_to_spread_fn=prob_to_spread_approx,
+                        apply_link_fn=apply_link,
+                    )
+                    shock_gate_info = ginfo
+                    return z_m, sp_m, sig_m, hca_m, c_m
                 return score_market_hybrid_blend(
                     artifact, z_b, hca_b, c_b, ctx["features"]["min_gp"], mkt_p, neutral,
-                    eval_linear_fn=_eval_linear_block,
-                    prob_to_spread_fn=prob_to_spread_approx,
+                    eval_linear_fn=_eval_linear_block, prob_to_spread_fn=prob_to_spread_approx,
                     apply_link_fn=apply_link,
                 )
             return self._eval_with_artifact(artifact, ctx, req.mode, neutral, ml_scorer)
@@ -688,37 +694,27 @@ class InferenceService:
             win_prob_away = 1.0 - win_prob_home
 
         decision_tier = build_matchup_decision_tier(
-            storage=self.storage,
-            eval_art_fn=self._eval_with_artifact,
-            eval_linear_fn=_eval_linear_block,
-            prob_to_spread_fn=prob_to_spread_approx,
-            apply_link_fn=apply_link,
-            artifact=artifact,
-            is_market_hybrid=is_market_hybrid,
-            mode=req.mode,
-            neutral=req.neutral,
-            win_prob_home=win_prob_home,
-            z_final=z_final,
-            spread_final=spread_final,
-            sigma_final=sigma_final,
-            home_id=home_id,
-            away_id=away_id,
-            home_prof=home_prof,
-            away_prof=away_prof,
-            ctx_ab=ctx_ab,
-            ctx_ba=ctx_ba,
-            mkt_prob_home=mkt_prob_home,
-            ml_scorer=ml_scorer,
+            storage=self.storage, eval_art_fn=self._eval_with_artifact,
+            eval_linear_fn=_eval_linear_block, prob_to_spread_fn=prob_to_spread_approx,
+            apply_link_fn=apply_link, artifact=artifact, is_market_hybrid=is_market_hybrid,
+            mode=req.mode, neutral=req.neutral, win_prob_home=win_prob_home,
+            z_final=z_final, spread_final=spread_final, sigma_final=sigma_final,
+            home_id=home_id, away_id=away_id, home_prof=home_prof, away_prof=away_prof,
+            ctx_ab=ctx_ab, ctx_ba=ctx_ba, mkt_prob_home=mkt_prob_home, ml_scorer=ml_scorer,
         )
 
         ff_mov = build_four_factors_mov_payload(home_prof, away_prof, self.storage.get_four_factors_meta())
         darko_repl = build_darko_replacement_payload(
-            home_prof,
-            away_prof,
-            h_b2b=bool(ctx_ab["h_b2b"]),
-            a_b2b=bool(ctx_ab["a_b2b"]),
-            h_repl_sav_eff=float(ctx_ab["h_repl_sav_eff"]),
-            a_repl_sav_eff=float(ctx_ab["a_repl_sav_eff"]),
+            home_prof, away_prof, h_b2b=bool(ctx_ab["h_b2b"]), a_b2b=bool(ctx_ab["a_b2b"]),
+            h_repl_sav_eff=float(ctx_ab["h_repl_sav_eff"]), a_repl_sav_eff=float(ctx_ab["a_repl_sav_eff"]),
+        )
+        first_half, first_quarter, v8_context = build_v8_response_extras(
+            storage=self.storage, mode=req.mode, neutral=req.neutral,
+            home_prof=home_prof, away_prof=away_prof, ctx_ab=ctx_ab, ctx_ba=ctx_ba,
+            artifact=artifact, z_final=z_final, win_prob_home=win_prob_home,
+            mkt_prob_home=mkt_prob_home, shock_gate_info=shock_gate_info,
+            month=month, games_rem_min=games_rem_min,
+            eval_art_fn=self._eval_with_artifact, apply_link_fn=apply_link, ml_scorer=ml_scorer,
         )
         sigma_out = round(sigma_final, 3) if not req.neutral else sigma_final
 
@@ -746,6 +742,9 @@ class InferenceService:
             decision_tier=decision_tier,
             four_factors_mov=ff_mov,
             darko_replacement=darko_repl,
+            first_half=first_half,
+            first_quarter=first_quarter,
+            v8_context=v8_context,
         )
 
 
