@@ -99,6 +99,13 @@ class SlateGameRow(BaseModel):
     first_half_tier: Optional[str] = None
     first_quarter_prob_home: Optional[float] = None
     first_quarter_margin_home: Optional[float] = None
+    predicted_total: Optional[float] = None
+    dk_over_under: Optional[float] = None
+    ou_pick: Optional[str] = None
+    ou_edge_pts: Optional[float] = None
+    props_soft_scratch_count: int = 0
+    props_restriction_count: int = 0
+    props_par_adj_pts: Optional[float] = None
 
 
 class SlateResponse(BaseModel):

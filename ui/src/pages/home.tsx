@@ -24,9 +24,10 @@ import {
   TeamDot,
 } from '@/components/ui'
 import { DecisionTierBadge, isHighConvictionTier } from '@/components/decision-tier-badge'
+import { SlateV10Pills } from '@/components/predict-v10-panels'
 
 type ConfFilter = 'All' | ConferenceType
-type SlateModelVersion = 'v8' | 'v8_market' | 'v7' | 'v6'
+type SlateModelVersion = 'v10' | 'v10_market' | 'v8' | 'v7'
 type SortKey =
   | 'rank'
   | 'wins'
@@ -44,7 +45,7 @@ function pickPrimaryRow(rows?: ScorecardRow[]): ScorecardRow | undefined {
 export function HomePage() {
   const navigate = useNavigate()
   const [confFilter, setConfFilter] = useState<ConfFilter>('All')
-  const [slateVersion, setSlateVersion] = useState<SlateModelVersion>('v8')
+  const [slateVersion, setSlateVersion] = useState<SlateModelVersion>('v10')
   const [search, setSearch] = useState('')
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
@@ -139,7 +140,7 @@ export function HomePage() {
             <StatusDot tone="emerald" />
             <span>2026–27 LIVE</span>
             <span className="text-fg-muted">·</span>
-            <span>RegSeason v8 + Playoffs v4</span>
+            <span>RegSeason v10 + Playoffs v5</span>
             {rankingsQuery.data?.as_of_date && (
               <>
                 <span className="hidden text-fg-muted sm:inline">·</span>
@@ -236,10 +237,10 @@ export function HomePage() {
                 onChange={setSlateVersion}
                 size="xs"
                 options={[
+                  { value: 'v10', label: 'v10' },
+                  { value: 'v10_market', label: 'v10 Mkt' },
                   { value: 'v8', label: 'v8' },
-                  { value: 'v8_market', label: 'v8 Mkt' },
                   { value: 'v7', label: 'v7' },
-                  { value: 'v6', label: 'v6' },
                 ]}
               />
               <Link
@@ -310,7 +311,7 @@ export function HomePage() {
                   : null
               const isFhTrust = typeof fhTier === 'string' && fhTier.toUpperCase().includes('TRUST')
               const versionQs =
-                slateVersion !== 'v8' ? `&version=${encodeURIComponent(slateVersion)}` : ''
+                slateVersion !== 'v10' ? `&version=${encodeURIComponent(slateVersion)}` : ''
 
               return (
                 <Link
@@ -383,6 +384,9 @@ export function HomePage() {
                       )}
                     </span>
                   </div>
+
+                  {/* v10 O/U Total & Live Props Oracle Pills */}
+                  <SlateV10Pills game={g} />
 
                   {/* Bottom Row: 1H Pill, DK Open->Close Move, Rest (1d vs B2B), Starters, Injuries */}
                   <div className="flex items-center justify-between gap-2 border-t border-hairline/60 pt-1.5 font-mono text-[10px] tabular-nums text-fg-muted">

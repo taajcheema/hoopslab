@@ -23,6 +23,7 @@ import {
   LiveRegressionBadge,
   isActiveRegressionAlert,
 } from '@/components/live-regression-badge'
+import { LiveCardSecondHalfStrip } from '@/components/second-half-panel'
 
 export function LiveGameCard({
   game,
@@ -186,6 +187,13 @@ export function LiveGameCard({
           />
         </div>
       </div>
+
+      {/* Halftime 2H Projection Strip (when game.second_half is present) */}
+      <LiveCardSecondHalfStrip
+        secondHalf={game.second_half}
+        homeAbbr={homeAbbr}
+        awayAbbr={awayAbbr}
+      />
 
       {/* Inline 3PT Regression / Foul Trouble / Repeatable Edge Strip */}
       <div className="grid grid-cols-3 divide-x divide-hairline border-t border-hairline bg-elevated/30 font-mono text-[11px] tabular-nums">

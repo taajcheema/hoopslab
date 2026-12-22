@@ -42,10 +42,61 @@ interface NormalizedPeriodRow {
 
 const DEFAULT_PERIOD_ROWS: NormalizedPeriodRow[] = [
   {
+    key: 'second_half_v1',
+    segment: '2H',
+    label: 'Second Half v1 (Halftime Live + 2H Splits)',
+    isBenchmark: false,
+    pooledLL: 0.6475,
+    benchLL: 0.6681,
+    deltaBps: -205.3,
+    deltaWins: 222,
+    winsCorrect: 4624,
+    nDecided: 7368,
+    accPct: 62.76,
+    mae: 8.41,
+    trust80Acc: 82.8,
+    trust80Cov: 4.82,
+    trust80N: 355,
+  },
+  {
+    key: 'scaled_v8_2h',
+    segment: '2H',
+    label: 'Scaled v8 Full-Game Baseline (2H)',
+    isBenchmark: true,
+    pooledLL: 0.6681,
+    benchLL: 0.6681,
+    deltaBps: null,
+    deltaWins: null,
+    winsCorrect: 4402,
+    nDecided: 7368,
+    accPct: 59.74,
+    mae: 8.69,
+    trust80Acc: null,
+    trust80Cov: null,
+    trust80N: null,
+  },
+  {
+    key: 'first_half_v2',
+    segment: '1H',
+    label: 'First Half v2 (Starter-Dom + Trade Churn)',
+    isBenchmark: false,
+    pooledLL: 0.6445,
+    benchLL: 0.6465,
+    deltaBps: -20.1,
+    deltaWins: 38,
+    winsCorrect: 4659,
+    nDecided: 7417,
+    accPct: 62.82,
+    mae: 8.72,
+    trust80Acc: 82.6,
+    trust80Cov: 5.35,
+    trust80N: 397,
+  },
+  {
     key: 'first_half_v1',
     segment: '1H',
     label: 'First Half v1 (Starter-Dominance)',
-    isBenchmark: false,
+    isBenchmark: true,
     pooledLL: 0.6448,
     benchLL: 0.6465,
     deltaBps: -17.2,
@@ -57,23 +108,6 @@ const DEFAULT_PERIOD_ROWS: NormalizedPeriodRow[] = [
     trust80Acc: 82.6,
     trust80Cov: 5.35,
     trust80N: 397,
-  },
-  {
-    key: 'scaled_v7_1h',
-    segment: '1H',
-    label: 'Scaled v7 Full-Game Baseline (1H)',
-    isBenchmark: true,
-    pooledLL: 0.6465,
-    benchLL: 0.6465,
-    deltaBps: null,
-    deltaWins: null,
-    winsCorrect: 4621,
-    nDecided: 7417,
-    accPct: 62.3,
-    mae: 8.77,
-    trust80Acc: 82.2,
-    trust80Cov: 4.31,
-    trust80N: 320,
   },
   {
     key: 'first_quarter_v1',
@@ -92,23 +126,6 @@ const DEFAULT_PERIOD_ROWS: NormalizedPeriodRow[] = [
     trust80Cov: 2.8,
     trust80N: 204,
   },
-  {
-    key: 'scaled_v7_1q',
-    segment: '1Q',
-    label: 'Scaled v7 Full-Game Baseline (1Q)',
-    isBenchmark: true,
-    pooledLL: 0.6661,
-    benchLL: 0.6661,
-    deltaBps: null,
-    deltaWins: null,
-    winsCorrect: 4294,
-    nDecided: 7291,
-    accPct: 58.89,
-    mae: 6.62,
-    trust80Acc: 81.9,
-    trust80Cov: 1.89,
-    trust80N: 138,
-  },
 ]
 
 function mapPeriodList(list: unknown[]): NormalizedPeriodRow[] {
@@ -119,7 +136,11 @@ function mapPeriodList(list: unknown[]): NormalizedPeriodRow[] {
     const key = asStr(r.key) ?? asStr(r.model) ?? asStr(r.id) ?? `row_${out.length}`
     const seg =
       asStr(r.segment) ??
-      (key.toLowerCase().includes('quarter') || key.toLowerCase().includes('1q') ? '1Q' : '1H')
+      (key.toLowerCase().includes('second_half') || key.toLowerCase().includes('2h')
+        ? '2H'
+        : key.toLowerCase().includes('quarter') || key.toLowerCase().includes('1q')
+          ? '1Q'
+          : '1H')
     const pooled = asObj(r.pooled_2021_2027) ?? asObj(r.pooled)
     const trust = asObj(r.trust_80) ?? asObj(asObj(r.decision_tiers)?.TRUST_80)
     out.push({
@@ -128,11 +149,22 @@ function mapPeriodList(list: unknown[]): NormalizedPeriodRow[] {
       label: asStr(r.label) ?? key,
       isBenchmark: Boolean(r.is_benchmark || key.includes('scaled') || key.includes('bench')),
       pooledLL: asNum(r.pooled_ll ?? r.log_loss ?? pooled?.log_loss),
-      benchLL: asNum(r.bench_pooled_ll ?? r.bench_ll ?? r.scaled_v7_ll),
+      benchLL: asNum(r.bench_pooled_ll ?? r.bench_ll ?? r.scaled_v8_ll ?? r.scaled_v7_ll),
       deltaBps: asNum(
-        r.delta_bps ?? r.delta_bps_vs_scaled_v7 ?? r.delta_ll_bps ?? pooled?.delta_bps_vs_scaled_v7,
+        r.delta_bps ??
+          r.delta_bps_vs_scaled_v8 ??
+          r.delta_bps_vs_scaled_v7 ??
+          r.delta_ll_bps ??
+          pooled?.delta_bps_vs_scaled_v8 ??
+          pooled?.delta_bps_vs_scaled_v7,
       ),
-      deltaWins: asNum(r.delta_wins ?? r.delta_wins_vs_scaled_v7 ?? pooled?.delta_wins_vs_scaled_v7),
+      deltaWins: asNum(
+        r.delta_wins ??
+          r.delta_wins_vs_scaled_v8 ??
+          r.delta_wins_vs_scaled_v7 ??
+          pooled?.delta_wins_vs_scaled_v8 ??
+          pooled?.delta_wins_vs_scaled_v7,
+      ),
       winsCorrect: asNum(r.wins_correct ?? r.correct ?? r.pooled_correct ?? pooled?.wins_correct),
       nDecided: asNum(r.n_decided ?? r.total ?? r.pooled_total ?? pooled?.n_decided),
       accPct: asNum(r.pooled_acc ?? r.accuracy_pct ?? pooled?.accuracy_pct),
@@ -160,10 +192,20 @@ function normalizePeriodRows(
     if (out.length > 0) return out
   }
 
-  if (obj && (obj.first_half_1h || obj.first_quarter_1q || obj.first_half || obj.first_quarter)) {
+  if (
+    obj &&
+    (obj.second_half_2h ||
+      obj.second_half ||
+      obj.first_half_v2 ||
+      obj.first_half_1h ||
+      obj.first_quarter_1q ||
+      obj.first_half ||
+      obj.first_quarter)
+  ) {
     const out: NormalizedPeriodRow[] = []
     const specs = [
-      { key: 'first_half_1h', alt: 'first_half', seg: '1H', name: 'First Half v1 (Starter-Dominance)' },
+      { key: 'second_half_2h', alt: 'second_half', seg: '2H', name: 'Second Half v1 (Halftime Live + 2H Splits)' },
+      { key: 'first_half_v2', alt: 'first_half_1h', seg: '1H', name: 'First Half v2 (Starter-Dom + Trade Churn)' },
       { key: 'first_quarter_1q', alt: 'first_quarter', seg: '1Q', name: 'First Quarter v1 (Opening-Quarter)' },
     ]
     for (const sp of specs) {
@@ -231,14 +273,14 @@ export function PeriodModelsLadderCard({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3.5 py-2.5">
         <div>
           <h2 className="text-[13px] font-semibold text-fg">
-            1H &amp; 1Q Starter-Dominance Period Models vs Scaled-v7
+            2H Halftime, 1H v2 &amp; 1Q Period Models vs Scaled Baselines
           </h2>
           <p className="mt-0.5 font-mono text-[11px] text-fg-muted">
-            Pure-JSON dedicated 1H/1Q models · Starter heavy-min splits, opening-lineup DARKO &amp; pace · Pooled 2021–2027 OOT
+            Pure-JSON dedicated 2H/1H/1Q models · Halftime boxscore + starter dominance + trade-churn · Pooled 2021–2027 OOT
           </p>
         </div>
         <span className="font-mono text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400">
-          1H +35W (-17.2 bps) · 1Q +25W (-16.7 bps)
+          2H +222W (-205.3 bps) · 1H v2 +38W (-20.1 bps) · 1Q +25W
         </span>
       </div>
 
@@ -249,7 +291,7 @@ export function PeriodModelsLadderCard({
               <th className="w-12 px-3.5 py-2 font-medium">Seg</th>
               <th className="px-2.5 py-2 font-medium">Model</th>
               <th className="px-2.5 py-2 text-right font-medium">Pooled LL</th>
-              <th className="px-2.5 py-2 text-right font-medium">Δ vs Scaled-v7</th>
+              <th className="px-2.5 py-2 text-right font-medium">Δ vs Scaled</th>
               <th className="px-2.5 py-2 text-right font-medium">W / Dec (Acc%)</th>
               <th className="px-2.5 py-2 text-right font-medium">Δ Wins</th>
               <th className="hidden px-2.5 py-2 text-right font-medium md:table-cell">MAE</th>

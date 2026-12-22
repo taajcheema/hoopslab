@@ -40,6 +40,11 @@ from pipelines.shared.espn_nba import fetch_injuries, fetch_scoreboard, fetch_st
 from pipelines.shared.pretip_freeze import freeze_pretip_slate
 from pipelines.shared.sdv_loader import RAW_DATA_DIR
 from pipelines.shared.team_map import all_team_slugs, export_team_map, load_team_map
+from pipelines.shared.v10_exporters import (
+    merge_v10_team_scalars,
+    refresh_v10_live_snapshots,
+    run_v10_pit_exporters,
+)
 from pipelines.shared.v8_exporters import merge_pit_team_scalars, run_pit_exporters
 
 logger = logging.getLogger(__name__)
@@ -505,11 +510,12 @@ def run_daily_collect(
     upcoming_map = build_upcoming_schedules(sched_s, max_games=10)
     recent_dates_map = _collect_recent_game_dates(games_s, team_slugs, [yesterday_sb, scoreboard_payload])
 
-    # Overlay exact v2..v8c & 1H/1Q PIT team scalars when canonical history Parquet exists
+    # Overlay exact v2..v10 PIT team scalars when canonical history Parquet exists
     pit_bundle = run_pit_exporters(
         int(season), injuries_by_team=injuries_payload["teams"], raw_dir=raw_dir
     )
-    exporters_ok: List[str] = pit_bundle["exporters_ok"]
+    v10_bundle = run_v10_pit_exporters(int(season), raw_dir=raw_dir)
+    exporters_ok: List[str] = list(pit_bundle["exporters_ok"]) + list(v10_bundle["exporters_ok"])
 
     standings_teams = standings_payload["teams"]
     now_iso = _utc_now_iso()
@@ -546,6 +552,7 @@ def run_daily_collect(
             "upcoming_schedule": upcoming_map[tid],
         }
         merge_pit_team_scalars(entry, tid, pit_bundle)
+        merge_v10_team_scalars(entry, tid, v10_bundle)
         # Ensure `last_game_date` & `recent_game_dates` reflect completed yesterday/SDV games
         rec_dates = sorted(
             {d for d in (recent_dates_map.get(tid) or []) + ([entry.get("last_game_date")] if entry.get("last_game_date") else []) if d}
@@ -570,9 +577,22 @@ def run_daily_collect(
         "thesis_lm_mov_weights": pit_bundle["thesis_weights"],
         "splits_v8_baselines": pit_bundle["splits_v8_baselines"],
         "first_half_baselines": pit_bundle["first_half_baselines"],
+        "qsq_v10_baselines": v10_bundle["qsq_baselines"],
+        "second_half_baselines": v10_bundle["sh_baselines"],
+        "totals_v10_baselines": v10_bundle["totals_baselines"],
+        "totals_v10_referees": v10_bundle["totals_referees"],
         "teams": teams_stats,
     }
     stats_path = _write_json_atomic(local_payload, local_stats_path)
+    v10_live_paths = refresh_v10_live_snapshots(
+        int(season),
+        scoreboard_payload=scoreboard_payload,
+        local_payload=local_payload,
+        injuries_by_team=injuries_payload["teams"],
+        season_snap_dir=season_snap_dir,
+        raw_dir=raw_dir,
+        session=session,
+    )
 
     pretip_res: Optional[Dict[str, Any]] = None
     if freeze_pretip:
@@ -613,6 +633,8 @@ def run_daily_collect(
             "scoreboard": str(sb_path),
             "slate_enrichment": str(enrichment_path) if enrichment_path is not None else None,
             "espn_bpi": str(bpi_path) if bpi_path is not None else None,
+            "player_props": v10_live_paths.get("player_props"),
+            "nba_tracking_qsq": v10_live_paths.get("nba_tracking_qsq"),
             "local_team_stats": str(stats_path),
             "pretip": pretip_res["path"] if pretip_res else None,
         },

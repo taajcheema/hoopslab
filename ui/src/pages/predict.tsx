@@ -27,37 +27,23 @@ import {
   KalshiSteamPanel,
 } from '@/components/predict-v7-panels'
 import { FirstHalfQuarterStrip, V8ContextPills } from '@/components/predict-v8-panels'
+import {
+  PLAYOFF_VERSION_OPTIONS,
+  PropsOraclePanel,
+  QsqShotCreationCard,
+  REGSEASON_VERSION_OPTIONS,
+  TotalsOverUnderCard,
+} from '@/components/predict-v10-panels'
 
 type SiteType = 'home' | 'neutral'
 
-const REGSEASON_VERSION_OPTIONS = [
-  { id: 'v8', label: 'v8 Frontier' },
-  { id: 'v8_market', label: 'v8 Shock Mkt' },
-  { id: 'v7', label: 'v7' },
-  { id: 'v7_market', label: 'v7 Mkt' },
-  { id: 'v6', label: 'v6' },
-  { id: 'v6_market', label: 'v6 Mkt' },
-  { id: 'v5', label: 'v5' },
-  { id: 'v4', label: 'v4' },
-  { id: 'v3', label: 'v3' },
-  { id: 'v2', label: 'v2' },
-  { id: 'v1', label: 'v1' },
-] as const
-
-const PLAYOFF_VERSION_OPTIONS = [
-  { id: 'playoffs_v4', label: 'Playoffs v4' },
-  { id: 'playoffs_v3', label: 'Playoffs v3' },
-  { id: 'playoffs_v2', label: 'Playoffs v2' },
-  { id: 'playoffs_v1', label: 'Playoffs v1' },
-] as const
-
 function defaultVersionForMode(m: ModeType): string {
-  return m === 'playoffs' ? 'playoffs_v4' : 'v8'
+  return m === 'playoffs' ? 'playoffs_v5' : 'v10'
 }
 
 function resolveInitialVersion(raw: string | null, m: ModeType): string {
   const normalized =
-    raw && m === 'playoffs' && /^v[1-4]$/.test(raw.toLowerCase())
+    raw && m === 'playoffs' && /^v[1-5]$/.test(raw.toLowerCase())
       ? `playoffs_${raw.toLowerCase()}`
       : raw
   const valid =
@@ -282,8 +268,8 @@ export function PredictPage() {
             Matchup &amp; Injury Lab
           </h1>
           <span className="font-mono text-[11px] text-fg-muted">
-            {pred?.model_version ?? `${mode === 'playoffs' ? 'nba_playoffs_v4' : 'nba_regseason_v8'}`}
-            {' · '}Dynamic PAR · DARKO 240m · 1H/1Q
+            {pred?.model_version ?? `${mode === 'playoffs' ? 'nba_playoffs_v5' : 'nba_regseason_v10'}`}
+            {' · '}2nd-Gen qSQ · O/U Totals · Props Oracle · 1H/1Q
           </span>
         </div>
 
@@ -650,6 +636,24 @@ export function PredictPage() {
         />
       )}
 
+      {/* Over/Under Game Totals Card (v10c) */}
+      {pred?.totals && (
+        <TotalsOverUnderCard
+          totals={pred.totals}
+          awayAbbr={awayAbbr}
+          homeAbbr={homeAbbr}
+        />
+      )}
+
+      {/* 2nd-Gen qSQ Shot-Creation & Circadian Card (v10a) */}
+      {pred?.qsq_profile && (
+        <QsqShotCreationCard
+          profile={pred.qsq_profile}
+          awayAbbr={awayAbbr}
+          homeAbbr={homeAbbr}
+        />
+      )}
+
       {/* Four-Factors Skill-MOV Breakdown Card */}
       {pred?.four_factors_mov && (
         <FourFactorsMovCard
@@ -710,6 +714,15 @@ export function PredictPage() {
           }
         />
       </div>
+
+      {/* Live DraftKings Player-Props Minutes & Soft-Scratch Oracle */}
+      {pred?.props_oracle && (
+        <PropsOraclePanel
+          oracle={pred.props_oracle}
+          awayAbbr={awayAbbr}
+          homeAbbr={homeAbbr}
+        />
+      )}
 
       {/* Feature Contribution Breakdown */}
       <FeatureContributionsPanel

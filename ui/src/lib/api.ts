@@ -12,8 +12,11 @@ import type {
   PlayoffTeamOdds,
   PredictionRequest,
   PredictionResponse,
+  PropsOracle,
   RankingsResponse,
   ScorecardResponse,
+  SecondHalfRequest,
+  SecondHalfResponse,
   SeriesPredictRequest,
   SeriesPredictResponse,
   SlateGameRow,
@@ -21,6 +24,7 @@ import type {
   TeamDetailResponse,
   TeamRankingRow,
   TeamScheduleGame,
+  TotalsPrediction,
 } from './types'
 
 const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
@@ -259,6 +263,56 @@ export async function getSlate(modelVersion?: string): Promise<SlateResponse> {
             : typeof (pred.first_quarter as Record<string, unknown> | undefined)?.fair_margin_home === 'number'
               ? Number((pred.first_quarter as Record<string, unknown>).fair_margin_home)
               : null,
+      predicted_total:
+        typeof g.predicted_total === 'number'
+          ? g.predicted_total
+          : typeof pred.predicted_total === 'number'
+            ? pred.predicted_total
+            : typeof (pred.totals as Record<string, unknown> | undefined)?.predicted_total === 'number'
+              ? Number((pred.totals as Record<string, unknown>).predicted_total)
+              : null,
+      dk_over_under:
+        typeof g.dk_over_under === 'number'
+          ? g.dk_over_under
+          : typeof g.market_ou === 'number'
+            ? g.market_ou
+            : typeof (pred.totals as Record<string, unknown> | undefined)?.market_ou === 'number'
+              ? Number((pred.totals as Record<string, unknown>).market_ou)
+              : typeof (pred.totals as Record<string, unknown> | undefined)?.dk_over_under === 'number'
+                ? Number((pred.totals as Record<string, unknown>).dk_over_under)
+                : null,
+      ou_pick:
+        typeof g.ou_pick === 'string'
+          ? g.ou_pick
+          : typeof (pred.totals as Record<string, unknown> | undefined)?.ou_pick === 'string'
+            ? String((pred.totals as Record<string, unknown>).ou_pick)
+            : null,
+      ou_edge_pts:
+        typeof g.ou_edge_pts === 'number'
+          ? g.ou_edge_pts
+          : typeof (pred.totals as Record<string, unknown> | undefined)?.edge_vs_market === 'number'
+            ? Number((pred.totals as Record<string, unknown>).edge_vs_market)
+            : null,
+      props_soft_scratch_count:
+        typeof g.props_soft_scratch_count === 'number'
+          ? g.props_soft_scratch_count
+          : Array.isArray((pred.props_oracle as Record<string, unknown> | undefined)?.soft_scratches)
+            ? ((pred.props_oracle as Record<string, unknown>).soft_scratches as unknown[]).length
+            : null,
+      props_restriction_count:
+        typeof g.props_restriction_count === 'number'
+          ? g.props_restriction_count
+          : Array.isArray((pred.props_oracle as Record<string, unknown> | undefined)?.minutes_restrictions)
+            ? ((pred.props_oracle as Record<string, unknown>).minutes_restrictions as unknown[]).length
+            : null,
+      props_par_adj_pts:
+        typeof g.props_par_adj_pts === 'number'
+          ? g.props_par_adj_pts
+          : typeof (pred.props_oracle as Record<string, unknown> | undefined)?.props_par_adjustment_pts === 'number'
+            ? Number((pred.props_oracle as Record<string, unknown>).props_par_adjustment_pts)
+            : null,
+      totals: (pred.totals ?? g.totals ?? null) as TotalsPrediction | null,
+      props_oracle: (pred.props_oracle ?? g.props_oracle ?? null) as PropsOracle | null,
     }
   })
 
@@ -306,6 +360,13 @@ export async function getLiveGameDetail(eventId: string): Promise<LiveGameDetail
 
 export async function postLiveCalculate(req: LiveCalculateRequest): Promise<LiveProbOutput> {
   return fetchJson<LiveProbOutput>('/api/live/calculate', {
+    method: 'POST',
+    body: JSON.stringify(req),
+  })
+}
+
+export async function postSecondHalf(req: SecondHalfRequest): Promise<SecondHalfResponse> {
+  return fetchJson<SecondHalfResponse>('/api/live/second-half', {
     method: 'POST',
     body: JSON.stringify(req),
   })

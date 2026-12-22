@@ -239,7 +239,7 @@ class SeriesService:
         )
 
         profiles = self.storage.get_team_profiles()
-        po_art = self.storage.load_model_artifact("playoffs", version=req.model_version or "v4")
+        po_art = self.storage.load_model_artifact("playoffs", version=req.model_version or "v5")
         stint_diff = float(profiles[higher_id].get("stint_top7_rapm", profiles[higher_id]["playoff_top8_net"])) - float(
             profiles[lower_id].get("stint_top7_rapm", profiles[lower_id]["playoff_top8_net"])
         )

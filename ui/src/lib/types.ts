@@ -143,6 +143,128 @@ export interface V8Context {
   nov_jan_ev_flag?: boolean | null
 }
 
+export interface TotalsPrediction {
+  predicted_total: number
+  sigma_total: number
+  market_ou?: number | null
+  open_ou?: number | null
+  dk_over_under?: number | null
+  market_hybrid_total?: number | null
+  over_prob?: number | null
+  under_prob?: number | null
+  edge_vs_market?: number | null
+  ou_pick?: 'OVER' | 'UNDER' | 'PASS' | string | null
+  ou_tier?: string | null
+  ref_crew_fta_resid?: number | null
+  model_version?: string | null
+}
+
+export interface QsqProfile {
+  home_qsq_off_pps?: number | null
+  away_qsq_off_pps?: number | null
+  home_qsq_def_pps?: number | null
+  away_qsq_def_pps?: number | null
+  home_qsq_net?: number | null
+  away_qsq_net?: number | null
+  qsq_rim_collision?: number | null
+  home_return_circadian_net?: number | null
+  source?: string | null
+}
+
+export interface PropsOracleSoftScratch {
+  event_id?: string
+  matchup?: string
+  team_id?: string
+  player_id?: string
+  name: string
+  injury_status?: string
+  season_mpg?: number | null
+  par_pts?: number | null
+  team_posted_pts_props?: number | null
+  suggested_miss_prob?: number | null
+  soft_scratch_par_delta?: number | null
+}
+
+export interface PropsOracleMinutesRestriction {
+  event_id?: string
+  matchup?: string
+  team_id?: string
+  player_id?: string
+  name: string
+  injury_status?: string
+  season_mpg?: number | null
+  implied_minutes?: number | null
+  minutes_ratio?: number | null
+  prop_pts?: number | null
+  prop_pra?: number | null
+  par_pts?: number | null
+  minutes_par_delta?: number | null
+}
+
+export interface PropsOracleUsageBump {
+  event_id?: string
+  matchup?: string
+  team_id?: string
+  player_id?: string
+  name: string
+  injury_status?: string
+  season_mpg?: number | null
+  implied_minutes?: number | null
+  minutes_ratio?: number | null
+  prop_pts?: number | null
+  prop_pra?: number | null
+  par_pts?: number | null
+}
+
+export interface PropsOracle {
+  available?: boolean
+  props_count?: number | null
+  props_par_adjustment_pts?: number | null
+  props_implied_total_signal?: number | null
+  soft_scratches?: PropsOracleSoftScratch[]
+  minutes_restrictions?: PropsOracleMinutesRestriction[]
+  usage_bumps?: PropsOracleUsageBump[]
+}
+
+export interface SecondHalfRequest {
+  home_team: string
+  away_team: string
+  margin_1h: number
+  neutral?: boolean
+  home_rest_days?: number | null
+  away_rest_days?: number | null
+  home_b2b?: boolean | null
+  away_b2b?: boolean | null
+  home_out_players?: string[]
+  away_out_players?: string[]
+  is_national_tv?: boolean
+  ht_3p_luck_diff?: number
+  ht_xefg_qual_diff?: number
+  ht_orb_diff?: number
+  ht_q3_poss_home?: number
+  ht_ft_luck_diff?: number
+  ht_foul_trouble_diff?: number
+  ht_total_pts_pace?: number
+}
+
+export interface SecondHalfResponse {
+  home_team?: string
+  away_team?: string
+  neutral?: boolean
+  win_prob_2h_home: number
+  win_prob_2h_away: number
+  fair_margin_2h_home: number
+  sigma_2h: number
+  tie_prob_2h?: number | null
+  tier_2h?: string | null
+  pick_2h_team?: string | null
+  full_game_win_prob_home?: number | null
+  full_game_win_prob_away?: number | null
+  full_game_fair_margin_home?: number | null
+  model_version?: string | null
+  regression_alert?: LiveRegressionAlert | null
+}
+
 export type LiveRegressionAlertTier =
   | 'REGRESSION_BUY'
   | 'STRONG_LIVE_EDGE'
@@ -203,6 +325,9 @@ export interface PredictionResponse {
   first_half?: PeriodPrediction | null
   first_quarter?: PeriodPrediction | null
   v8_context?: V8Context | null
+  totals?: TotalsPrediction | null
+  qsq_profile?: QsqProfile | null
+  props_oracle?: PropsOracle | null
 }
 
 export interface SlateGameRow {
@@ -248,6 +373,15 @@ export interface SlateGameRow {
   first_quarter_margin_home?: number | null
   first_half?: PeriodPrediction | null
   first_quarter?: PeriodPrediction | null
+  predicted_total?: number | null
+  dk_over_under?: number | null
+  ou_pick?: string | null
+  ou_edge_pts?: number | null
+  props_soft_scratch_count?: number | null
+  props_restriction_count?: number | null
+  props_par_adj_pts?: number | null
+  totals?: TotalsPrediction | null
+  props_oracle?: PropsOracle | null
 }
 
 export interface SlateResponse {
@@ -288,6 +422,7 @@ export interface SeriesPredictResponse {
   model_version: string
   decision_tier?: DecisionTier | null
   regression_alert?: LiveRegressionAlert | null
+  second_half?: SecondHalfResponse | null
 }
 
 export interface PlayoffTeamOdds {
@@ -430,6 +565,7 @@ export interface LiveGameRow {
   dk_close_spread?: number | null
   decision_tier?: DecisionTier | null
   regression_alert?: LiveRegressionAlert | null
+  second_half?: SecondHalfResponse | null
 }
 
 export interface LiveGamesResponse {

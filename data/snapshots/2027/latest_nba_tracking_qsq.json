@@ -3,7 +3,7 @@
   "season": 2027,
   "nba_season_used": "2026-27",
   "as_of_date": "2026-12-22",
-  "updated_at": "2026-12-22T02:15:46.527037Z",
+  "updated_at": "2026-12-22T03:32:20.398142Z",
   "source": "pbp_qsq_fallback",
   "nba_stats_status": "timeout_or_unreachable",
   "nba_stats_error": "2026-27: https://stats.nba.com/stats/leaguedashptteamdefend failed after 1 attempts: ReadTimeout: HTTPSConnectionPool(host='stats.nba.com', port=443): Read timed out. (read timeout=6.0)",

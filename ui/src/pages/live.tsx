@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { RefreshCw, SlidersHorizontal } from 'lucide-react'
-import { getLiveGames, postLiveCalculate } from '@/lib/api'
+import { getLiveGames, getRankings, postLiveCalculate } from '@/lib/api'
 import type { LiveCalculateRequest, LiveGameRow } from '@/lib/types'
 import {
   cn,
@@ -23,6 +23,10 @@ import {
   LiveRegressionBadge,
   isActiveRegressionAlert,
 } from '@/components/live-regression-badge'
+import {
+  SecondHalfCalculatorPanel,
+  type SecondHalfSeed,
+} from '@/components/second-half-panel'
 import type { WinProbSample } from '@/components/win-prob-sparkline'
 
 type GameFilter = 'all' | 'in' | 'pre' | 'post'
@@ -77,9 +81,15 @@ export function LivePage() {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [liveVersion, setLiveVersion] = useState<LiveVersionId>('live_48m_v3')
   const [calcInput, setCalcInput] = useState<LiveCalculateRequest>(DEFAULT_CALC)
+  const [secondHalfSeed, setSecondHalfSeed] = useState<SecondHalfSeed | null>(null)
   const [trajectories, setTrajectories] = useState<Record<string, WinProbSample[]>>(() =>
     loadSessionTrajectories(),
   )
+
+  const rankingsQuery = useQuery({
+    queryKey: ['rankings'],
+    queryFn: () => getRankings(),
+  })
 
   const liveQuery = useQuery({
     queryKey: ['live-games'],
@@ -202,6 +212,32 @@ export function LivePage() {
       live_fga_away: typeof g.away.fga === 'number' ? g.away.fga : 0,
       home_abbr: typeof g.home.abbr === 'string' ? g.home.abbr : undefined,
       away_abbr: typeof g.away.abbr === 'string' ? g.away.abbr : undefined,
+    })
+
+    const home3m = typeof g.home.fg3m === 'number' ? g.home.fg3m : 0
+    const home3a = typeof g.home.fg3a === 'number' ? g.home.fg3a : 0
+    const away3m = typeof g.away.fg3m === 'number' ? g.away.fg3m : 0
+    const away3a = typeof g.away.fg3a === 'number' ? g.away.fg3a : 0
+    const ht3pLuck = Number(((home3m - home3a * 0.365) - (away3m - away3a * 0.365)).toFixed(2))
+    const htFoulDiff = Number(
+      (
+        (typeof g.home.foul_trouble_par === 'number' ? g.home.foul_trouble_par : 0) -
+        (typeof g.away.foul_trouble_par === 'number' ? g.away.foul_trouble_par : 0)
+      ).toFixed(2),
+    )
+
+    setSecondHalfSeed({
+      home_team: typeof g.home.team_id === 'string' ? g.home.team_id : undefined,
+      away_team: typeof g.away.team_id === 'string' ? g.away.team_id : undefined,
+      margin_1h: homeScore - awayScore,
+      ht_3p_luck_diff: ht3pLuck,
+      ht_foul_trouble_diff: htFoulDiff,
+      ht_orb_diff:
+        typeof g.home.orb === 'number' && typeof g.away.orb === 'number'
+          ? g.home.orb - g.away.orb
+          : 0,
+      regressionAlert: g.live?.regression_alert ?? g.regression_alert ?? null,
+      nonce: Date.now(),
     })
 
     const el = document.getElementById('live-48m-calculator')
@@ -585,6 +621,12 @@ export function LivePage() {
           </div>
         </div>
       </section>
+
+      {/* Halftime 2H Model & Full-Game Calibration Calculator */}
+      <SecondHalfCalculatorPanel
+        teams={rankingsQuery.data?.rankings ?? []}
+        seed={secondHalfSeed}
+      />
     </div>
   )
 }

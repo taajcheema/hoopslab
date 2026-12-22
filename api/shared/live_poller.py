@@ -24,6 +24,7 @@ from api.shared.contracts import (
     LiveGameRow,
     LiveProbOutput,
     PredictionRequest,
+    SecondHalfRequest,
 )
 from api.shared.inference_service import InferenceService, get_inference_service
 from api.shared.inference_v8_helpers import evaluate_live_regression_alert
@@ -340,6 +341,9 @@ class LivePollerService:
         _, fta = _parse_made_att(
             stats_map.get("freethrowsmade-freethrowsattempted") or stats_map.get("ft")
         )
+        ftm, _ = _parse_made_att(
+            stats_map.get("freethrowsmade-freethrowsattempted") or stats_map.get("ft")
+        )
         return {
             "fg3m": float(fg3m),
             "fg3a": float(fg3a),
@@ -347,6 +351,7 @@ class LivePollerService:
             "fga": float(fga),
             "orb": _safe_float(stats_map.get("offensiverebounds"), 0.0),
             "tov": _safe_float(stats_map.get("turnovers"), 0.0),
+            "ftm": float(ftm),
             "fta": float(fta),
         }
 
@@ -432,6 +437,33 @@ class LivePollerService:
             live_req, home_abbr=str(h_prof["abbr"]), away_abbr=str(a_prof["abbr"])
         )
 
+        second_half_payload: Optional[Dict[str, Any]] = None
+        if period >= 2 and state in ("in", "post"):
+            try:
+                h_ls = home_c.get("linescores") or []
+                a_ls = away_c.get("linescores") or []
+                if len(h_ls) >= 2 and len(a_ls) >= 2:
+                    h_1h = _safe_float(h_ls[0].get("value") if isinstance(h_ls[0], dict) else h_ls[0]) + _safe_float(h_ls[1].get("value") if isinstance(h_ls[1], dict) else h_ls[1])
+                    a_1h = _safe_float(a_ls[0].get("value") if isinstance(a_ls[0], dict) else a_ls[0]) + _safe_float(a_ls[1].get("value") if isinstance(a_ls[1], dict) else a_ls[1])
+                    m1h = h_1h - a_1h
+                else:
+                    m1h = float(home_score - away_score)
+                h_3l = h_stats["fg3m"] - h_stats["fg3a"] * float(h_prof.get("pit_fg3_pct", h_prof.get("pre_3p_pct", 0.365)))
+                a_3l = a_stats["fg3m"] - a_stats["fg3a"] * float(a_prof.get("pit_fg3_pct", a_prof.get("pre_3p_pct", 0.365)))
+                ht_ft_luck = (h_stats.get("ftm", 0.0) - 0.78 * h_stats["fta"]) - (a_stats.get("ftm", 0.0) - 0.78 * a_stats["fta"])
+                sh_res = self.inference.predict_second_half(
+                    SecondHalfRequest(
+                        home_team=home_id, away_team=away_id, margin_1h=m1h, neutral=False,
+                        ht_3p_luck_diff=h_3l - a_3l,
+                        ht_orb_diff=h_stats["orb"] - a_stats["orb"],
+                        ht_ft_luck_diff=ht_ft_luck,
+                        ht_foul_trouble_diff=home_foul_par - away_foul_par,
+                    )
+                )
+                second_half_payload = sh_res.model_dump()
+            except Exception as exc:
+                logger.debug("Skipping 2H live enrichment for %s vs %s: %s", home_id, away_id, exc)
+
         def _record_str(c: Dict[str, Any], prof: Dict[str, Any]) -> str:
             recs = c.get("records") or []
             if recs and isinstance(recs[0], dict) and recs[0].get("summary"):
@@ -481,6 +513,7 @@ class LivePollerService:
             pregame_prob_home=pred.win_prob_home,
             live=live_out,
             steam=pred.steam,
+            second_half=second_half_payload,
         )
 
     def _fallback_kalshi_slate_games(self) -> List[LiveGameRow]:

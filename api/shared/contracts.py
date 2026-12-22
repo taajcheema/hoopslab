@@ -48,10 +48,17 @@ class ModelArtifact(BaseModel):
         "nba_regseason_v7_market",
         "nba_regseason_v8",
         "nba_regseason_v8_market",
+        "nba_regseason_v10",
+        "nba_regseason_v10_market",
         "nba_first_half_v1",
+        "nba_first_half_v2",
         "nba_first_quarter_v1",
+        "nba_second_half_v1",
+        "nba_totals_v1",
+        "nba_totals_v1_market",
         "nba_playoffs_v3",
         "nba_playoffs_v4",
+        "nba_playoffs_v5",
         "nba_live_48m_v3",
     ]
     version: str = "1.0.0"
@@ -143,8 +150,12 @@ class PredictionRequest(BaseModel):
     prev_winner_home: float = 0.0
     prior_round_games_diff: float = 0.0
     series_prev_3p_lg_luck_diff: float = 0.0
+    series_prev_qsq_3p_luck_fb_diff: float = 0.0
     model_version: Optional[str] = None
     is_national_tv: bool = False
+    market_ou: Optional[float] = None
+    open_ou: Optional[float] = None
+    officials: List[str] = Field(default_factory=list)
 
 
 class SteamSignal(BaseModel):
@@ -183,6 +194,9 @@ class PredictionResponse(BaseModel):
     first_half: Optional[Dict[str, Any]] = None
     first_quarter: Optional[Dict[str, Any]] = None
     v8_context: Optional[Dict[str, Any]] = None
+    totals: Optional[Dict[str, Any]] = None
+    qsq_profile: Optional[Dict[str, Any]] = None
+    props_oracle: Optional[Dict[str, Any]] = None
 
 
 class SeriesPredictRequest(BaseModel):
@@ -317,6 +331,45 @@ class LiveGameRow(BaseModel):
     pregame_prob_home: float
     live: LiveProbOutput
     steam: Optional[SteamSignal] = None
+    second_half: Optional[Dict[str, Any]] = None
+
+
+class SecondHalfRequest(BaseModel):
+    home_team: str
+    away_team: str
+    margin_1h: float = 0.0
+    neutral: bool = False
+    home_rest_days: Optional[int] = None
+    away_rest_days: Optional[int] = None
+    home_b2b: Optional[bool] = None
+    away_b2b: Optional[bool] = None
+    home_out_players: List[str] = Field(default_factory=list)
+    away_out_players: List[str] = Field(default_factory=list)
+    is_national_tv: bool = False
+    ht_3p_luck_diff: float = 0.0
+    ht_xefg_qual_diff: float = 0.0
+    ht_orb_diff: float = 0.0
+    ht_q3_poss_home: float = 0.0
+    ht_ft_luck_diff: float = 0.0
+    ht_foul_trouble_diff: float = 0.0
+    ht_total_pts_pace: float = 0.0
+
+
+class SecondHalfResponse(BaseModel):
+    home_team: str
+    away_team: str
+    neutral: bool = False
+    win_prob_2h_home: float
+    win_prob_2h_away: float
+    fair_margin_2h_home: float
+    sigma_2h: float
+    tie_prob_2h: float
+    tier_2h: str
+    pick_2h_team: str
+    full_game_win_prob_home: float
+    full_game_win_prob_away: float
+    full_game_fair_margin_home: float
+    model_version: str
 
 
 class ScorecardRow(BaseModel):

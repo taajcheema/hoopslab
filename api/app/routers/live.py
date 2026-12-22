@@ -8,7 +8,13 @@ from fastapi import APIRouter, Query
 
 from api.app.exceptions import GameNotFoundError
 from api.app.schemas import LiveGameDetailResponse, LiveGamesResponse
-from api.shared.contracts import LiveCalculateRequest, LiveProbOutput
+from api.shared.contracts import (
+    LiveCalculateRequest,
+    LiveProbOutput,
+    SecondHalfRequest,
+    SecondHalfResponse,
+)
+from api.shared.inference_service import get_inference_service
 from api.shared.live_poller import calculate_live_win_prob, get_live_poller
 
 router = APIRouter()
@@ -41,3 +47,9 @@ async def get_live_game_detail(event_id: str) -> LiveGameDetailResponse:
 async def calculate_live(request: LiveCalculateRequest) -> LiveProbOutput:
     """Evaluate 48-minute NBA live win probability with 3PT regression & 6-foul adjustments."""
     return calculate_live_win_prob(request)
+
+
+@router.post("/live/second-half", response_model=SecondHalfResponse)
+async def calculate_second_half(request: SecondHalfRequest) -> SecondHalfResponse:
+    """Evaluate dedicated Halftime 2H winner/margin & full-game win prob via second_half_v1.json."""
+    return get_inference_service().predict_second_half(request)

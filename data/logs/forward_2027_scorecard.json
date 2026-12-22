@@ -10,9 +10,30 @@
     "v2_hillclimb_promoted": true,
     "v6_frontier_promoted": true,
     "v7_frontier_promoted": true,
-    "v8_frontier_promoted": true
+    "v8_frontier_promoted": true,
+    "v10_frontier_promoted": true
   },
   "regseason_holdout_2026": [
+    {
+      "key": "regseason_v10_market",
+      "label": "HoopsLab RegSeason v10 Shock Market Hybrid",
+      "is_benchmark": false,
+      "n_games": 1230,
+      "accuracy_pct": 69.84,
+      "log_loss": 0.5723,
+      "brier": 0.1956,
+      "delta_ll_vs_bench": -0.0275
+    },
+    {
+      "key": "regseason_v10",
+      "label": "HoopsLab RegSeason v10 Frontier (40f, Zero Odds)",
+      "is_benchmark": false,
+      "n_games": 1231,
+      "accuracy_pct": 68.97,
+      "log_loss": 0.5829,
+      "brier": 0.2005,
+      "delta_ll_vs_bench": -0.0169
+    },
     {
       "key": "regseason_v8_market",
       "label": "HoopsLab RegSeason v8 Shock Market Hybrid",
@@ -126,6 +147,16 @@
   ],
   "playoffs_holdout_2026": [
     {
+      "key": "playoffs_v5",
+      "label": "HoopsLab Playoffs v5 (28f Churn + Trade\u00d7DARKO + qSQ)",
+      "is_benchmark": false,
+      "n_games": 91,
+      "accuracy_pct": 58.24,
+      "log_loss": 0.6778,
+      "brier": 0.24,
+      "delta_ll_vs_bench": 0.0302
+    },
+    {
       "key": "playoffs_v4",
       "label": "HoopsLab Playoffs v4 (26f Collisions + xNet + MS RAPM)",
       "is_benchmark": false,
@@ -198,6 +229,16 @@
   ],
   "playoffs_pooled": [
     {
+      "key": "playoffs_v5_pooled",
+      "label": "HoopsLab Playoffs v5 (2019-2026 OOT, n=703)",
+      "is_benchmark": false,
+      "n_games": 703,
+      "accuracy_pct": 66.57,
+      "log_loss": 0.6238,
+      "brier": 0.2159,
+      "delta_ll_vs_bench": -0.0256
+    },
+    {
       "key": "playoffs_v4_pooled",
       "label": "HoopsLab Playoffs v4 (2019-2026 OOT, n=703)",
       "is_benchmark": false,
@@ -269,6 +310,26 @@
     }
   ],
   "forward_2027_oos": [
+    {
+      "key": "regseason_v10_market",
+      "label": "HoopsLab RegSeason v10 Shock Market Hybrid",
+      "is_benchmark": false,
+      "n_games": 411,
+      "accuracy_pct": 67.64,
+      "log_loss": 0.6075,
+      "brier": 0.2103,
+      "delta_ll_vs_bench": -0.0439
+    },
+    {
+      "key": "regseason_v10",
+      "label": "HoopsLab RegSeason v10 Frontier (40f, Zero Odds)",
+      "is_benchmark": false,
+      "n_games": 411,
+      "accuracy_pct": 68.13,
+      "log_loss": 0.6128,
+      "brier": 0.2122,
+      "delta_ll_vs_bench": -0.0386
+    },
     {
       "key": "regseason_v8_market",
       "label": "HoopsLab RegSeason v8 Shock Market Hybrid",

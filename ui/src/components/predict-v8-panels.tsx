@@ -48,7 +48,14 @@ export function FirstHalfQuarterStrip({
   if (!firstHalf && !firstQuarter) return null
 
   const items: Array<{ code: '1H' | '1Q'; title: string; data: PeriodPrediction }> = []
-  if (firstHalf) items.push({ code: '1H', title: '1H Starter-Dominance', data: firstHalf })
+  if (firstHalf) {
+    const isV2 = (firstHalf.model_version ?? '').toLowerCase().includes('v2')
+    items.push({
+      code: '1H',
+      title: isV2 ? '1H v2 Starter-Dominance' : '1H Starter-Dominance',
+      data: firstHalf,
+    })
+  }
   if (firstQuarter) items.push({ code: '1Q', title: '1Q Opening-Quarter', data: firstQuarter })
 
   return (
@@ -226,10 +233,10 @@ export function V8ContextPills({
 
   return (
     <div
-      aria-label="v8 active context signals"
+      aria-label="Active model context signals"
       className="flex flex-wrap items-center gap-1.5 border-t border-hairline bg-surface px-4 py-2 font-mono text-[10px] tabular-nums"
     >
-      <span className="mr-1 uppercase tracking-wider text-fg-muted">v8 Signals</span>
+      <span className="mr-1 uppercase tracking-wider text-fg-muted">Context Signals</span>
       {pills.map((pill) => (
         <span
           key={pill.id}

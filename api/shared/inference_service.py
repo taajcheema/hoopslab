@@ -21,6 +21,16 @@ from api.shared.contracts import (
     PlayerImpactRow,
     PredictionRequest,
     PredictionResponse,
+    SecondHalfRequest,
+    SecondHalfResponse,
+)
+from api.shared.inference_v10_helpers import (
+    build_v10_response_extras,
+    compute_v10_matchup_features,
+    evaluate_second_half_pure,
+    is_market_hybrid_artifact_v10,
+    resolve_hybrid_base_version_v10,
+    score_v10_market_shock_blend,
 )
 from api.shared.inference_v7_helpers import (
     build_matchup_decision_tier,
@@ -31,8 +41,6 @@ from api.shared.inference_v7_helpers import (
 from api.shared.inference_v8_helpers import (
     build_v8_response_extras,
     compute_v8_matchup_features,
-    is_market_hybrid_artifact_v8,
-    resolve_hybrid_base_version,
     resolve_matchup_month,
     score_v8_market_shock_blend,
 )
@@ -308,6 +316,12 @@ def _build_matchup_context(
         home_prof, away_prof, neutral=req.neutral,
         h_override_par=h_override_par, a_override_par=a_override_par, game_date=game_date,
     )
+    v10_extra = compute_v10_matchup_features(
+        home_prof, away_prof, storage.get_v10_baselines()["qsq_baselines"],
+        neutral=req.neutral,
+        series_prev_qsq_3p_luck_fb_diff=float(req.series_prev_qsq_3p_luck_fb_diff),
+        series_prev_3p_lg_luck_diff=float(req.series_prev_3p_lg_luck_diff),
+    )
 
     features: Dict[str, float] = {
         "adj_net_diff": float(home_prof["adj_net"]) - float(away_prof["adj_net"]),
@@ -355,6 +369,7 @@ def _build_matchup_context(
         **v6_extra,
         **v7_extra,
         **v8_extra,
+        **v10_extra,
     }
 
     return {
@@ -518,6 +533,10 @@ def _swap_request(req: PredictionRequest, home_id: str, away_id: str) -> Predict
         prev_winner_home=-float(req.prev_winner_home),
         prior_round_games_diff=-float(req.prior_round_games_diff),
         series_prev_3p_lg_luck_diff=-float(req.series_prev_3p_lg_luck_diff),
+        series_prev_qsq_3p_luck_fb_diff=-float(req.series_prev_qsq_3p_luck_fb_diff),
+        market_ou=req.market_ou,
+        open_ou=req.open_ou,
+        officials=list(req.officials),
     )
 
 
@@ -527,11 +546,15 @@ class InferenceService:
     def __init__(self, storage: Optional[LocalStorageService] = None) -> None:
         self.storage = storage or get_storage()
 
-    def get_model_version(
-        self, mode: ModeType = "regseason", version: Optional[str] = None
-    ) -> str:
-        art = self.storage.load_model_artifact(mode, version=version)
-        return format_model_version(art, mode)
+    def get_model_version(self, mode: ModeType = "regseason", version: Optional[str] = None) -> str:
+        return format_model_version(self.storage.load_model_artifact(mode, version=version), mode)
+
+    def predict_second_half(self, req: SecondHalfRequest) -> SecondHalfResponse:
+        """Evaluate Halftime 2H winner/margin & full-game win prob via second_half_v1.json."""
+        return evaluate_second_half_pure(
+            req, storage=self.storage, build_ctx_fn=_build_matchup_context,
+            eval_linear_fn=_eval_linear_block, apply_link_fn=apply_link,
+        )
 
     def _eval_with_artifact(
         self,
@@ -594,9 +617,9 @@ class InferenceService:
                 mkt_prob_home = steam.market_home_prob if (steam and steam.market_home_prob is not None) else None
 
         artifact = self.storage.load_model_artifact(req.mode, version=req.model_version)
-        is_market_hybrid = is_market_hybrid_artifact_v8(artifact)
+        is_market_hybrid = is_market_hybrid_artifact_v10(artifact)
         art_fam = artifact_model_family(artifact)
-        base_ver_for_hybrid = resolve_hybrid_base_version(art_fam)
+        base_ver_for_hybrid = resolve_hybrid_base_version_v10(art_fam)
         base_art_for_hybrid = (
             self.storage.load_model_artifact("regseason", version=base_ver_for_hybrid)
             if is_market_hybrid
@@ -640,8 +663,9 @@ class InferenceService:
             if is_market_hybrid and artifact is not None and mkt_p is not None:
                 base_art = base_art_for_hybrid or self.storage.load_model_artifact("regseason")
                 z_b, sp_b, _, hca_b, c_b = self._eval_with_artifact(base_art, ctx, "regseason", neutral, ml_scorer)
-                if art_fam == "nba_regseason_v8_market":
-                    z_m, sp_m, sig_m, hca_m, c_m, ginfo = score_v8_market_shock_blend(
+                if art_fam in ("nba_regseason_v10_market", "nba_regseason_v8_market"):
+                    blend_fn = score_v10_market_shock_blend if art_fam == "nba_regseason_v10_market" else score_v8_market_shock_blend
+                    z_m, sp_m, sig_m, hca_m, c_m, ginfo = blend_fn(
                         artifact, z_b, sp_b, hca_b, c_b, ctx["features"]["min_gp"], mkt_p,
                         month=month, games_rem_min=games_rem_min,
                         total_missing_par=float(ctx.get("total_missing_par", 0.0)), neutral=neutral,
@@ -716,35 +740,27 @@ class InferenceService:
             month=month, games_rem_min=games_rem_min,
             eval_art_fn=self._eval_with_artifact, apply_link_fn=apply_link, ml_scorer=ml_scorer,
         )
+        totals, qsq_profile, props_oracle = build_v10_response_extras(
+            storage=self.storage, req=req, home_id=home_id, away_id=away_id,
+            home_prof=home_prof, away_prof=away_prof, ctx_ab=ctx_ab, disable_market=disable_market,
+        )
         sigma_out = round(sigma_final, 3) if not req.neutral else sigma_final
 
         return PredictionResponse(
-            home_team=home_id,
-            away_team=away_id,
-            mode=req.mode,
-            neutral=req.neutral,
-            model_version=model_version,
-            win_prob_home=win_prob_home,
-            win_prob_away=win_prob_away,
+            home_team=home_id, away_team=away_id, mode=req.mode, neutral=req.neutral,
+            model_version=model_version, win_prob_home=win_prob_home, win_prob_away=win_prob_away,
             fair_spread_home=round(spread_final, 4) if not req.neutral else spread_final,
             sigma_margin=sigma_out,
             sigma_band_68=[round(spread_final - sigma_final, 2), round(spread_final + sigma_final, 2)],
             sigma_ratio=round(sigma_final / 13.52, 4),
             injury_adj_pts=round(ctx_ab["injury_adj_pts"], 4) if not req.neutral else ctx_ab["injury_adj_pts"],
-            rest_travel_adj_pts=(
-                round(ctx_ab["rest_travel_adj_pts"], 4) if not req.neutral else ctx_ab["rest_travel_adj_pts"]
-            ),
+            rest_travel_adj_pts=(round(ctx_ab["rest_travel_adj_pts"], 4) if not req.neutral else ctx_ab["rest_travel_adj_pts"]),
             hca_pts=round(hca_pts, 4) if not req.neutral else 0.0,
             feature_contributions=contribs,
-            home_injuries=ctx_ab["home_injuries"],
-            away_injuries=ctx_ab["away_injuries"],
-            steam=steam,
-            decision_tier=decision_tier,
-            four_factors_mov=ff_mov,
-            darko_replacement=darko_repl,
-            first_half=first_half,
-            first_quarter=first_quarter,
-            v8_context=v8_context,
+            home_injuries=ctx_ab["home_injuries"], away_injuries=ctx_ab["away_injuries"],
+            steam=steam, decision_tier=decision_tier, four_factors_mov=ff_mov,
+            darko_replacement=darko_repl, first_half=first_half, first_quarter=first_quarter,
+            v8_context=v8_context, totals=totals, qsq_profile=qsq_profile, props_oracle=props_oracle,
         )
 
 

@@ -85,7 +85,7 @@ export function RegSeasonLadderTable({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3.5 py-2.5">
         <div>
           <h2 className="text-[13px] font-semibold text-fg">
-            Regular Season Progression Ladder (v1 → v8 + Shock Market)
+            Regular Season Progression Ladder (v1 → v10 + Shock Market)
           </h2>
           <p className="mt-0.5 font-mono text-[11px] text-fg-muted">
             Strict rolling OOT CV (2021–25) · Frozen 2026 holdout · Unseen 2027 OOS · Margin MAE &amp; RMSE vs Vegas / NetRtg / Elo
@@ -356,14 +356,14 @@ export function PlayoffsLadderTable({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3.5 py-2.5">
         <div>
           <h2 className="text-[13px] font-semibold text-fg">
-            Playoffs &amp; Best-of-7 Series Ladder (v1 → v4)
+            Playoffs &amp; Best-of-7 Series Ladder (v1 → v5)
           </h2>
           <p className="mt-0.5 font-mono text-[11px] text-fg-muted">
-            2-2-1-1-1 exact DP · 26f Multi-Season Stint Top-7 O-RAPM + 3P Luck Reversion + 4-Factor Collisions vs Vegas G1
+            2-2-1-1-1 exact DP · 28f Trade-Churn Net + 2nd-Gen qSQ Transition + Multi-Season Top-7 O-RAPM vs Vegas G1
           </p>
         </div>
         <span className="font-mono text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400">
-          v4: 75.0% (90/120 Bo7) · -424 bps vs Vegas G1
+          v5: 0.5255 Bo7 (-470 bps vs Vegas G1) · 88.1% Elite90
         </span>
       </div>
 

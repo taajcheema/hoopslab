@@ -8,6 +8,11 @@ from fastapi import APIRouter, Query
 from api.app.schemas import SlateGameRow, SlateResponse
 from api.shared.contracts import ModeType, PredictionRequest, PredictionResponse
 from api.shared.inference_service import get_inference_service
+from api.shared.inference_v10_helpers import (
+    extract_ou_lines_from_game,
+    lookup_props_oracle,
+    score_totals_payload,
+)
 from api.shared.live_poller import get_live_poller
 from api.shared.slate_helpers import (
     build_locked_steam_signal,
@@ -23,7 +28,9 @@ from api.shared.storage import get_storage
 
 router = APIRouter()
 
-_FROZEN_V8_ALIASES = {None, "v8", "regseason_v8", "nba_regseason_v8"}
+_FROZEN_V10_ALIASES = {None, "v10", "regseason_v10", "nba_regseason_v10"}
+_FROZEN_V10_MKT_ALIASES = {"v10_market", "regseason_v10_market", "nba_regseason_v10_market"}
+_FROZEN_V8_ALIASES = {"v8", "regseason_v8", "nba_regseason_v8"}
 _FROZEN_V8_MKT_ALIASES = {"v8_market", "regseason_v8_market", "nba_regseason_v8_market"}
 _FROZEN_V7_ALIASES = {"v7", "regseason_v7", "nba_regseason_v7"}
 _FROZEN_V7_MKT_ALIASES = {"v7_market", "regseason_v7_market", "nba_regseason_v7_market"}
@@ -61,7 +68,13 @@ def _extract_starter_names(
 
 
 def _select_frozen_prediction(preds: Dict[str, Any], ver_clean: Optional[str]) -> Optional[Dict[str, Any]]:
-    """Select the requested frozen prediction block (`v8` default, `v8_market`, `v7`, `v7_market`, `v6`, `v6_market`)."""
+    """Select the requested frozen prediction block (`v10` default -> `v8`/`v7`/`v6` fallback)."""
+    if ver_clean in _FROZEN_V10_ALIASES:
+        cand = preds.get("v10") or preds.get("v8") or preds.get("v7") or preds.get("v6")
+        return cand if isinstance(cand, dict) else None
+    if ver_clean in _FROZEN_V10_MKT_ALIASES:
+        cand = preds.get("v10_market") or preds.get("v10") or preds.get("v8_market") or preds.get("v8") or preds.get("v7_market") or preds.get("v7")
+        return cand if isinstance(cand, dict) else None
     if ver_clean in _FROZEN_V8_ALIASES:
         cand = preds.get("v8") or preds.get("v7") or preds.get("v6")
         return cand if isinstance(cand, dict) else None
@@ -92,9 +105,9 @@ async def create_prediction(request: PredictionRequest) -> PredictionResponse:
 @router.get("/predictions/slate", response_model=SlateResponse)
 async def get_todays_slate(
     mode: ModeType = Query(default="regseason", description="Scoring mode: regseason or playoffs"),
-    model_version: Optional[str] = Query(default=None, description="Optional explicit model version (e.g. v8, v8_market, v7, v6, v2)"),
+    model_version: Optional[str] = Query(default=None, description="Optional explicit model version (e.g. v10, v10_market, v8, v8_market, v7, v6, v2)"),
 ) -> SlateResponse:
-    """Return today's NBA slate with dynamic rest/B2B, game-specific injuries, DK lines, and locked pre-tip odds."""
+    """Return today's NBA slate with dynamic rest/B2B, game-specific injuries, DK lines, O/U Totals & Props Oracle."""
     storage = get_storage()
     inference = get_inference_service()
     poller = get_live_poller()
@@ -102,6 +115,7 @@ async def get_todays_slate(
     live_games = poller.get_live_games()
     profiles = storage.get_team_profiles()
     enrichment_snap = storage.get_slate_enrichment_snapshot()
+    props_snap = storage.get_player_props_snapshot()
     today_et = current_nba_date_et()
     pretip_by_date: Dict[str, Dict[str, Any]] = {}
     ver_clean = str(model_version).strip().lower() if model_version else None
@@ -137,6 +151,10 @@ async def get_todays_slate(
         officials = list((enr or {}).get("officials") or (frozen or {}).get("officials") or [])
         dk_src = frozen if (is_started and frozen and (frozen.get("draftkings") or {}).get("available")) else (enr or frozen)
         dk_fields = extract_dk_fields(dk_src, prefer_pretip=True)
+        ou_fields = extract_ou_lines_from_game(dk_src, prefer_pretip=True)
+        props_info, props_refs = lookup_props_oracle(props_snap, home_id, away_id)
+        if not officials and props_refs:
+            officials = props_refs
         h_extra_out, h_active_ov = extract_game_injury_overrides(home_id, hp, enr)
         a_extra_out, a_active_ov = extract_game_injury_overrides(away_id, ap, enr)
 
@@ -158,6 +176,12 @@ async def get_todays_slate(
                 sig_val = chosen.get("sigma_margin") if chosen.get("sigma_margin") is not None else base_block.get("sigma_margin")
                 fh_f = preds.get("first_half") if isinstance(preds.get("first_half"), dict) else {}
                 fq_f = preds.get("first_quarter") if isinstance(preds.get("first_quarter"), dict) else {}
+                tot_f = preds.get("totals") if isinstance(preds.get("totals"), dict) else score_totals_payload(
+                    storage=storage, home_prof=hp, away_prof=ap, h_rest=float(h_rest), a_rest=float(a_rest),
+                    h_3in4=1.0 if bool(hp.get("is_3in4")) else 0.0, a_3in4=1.0 if bool(ap.get("is_3in4")) else 0.0,
+                    is_national_tv=is_nat_tv, neutral=neutral,
+                    market_ou=ou_fields["dk_over_under"], open_ou=ou_fields["open_over_under"], officials=officials,
+                ) or {}
                 slate_rows.append(
                     SlateGameRow(
                         event_id=g.event_id,
@@ -193,12 +217,19 @@ async def get_todays_slate(
                         away_injury_count=a_inj_cnt,
                         steam=locked_steam,
                         decision_tier=preds.get("decision_tier"),
-                        model_version=str(chosen.get("model_version") or "nba_regseason_v8:frozen"),
+                        model_version=str(chosen.get("model_version") or "nba_regseason_v10:frozen"),
                         first_half_prob_home=fh_f.get("win_prob_home"),
                         first_half_margin_home=fh_f.get("fair_margin_home"),
                         first_half_tier=fh_f.get("tier"),
                         first_quarter_prob_home=fq_f.get("win_prob_home"),
                         first_quarter_margin_home=fq_f.get("fair_margin_home"),
+                        predicted_total=tot_f.get("predicted_total"),
+                        dk_over_under=ou_fields["dk_over_under"],
+                        ou_pick=tot_f.get("ou_pick"),
+                        ou_edge_pts=tot_f.get("edge_vs_market"),
+                        props_soft_scratch_count=len(props_info.get("soft_scratches") or []),
+                        props_restriction_count=len(props_info.get("minutes_restrictions") or []),
+                        props_par_adj_pts=props_info["props_par_adjustment_pts"] if props_info.get("available") else None,
                     )
                 )
                 served_frozen = True
@@ -219,6 +250,9 @@ async def get_todays_slate(
             home_out_players=h_extra_out,
             away_out_players=a_extra_out,
             is_national_tv=is_nat_tv,
+            market_ou=ou_fields["dk_over_under"],
+            open_ou=ou_fields["open_over_under"],
+            officials=officials,
         )
 
         if is_started:
@@ -290,6 +324,17 @@ async def get_todays_slate(
                 first_half_tier=pred.first_half.get("tier") if isinstance(pred.first_half, dict) else None,
                 first_quarter_prob_home=pred.first_quarter.get("win_prob_home") if isinstance(pred.first_quarter, dict) else None,
                 first_quarter_margin_home=pred.first_quarter.get("fair_margin_home") if isinstance(pred.first_quarter, dict) else None,
+                predicted_total=pred.totals.get("predicted_total") if isinstance(pred.totals, dict) else None,
+                dk_over_under=ou_fields["dk_over_under"],
+                ou_pick=pred.totals.get("ou_pick") if isinstance(pred.totals, dict) else None,
+                ou_edge_pts=pred.totals.get("edge_vs_market") if isinstance(pred.totals, dict) else None,
+                props_soft_scratch_count=len((pred.props_oracle or {}).get("soft_scratches") or []),
+                props_restriction_count=len((pred.props_oracle or {}).get("minutes_restrictions") or []),
+                props_par_adj_pts=(
+                    pred.props_oracle["props_par_adjustment_pts"]
+                    if isinstance(pred.props_oracle, dict) and pred.props_oracle.get("available")
+                    else None
+                ),
             )
         )
 

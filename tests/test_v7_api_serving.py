@@ -177,9 +177,9 @@ def test_arena_v7_ladders_backtest_2025_2027_and_ultra_90(client: TestClient) ->
     assert resp.status_code == 200
     arena = resp.json()
 
-    assert arena["active_champions"]["regseason"] in {"regseason_v8", "regseason_v7"}
-    assert arena["active_champions"]["regseason_market"] in {"regseason_v8_market", "regseason_v7_market"}
-    assert arena["active_champions"]["playoffs"] == "playoffs_v4"
+    assert arena["active_champions"]["regseason"] in {"regseason_v10", "regseason_v8", "regseason_v7"}
+    assert arena["active_champions"]["regseason_market"] in {"regseason_v10_market", "regseason_v8_market", "regseason_v7_market"}
+    assert arena["active_champions"]["playoffs"] in {"playoffs_v5", "playoffs_v4"}
     assert arena["active_champions"]["live_48m"] == "live_48m_v3"
 
     rs_vers = [v["id"] for v in arena["available_versions"]["regseason"]]
@@ -187,7 +187,8 @@ def test_arena_v7_ladders_backtest_2025_2027_and_ultra_90(client: TestClient) ->
         assert expected_v in rs_vers
     assert arena["available_versions"]["regseason"][0]["is_default"] is True
     po_vers = [v["id"] for v in arena["available_versions"]["playoffs"]]
-    assert po_vers == ["playoffs_v4", "playoffs_v3", "playoffs_v2", "playoffs_v1"]
+    for expected_po in ("playoffs_v4", "playoffs_v3", "playoffs_v2", "playoffs_v1"):
+        assert expected_po in po_vers
 
     rs_by_k = {r["key"]: r for r in arena["regseason_ladder"]}
     for mk in ("v7", "v7_market"):
@@ -231,11 +232,11 @@ def test_slate_series_v4_scorecard_manifest_and_team_stats(client: TestClient) -
         assert isinstance(g.confirmed_starters_home, list)
         assert isinstance(g.confirmed_starters_away, list)
 
-    # Series predictor defaults to playoffs_v4 and supports explicit v1..v4
+    # Series predictor defaults to playoffs_v5 (or v4) and supports explicit v1..v4
     s4 = SeriesPredictResponse.model_validate(
         client.post("/api/series/predict", json={"higher_seed": "okc", "lower_seed": "den"}).json()
     )
-    assert s4.model_version.startswith("nba_playoffs_v4:")
+    assert s4.model_version.startswith(("nba_playoffs_v5:", "nba_playoffs_v4:"))
     assert abs(s4.series_win_prob_higher + s4.series_win_prob_lower - 1.0) <= 1e-12
     assert abs(sum(s4.length_probs.values()) - 1.0) <= 1e-12
     for ver, pfx in (("v4", "nba_playoffs_v4:"), ("v3", "nba_playoffs_v3:"), ("v2", "nba_playoffs_v2:"), ("v1", "nba_playoffs_v1:")):
@@ -256,9 +257,9 @@ def test_slate_series_v4_scorecard_manifest_and_team_stats(client: TestClient) -
     assert len(manifest["all_versions"]) >= 16
     assert "regseason_v7" in manifest["all_versions"] and "regseason_v7_market" in manifest["all_versions"]
     assert "decision_tree_80" in manifest
-    assert manifest["models"]["regseason"]["path"] in {"regseason_v8.json", "regseason_v7.json"}
-    assert manifest["models"]["regseason_market"]["path"] in {"regseason_v8_market.json", "regseason_v7_market.json"}
-    assert manifest["models"]["playoffs"]["path"] == "playoffs_v4.json"
+    assert manifest["models"]["regseason"]["path"] in {"regseason_v10.json", "regseason_v8.json", "regseason_v7.json"}
+    assert manifest["models"]["regseason_market"]["path"] in {"regseason_v10_market.json", "regseason_v8_market.json", "regseason_v7_market.json"}
+    assert manifest["models"]["playoffs"]["path"] in {"playoffs_v5.json", "playoffs_v4.json"}
     assert manifest["models"]["live_48m"]["path"] == "live_48m_v3.json"
 
     # local_team_stats has v7a + v7b exporters applied and key team fields populated

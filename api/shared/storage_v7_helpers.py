@@ -10,6 +10,12 @@ from api.shared.storage_v6_helpers import MODEL_VERSION_MAP as _V6_MODEL_VERSION
 
 MODEL_VERSION_MAP_V8: Dict[str, Dict[str, str]] = {
     "regseason": {
+        "v10": "regseason_v10.json",
+        "regseason_v10": "regseason_v10.json",
+        "nba_regseason_v10": "regseason_v10.json",
+        "v10_market": "regseason_v10_market.json",
+        "regseason_v10_market": "regseason_v10_market.json",
+        "nba_regseason_v10_market": "regseason_v10_market.json",
         "v8": "regseason_v8.json",
         "regseason_v8": "regseason_v8.json",
         "nba_regseason_v8": "regseason_v8.json",
@@ -18,13 +24,21 @@ MODEL_VERSION_MAP_V8: Dict[str, Dict[str, str]] = {
         "nba_regseason_v8_market": "regseason_v8_market.json",
         **_V6_MODEL_VERSION_MAP["regseason"],
     },
-    "playoffs": dict(_V6_MODEL_VERSION_MAP["playoffs"]),
+    "playoffs": {
+        "v5": "playoffs_v5.json",
+        "playoffs_v5": "playoffs_v5.json",
+        "nba_playoffs_v5": "playoffs_v5.json",
+        **_V6_MODEL_VERSION_MAP["playoffs"],
+    },
     "live_48m": dict(_V6_MODEL_VERSION_MAP["live_48m"]),
     "first_half": {
+        "v2": "first_half_v2.json",
+        "first_half_v2": "first_half_v2.json",
+        "nba_first_half_v2": "first_half_v2.json",
+        "1h": "first_half_v2.json",
         "v1": "first_half_v1.json",
         "first_half_v1": "first_half_v1.json",
         "nba_first_half_v1": "first_half_v1.json",
-        "1h": "first_half_v1.json",
     },
     "first_quarter": {
         "v1": "first_quarter_v1.json",
@@ -32,15 +46,41 @@ MODEL_VERSION_MAP_V8: Dict[str, Dict[str, str]] = {
         "nba_first_quarter_v1": "first_quarter_v1.json",
         "1q": "first_quarter_v1.json",
     },
+    "second_half": {
+        "v1": "second_half_v1.json",
+        "second_half_v1": "second_half_v1.json",
+        "nba_second_half_v1": "second_half_v1.json",
+        "2h": "second_half_v1.json",
+    },
+    "totals": {
+        "v1": "totals_v1.json",
+        "totals_v1": "totals_v1.json",
+        "nba_totals_v1": "totals_v1.json",
+        "ou": "totals_v1.json",
+        "v1_market": "totals_v1_market.json",
+        "totals_v1_market": "totals_v1_market.json",
+        "nba_totals_v1_market": "totals_v1_market.json",
+    },
+    "totals_market": {
+        "v1": "totals_v1_market.json",
+        "v1_market": "totals_v1_market.json",
+        "totals_v1_market": "totals_v1_market.json",
+        "nba_totals_v1_market": "totals_v1_market.json",
+    },
 }
+MODEL_VERSION_MAP_V10 = MODEL_VERSION_MAP_V8
 
 DEFAULT_MODEL_FALLBACKS_V8: Dict[str, tuple[str, ...]] = {
-    "regseason": ("regseason_v8.json", "regseason_v7.json", "regseason_v6.json", "regseason_v2.json", "regseason_v1.json"),
-    "playoffs": ("playoffs_v4.json", "playoffs_v3.json", "playoffs_v2.json", "playoffs_v1.json"),
+    "regseason": ("regseason_v10.json", "regseason_v8.json", "regseason_v7.json", "regseason_v6.json", "regseason_v2.json", "regseason_v1.json"),
+    "playoffs": ("playoffs_v5.json", "playoffs_v4.json", "playoffs_v3.json", "playoffs_v2.json", "playoffs_v1.json"),
     "live_48m": ("live_48m_v3.json", "live_48m_v2.json", "live_48m_v1.json"),
-    "first_half": ("first_half_v1.json",),
+    "first_half": ("first_half_v2.json", "first_half_v1.json"),
     "first_quarter": ("first_quarter_v1.json",),
+    "second_half": ("second_half_v1.json",),
+    "totals": ("totals_v1.json",),
+    "totals_market": ("totals_v1_market.json",),
 }
+DEFAULT_MODEL_FALLBACKS_V10 = DEFAULT_MODEL_FALLBACKS_V8
 
 
 def resolve_artifact_candidates_v8(
@@ -71,6 +111,109 @@ def resolve_artifact_candidates_v8(
         if fb not in candidates:
             candidates.append(fb)
     return candidates
+
+
+resolve_artifact_candidates_v10 = resolve_artifact_candidates_v8
+
+
+def extract_v10_baselines(
+    local_raw: Mapping[str, Any],
+    tracking_snap: Mapping[str, Any],
+) -> Dict[str, Any]:
+    """Extract v10 qSQ, 2H, Totals league baselines and referee FTA residuals."""
+    qsq_lg: Dict[str, float] = {
+        "lg_qsq_pps": 1.074, "lg_rim_rate": 0.315532, "lg_rim_excess": -0.003951,
+        "lg_rim_dc_share": 0.089902, "lg_pullup_3_share": 0.265188,
+    }
+    for src in (tracking_snap.get("pbp_qsq_baselines"), local_raw.get("qsq_v10_baselines")):
+        if isinstance(src, Mapping):
+            for k, v in src.items():
+                try:
+                    qsq_lg[str(k)] = float(v)
+                except (TypeError, ValueError):
+                    continue
+    tot_lg: Dict[str, float] = {
+        "league_season_avg_total_pit": 225.7157, "lg_total_fast": 226.0,
+        "lg_3pa_rate": 0.42, "lg_ftr": 0.255, "lg_pf": 0.20, "lg_tov": 0.134,
+        "lg_orb": 0.255, "lg_xefg": 0.54, "lg_ft": 0.78, "lg_p3": 0.36,
+    }
+    raw_tl = local_raw.get("totals_v10_baselines")
+    if isinstance(raw_tl, Mapping):
+        for k, v in raw_tl.items():
+            try:
+                tot_lg[str(k)] = float(v)
+            except (TypeError, ValueError):
+                continue
+    raw_refs = local_raw.get("totals_v10_referees")
+    refs: Dict[str, Dict[str, float]] = dict(raw_refs) if isinstance(raw_refs, Mapping) else {}
+    return {"qsq_baselines": qsq_lg, "totals_baselines": tot_lg, "totals_referees": refs}
+
+
+def extract_v10_team_fields(
+    loc: Mapping[str, Any],
+    tracking_team: Optional[Mapping[str, Any]],
+    *,
+    adj_drtg: float,
+    adj_net: float,
+    pace: float,
+    tz_offset: float,
+) -> Dict[str, Any]:
+    """Extract v10 2nd-Gen qSQ, Circadian, Playoffs v5, 2H & Totals team scalars."""
+    pbp = (tracking_team.get("pbp_qsq") if isinstance(tracking_team, Mapping) else None) or {}
+
+    def _f(key: str, default: float) -> float:
+        val = loc.get(key)
+        if val is None:
+            return default
+        try:
+            return float(val)
+        except (TypeError, ValueError):
+            return default
+
+    def _fq(key: str, default: float) -> float:
+        val = loc.get(key)
+        if val is None:
+            val = pbp.get(key)
+        if val is None:
+            return default
+        try:
+            return float(val)
+        except (TypeError, ValueError):
+            return default
+
+    def_zreg = _f("adj_zreg_drtg", adj_drtg - 114.0)
+    cr_raw = loc.get("consec_road")
+    if cr_raw is None:
+        cr_raw = pbp.get("consec_road", 0)
+    return {
+        "qsq_has_pbp": bool(loc.get("qsq_has_pbp", pbp.get("has_pbp", False))),
+        "qsq_off_pps": _fq("qsq_off_pps", 1.074),
+        "qsq_def_pps": _fq("qsq_def_pps", 1.074),
+        "qsq_net": _fq("qsq_net", 0.0),
+        "qsq_ng_zreg_drtg": _fq("qsq_ng_zreg_drtg", def_zreg),
+        "qsq_rim_rate": _fq("qsq_rim_rate", _f("rim_rate", 0.315532)),
+        "qsq_opp_rim_fg_vs_exp": _fq("qsq_opp_rim_fg_vs_exp", _f("opp_rim_fg_vs_exp", 0.0)),
+        "qsq_trans_net": _fq("qsq_trans_net", 0.0),
+        "qsq_hc_net": _fq("qsq_hc_net", 0.0),
+        "consec_road": int(cr_raw or 0),
+        "trip_min_tz": _fq("trip_min_tz", tz_offset),
+        "trip_max_tz": _fq("trip_max_tz", tz_offset),
+        "last_venue": loc.get("last_venue") or pbp.get("last_venue"),
+        "body_tz_by_decay": loc.get("body_tz_by_decay") or pbp.get("body_tz_by_decay") or {},
+        "tracking_available": bool((tracking_team or {}).get("tracking_available", False)),
+        "churn_adj_net": _f("churn_adj_net", adj_net),
+        "trade_x_darko_gap": _f("trade_x_darko_gap", 0.0),
+        "adj_2h_3reg_net": _f("adj_2h_3reg_net", adj_net),
+        "fast_2h_net_delta": _f("fast_2h_net_delta", 0.0),
+        "pace_2h": _f("pace_2h", 0.5 * pace),
+        "margin_vol_2h": _f("margin_vol_2h", 10.58),
+        "pit_fg3_pct": _f("pit_fg3_pct", _f("pre_3p_pct", 0.365)),
+        "pit_efg_pct": _f("pit_efg_pct", _f("efg_pct", 0.540)),
+        "pit_tov_per_poss": _f("pit_tov_per_poss", _f("tov_pct", 0.134)),
+        "pit_1h_pts": _f("pit_1h_pts", 56.5),
+        "pit_1h_poss": _f("pit_1h_poss", 50.0),
+        "totals_v10": dict(loc["totals_v10"]) if isinstance(loc.get("totals_v10"), Mapping) else {},
+    }
 
 
 def extract_v8_team_fields(
@@ -462,8 +605,8 @@ def load_live_pretip_scorecard_extras(
                     if not isinstance(g, dict):
                         continue
                     preds = g.get("predictions") or {}
-                    p_main = preds.get("v8") or preds.get("v7") or preds.get("v6") or {}
-                    p_mkt = preds.get("v8_market") or preds.get("v7_market") or preds.get("v6_market") or {}
+                    p_main = preds.get("v10") or preds.get("v8") or preds.get("v7") or preds.get("v6") or {}
+                    p_mkt = preds.get("v10_market") or preds.get("v8_market") or preds.get("v7_market") or preds.get("v6_market") or {}
                     dk = g.get("draftkings") or {}
                     kal = g.get("kalshi") or {}
                     compact_games.append({
@@ -523,8 +666,11 @@ def build_fallback_scorecard(
             delta_ll_vs_bench=(round(float(m["delta_ll_vs_bench"]), 4) if m.get("delta_ll_vs_bench") is not None else None),
         )
 
-    rs_fam = artifact_model_family(reg_art).replace("nba_", "") if reg_art else "regseason_v8"
-    rs_lbl = "HoopsLab RegSeason v8" if rs_fam == "regseason_v8" else "HoopsLab RegSeason v7"
+    rs_fam = artifact_model_family(reg_art).replace("nba_", "") if reg_art else "regseason_v10"
+    rs_lbl = (
+        "HoopsLab RegSeason v10" if rs_fam == "regseason_v10"
+        else ("HoopsLab RegSeason v8" if rs_fam == "regseason_v8" else "HoopsLab RegSeason v7")
+    )
     reg_m = _row(reg_art, rs_fam, rs_lbl, "holdout_2026")
     reg_rows = [reg_m] if reg_m else [
         ScorecardRow(
@@ -532,8 +678,10 @@ def build_fallback_scorecard(
             is_benchmark=False, n_games=0, accuracy_pct=0.0, log_loss=0.0, brier=0.0, delta_ll_vs_bench=None,
         )
     ]
-    po_m = _row(po_art, "playoffs_v4", "HoopsLab Playoffs v4", "holdout_2026")
-    po_p = _row(po_art, "playoffs_v4_pooled", "HoopsLab Playoffs v4 (Pooled)", "pooled")
+    po_fam = artifact_model_family(po_art).replace("nba_", "") if po_art else "playoffs_v5"
+    po_lbl = "HoopsLab Playoffs v5" if po_fam == "playoffs_v5" else "HoopsLab Playoffs v4"
+    po_m = _row(po_art, po_fam, po_lbl, "holdout_2026")
+    po_p = _row(po_art, f"{po_fam}_pooled", f"{po_lbl} (Pooled)", "pooled")
     live_m = _row(live_art, "live_48m_v3", "HoopsLab Live 48m v3", "holdout_2026")
     has_trained = bool(reg_art or po_art or live_art)
     return ScorecardResponse(

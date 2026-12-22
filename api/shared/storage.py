@@ -40,10 +40,12 @@ from api.shared.storage_v6_helpers import extract_v6_team_fields
 from api.shared.storage_v7_helpers import (
     build_fallback_scorecard,
     extract_four_factors_meta,
+    extract_v10_baselines,
+    extract_v10_team_fields,
     extract_v7_team_fields,
     extract_v8_team_fields,
     load_live_pretip_scorecard_extras,
-    resolve_artifact_candidates_v8,
+    resolve_artifact_candidates_v10,
 )
 
 logger = logging.getLogger(__name__)
@@ -131,22 +133,26 @@ class LocalStorageService:
         self.get_arenas_geo()
         self.get_team_profiles()
         for kind, ver in (
-            ("regseason", None), ("regseason", "v8_market"), ("regseason", "v7"),
-            ("regseason", "v7_market"), ("playoffs", None), ("live_48m", None),
-            ("first_half", None), ("first_quarter", None),
+            ("regseason", None), ("regseason", "v10_market"), ("regseason", "v8"),
+            ("regseason", "v8_market"), ("regseason", "v7"), ("playoffs", None),
+            ("live_48m", None), ("first_half", None), ("first_quarter", None),
+            ("second_half", None), ("totals", None), ("totals_market", None),
         ):
             self.load_model_artifact(kind, version=ver)
         self.load_decision_rules()
         self.get_espn_bpi_snapshot()
+        self.get_player_props_snapshot()
+        self.get_nba_tracking_qsq_snapshot()
         self.get_scorecard()
 
     def data_fingerprint(self) -> Tuple[Tuple[str, int, int], ...]:
         """Return mtime signature covering files affecting rankings and simulations."""
         model_files = (
-            "manifest.json", "regseason_v8.json", "regseason_v8_market.json",
-            "regseason_v7.json", "regseason_v6.json", "playoffs_v4.json",
-            "live_48m_v3.json", "first_half_v1.json", "first_quarter_v1.json",
-            "decision_tree_80.json",
+            "manifest.json", "regseason_v10.json", "regseason_v10_market.json",
+            "regseason_v8.json", "regseason_v8_market.json", "regseason_v7.json",
+            "playoffs_v5.json", "playoffs_v4.json", "live_48m_v3.json",
+            "first_half_v2.json", "first_quarter_v1.json", "second_half_v1.json",
+            "totals_v1.json", "totals_v1_market.json", "decision_tree_80.json",
         )
         return self._cache.fingerprint([
             self.data_dir / "nba_arenas_geo.json",
@@ -155,6 +161,8 @@ class LocalStorageService:
             self.snapshots_dir / "latest_injuries.json",
             self.snapshots_dir / "latest_kalshi_futures.json",
             self.snapshots_dir / "latest_espn_bpi.json",
+            self.snapshots_dir / "latest_player_props.json",
+            self.snapshots_dir / "latest_nba_tracking_qsq.json",
             *(self.models_dir / mf for mf in model_files),
         ])
 
@@ -184,19 +192,10 @@ class LocalStorageService:
                     aliases[str(espn_abbr).strip().lower()] = sl
 
             extra = {
-                "los angeles clippers": "lac",
-                "la lakers": "lal",
-                "oklahoma city": "okc",
-                "golden state": "gsw",
-                "new york": "nyk",
-                "new orleans": "nop",
-                "san antonio": "sas",
-                "portland": "por",
-                "blazers": "por",
-                "sixers": "phi",
-                "wolves": "min",
-                "cavs": "cle",
-                "mavs": "dal",
+                "los angeles clippers": "lac", "la lakers": "lal", "oklahoma city": "okc",
+                "golden state": "gsw", "new york": "nyk", "new orleans": "nop",
+                "san antonio": "sas", "portland": "por", "blazers": "por",
+                "sixers": "phi", "wolves": "min", "cavs": "cle", "mavs": "dal",
             }
             for k, v in extra.items():
                 if v in geo:
@@ -288,9 +287,19 @@ class LocalStorageService:
         return extract_four_factors_meta(self._load_local_team_stats_raw())
 
     def get_espn_bpi_snapshot(self) -> Dict[str, Any]:
-        """Load cached live ESPN BPI snapshot JSON if present."""
         raw = self._cache.load(self.snapshots_dir / "latest_espn_bpi.json", _read_json)
         return raw if isinstance(raw, dict) else {}
+
+    def get_player_props_snapshot(self) -> Dict[str, Any]:
+        raw = self._cache.load(self.snapshots_dir / "latest_player_props.json", _read_json)
+        return raw if isinstance(raw, dict) else {}
+
+    def get_nba_tracking_qsq_snapshot(self) -> Dict[str, Any]:
+        raw = self._cache.load(self.snapshots_dir / "latest_nba_tracking_qsq.json", _read_json)
+        return raw if isinstance(raw, dict) else {}
+
+    def get_v10_baselines(self) -> Dict[str, Any]:
+        return extract_v10_baselines(self._load_local_team_stats_raw(), self.get_nba_tracking_qsq_snapshot())
 
     def load_decision_rules(self) -> Optional[Dict[str, Any]]:
         """Load pure-JSON decision_tree_80.json via mtime cache."""
@@ -316,6 +325,7 @@ class LocalStorageService:
             self.resolve_team_id,
         )
         kalshi_futures = self.get_kalshi_futures_map()
+        tracking_teams = (self.get_nba_tracking_qsq_snapshot().get("teams") or {})
 
         local_map: Dict[str, Dict[str, Any]] = {}
         raw_teams = local_raw.get("teams") or local_raw.get("rankings") or local_raw
@@ -469,28 +479,17 @@ class LocalStorageService:
                 "last10_net": round(last10, 2),
                 "pre_3p_pct": float(loc.get("pre_3p_pct", loc.get("fg3_pct", 0.365))),
                 **extract_v6_team_fields(
-                    loc,
-                    lg_base,
-                    adj_drtg=adj_drtg,
-                    adj_net=adj_net,
-                    top8=top8,
-                    default_top2=default_top2,
-                    missing_par=missing_par,
+                    loc, lg_base, adj_drtg=adj_drtg, adj_net=adj_net, top8=top8,
+                    default_top2=default_top2, missing_par=missing_par,
                 ),
                 **extract_v7_team_fields(
-                    loc,
-                    ff_lg,
-                    adj_ortg=adj_ortg,
-                    adj_net=adj_net,
-                    top8=top8,
-                    missing_par=missing_par,
+                    loc, ff_lg, adj_ortg=adj_ortg, adj_net=adj_net, top8=top8, missing_par=missing_par,
                 ),
                 **extract_v8_team_fields(
-                    loc,
-                    adj_drtg=adj_drtg,
-                    adj_net=adj_net,
-                    gp_val=gp_val,
-                    tz_offset=float(g.get("tz_offset", -5)),
+                    loc, adj_drtg=adj_drtg, adj_net=adj_net, gp_val=gp_val, tz_offset=float(g.get("tz_offset", -5)),
+                ),
+                **extract_v10_team_fields(
+                    loc, tracking_teams.get(tid), adj_drtg=adj_drtg, adj_net=adj_net, pace=pace, tz_offset=float(g.get("tz_offset", -5)),
                 ),
                 "kalshi_champ_pct": kalshi_futures.get(tid),
                 "roster": roster,
@@ -565,7 +564,7 @@ class LocalStorageService:
         self, kind: str, version: Optional[str] = None
     ) -> Optional[ModelArtifact]:
         """Load and validate a pure-JSON ModelArtifact, with optional explicit version."""
-        candidates = resolve_artifact_candidates_v8(kind, version, self.get_model_manifest())
+        candidates = resolve_artifact_candidates_v10(kind, version, self.get_model_manifest())
         for item in candidates:
             path = Path(item)
             if not path.is_absolute():

@@ -40,6 +40,7 @@ from ml.playoff_model import score_playoff_features
 from ml.series_sim_helpers import (
     DEFAULT_PLAYOFFS_V3_ARTIFACT_PATH,
     DEFAULT_PLAYOFFS_V4_ARTIFACT_PATH,
+    DEFAULT_PLAYOFFS_V5_ARTIFACT_PATH,
     DEFAULT_SIGMA_SERIES,
     DEFAULT_ZIGZAG_LOGIT_SHIFT,
     SERIES_HOSTS,
@@ -65,6 +66,7 @@ DEFAULT_SCHEDULE_2027_PATH = REPO_ROOT / "data" / "raw" / "canonical_schedule_20
 __all__ = [
     "DEFAULT_PLAYOFFS_V3_ARTIFACT_PATH",
     "DEFAULT_PLAYOFFS_V4_ARTIFACT_PATH",
+    "DEFAULT_PLAYOFFS_V5_ARTIFACT_PATH",
     "DEFAULT_SIGMA_SERIES",
     "DEFAULT_ZIGZAG_LOGIT_SHIFT",
     "SERIES_HOSTS",
@@ -183,7 +185,11 @@ def predict_series_response(
 
     po_meta = (art.metadata if art is not None and isinstance(art.metadata, dict) else {}) or {}
     if "series_decision_tiers" not in po_meta:
-        champ_art = _load_preferred_playoffs_artifact(st, version="v4") or _load_preferred_playoffs_artifact(st, version="v3")
+        champ_art = (
+            _load_preferred_playoffs_artifact(st, version="v5")
+            or _load_preferred_playoffs_artifact(st, version="v4")
+            or _load_preferred_playoffs_artifact(st, version="v3")
+        )
         if champ_art is not None and isinstance(champ_art.metadata, dict):
             po_meta = champ_art.metadata
 

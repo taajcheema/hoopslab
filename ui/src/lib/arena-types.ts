@@ -209,6 +209,10 @@ export interface ArenaBacktestFlipConsensus {
   v8_market_vs_v7_market_flips?: ArenaBacktestFlipPair | null
   v8_market_vs_vegas_flips?: ArenaBacktestFlipPair | null
   v8_vs_vegas_flips?: ArenaBacktestFlipPair | null
+  v10_vs_v8_flips?: ArenaBacktestFlipPair | null
+  v10_vs_vegas_flips?: ArenaBacktestFlipPair | null
+  v10_market_vs_v8_market_flips?: ArenaBacktestFlipPair | null
+  v10_market_vs_vegas_flips?: ArenaBacktestFlipPair | null
 }
 
 export interface ArenaBacktestLeafSplit {
@@ -308,6 +312,25 @@ export interface ArenaPeriodModelRow {
   [key: string]: unknown
 }
 
+export interface ArenaTotalsRow {
+  key?: string
+  label: string
+  is_benchmark?: boolean
+  cv_mae?: number | null
+  cv_rmse?: number | null
+  val25_mae?: number | null
+  ho26_mae?: number | null
+  oos27_mae?: number | null
+  pooled_mae?: number | null
+  pooled_rmse?: number | null
+  delta_mae_vs_vegas?: number | null
+  ou_ge5_close_pct?: number | null
+  ou_ge5_open_pct?: number | null
+  ou_ge5_open_roi_pct?: number | null
+  note?: string | null
+  [key: string]: unknown
+}
+
 export interface ArenaResponse {
   as_of_date: string
   active_champions: {
@@ -317,6 +340,9 @@ export interface ArenaResponse {
     live_48m: string
     first_half?: string
     first_quarter?: string
+    second_half?: string
+    totals?: string
+    totals_market?: string
   }
   available_versions: {
     regseason: ArenaVersionOption[]
@@ -335,6 +361,8 @@ export interface ArenaResponse {
   }
   backtest_2025_2027?: ArenaBacktest20252027 | null
   period_models_ladder?: ArenaPeriodModelRow[] | Record<string, unknown> | null
+  totals_ladder?: ArenaTotalsRow[] | Record<string, unknown> | null
+  props_oracle_summary?: Record<string, unknown> | null
   live_regression_arb?: Record<string, unknown> | null
   market_ev_pockets?: Record<string, unknown> | null
   nonlinear_reject_audit?: Record<string, unknown> | null

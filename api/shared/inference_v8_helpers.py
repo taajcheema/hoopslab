@@ -482,20 +482,20 @@ def build_v8_response_extras(
     p_v8_ref = win_prob_home
     z_v8_ref = z_final
     cur_fam = artifact_model_family(artifact)
-    if mode == "regseason" and mkt_prob_home is not None and cur_fam != "nba_regseason_v8":
-        v8_art = storage.load_model_artifact("regseason", version="v8")
-        if v8_art is not None and artifact_model_family(v8_art) == "nba_regseason_v8":
-            z8_ab, _, _, _, _ = eval_art_fn(v8_art, ctx_ab, "regseason", neutral, ml_scorer)
+    if mode == "regseason" and mkt_prob_home is not None and cur_fam not in ("nba_regseason_v10", "nba_regseason_v8"):
+        ref_art = storage.load_model_artifact("regseason", version="v10") or storage.load_model_artifact("regseason", version="v8")
+        if ref_art is not None and artifact_model_family(ref_art) in ("nba_regseason_v10", "nba_regseason_v8"):
+            z8_ab, _, _, _, _ = eval_art_fn(ref_art, ctx_ab, "regseason", neutral, ml_scorer)
             if neutral and ctx_ba is not None:
-                z8_ba, _, _, _, _ = eval_art_fn(v8_art, ctx_ba, "regseason", True, ml_scorer)
+                z8_ba, _, _, _, _ = eval_art_fn(ref_art, ctx_ba, "regseason", True, ml_scorer)
                 z_v8_ref = 0.5 * (z8_ab - z8_ba)
             else:
                 z_v8_ref = z8_ab
-            p_v8_ref = apply_link_fn(z_v8_ref, v8_art.link)
+            p_v8_ref = apply_link_fn(z_v8_ref, ref_art.link)
 
     if shock_w is None and mode == "regseason" and mkt_prob_home is not None:
-        v8_mkt = storage.load_model_artifact("regseason", version="v8_market")
-        spec = ((v8_mkt.metadata or {}).get("shock_gate_spec")) if v8_mkt is not None else None
+        mkt_ref = storage.load_model_artifact("regseason", version="v10_market") or storage.load_model_artifact("regseason", version="v8_market")
+        spec = ((mkt_ref.metadata or {}).get("shock_gate_spec")) if mkt_ref is not None else None
         if isinstance(spec, Mapping):
             p_m = max(1e-6, min(1.0 - 1e-6, float(mkt_prob_home)))
             z_mkt = math.log(p_m / (1.0 - p_m))

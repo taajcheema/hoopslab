@@ -140,6 +140,14 @@ export function fmtFeatureLabel(key: string): string {
     departed_darko_70d_diff: 'Departed DARKO (70d)',
     west_to_east_tz_jetlag: 'West→East TZ Jetlag',
     shock_gate_weight: 'Shock-Gate Blend Weight',
+    qsq_rim_collision_ctr_diff: '2nd-Gen qSQ Rim Collision',
+    qsq_ng_zreg_drtg_diff: 'qSQ Non-GT Zone-Reg Def',
+    home_return_circadian_net: 'Home Return Circadian Net',
+    churn_adj_net_diff: 'Trade-Churn Adj. Net Diff',
+    trade_x_darko_gap_diff: 'Trade × DARKO Gap',
+    qsq_trans_net_diff: 'qSQ Transition Net Diff',
+    series_prev_qsq_3p_luck_fb_diff: 'Series Prev qSQ 3P Luck',
+    ref_crew_fta_resid: 'Ref Crew FTA Whistle Resid',
   }
   if (map[key]) return map[key]
   return key
