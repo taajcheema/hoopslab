@@ -28,7 +28,10 @@ from api.shared.inference_v10_helpers import (
     build_v10_response_extras,
     compute_v10_matchup_features,
     evaluate_second_half_pure,
+    extract_props_miss_weights,
     is_market_hybrid_artifact_v10,
+    lookup_props_oracle,
+    norm_player_token,
     resolve_hybrid_base_version_v10,
     score_v10_market_shock_blend,
 )
@@ -63,7 +66,7 @@ _REGSEASON_HCA_PTS = 2.6
 _PLAYOFFS_HCA_PTS = 3.2
 _REGSEASON_SIGMA = 12.2
 _PLAYOFFS_SIGMA = 11.4
-_UNKNOWN_OUT_PLAYER_FALLBACK_PAR = 2.0
+_UNKNOWN_OUT_PLAYER_FALLBACK_PAR = 0.25
 
 
 def apply_link(z: float, link: LinkType = "logit") -> float:
@@ -126,98 +129,73 @@ def _resolve_team_injuries_and_par(
     override_out: List[str],
     *,
     override_active: Optional[List[str]] = None,
+    props_miss_weights: Optional[Dict[str, float]] = None,
     replacement_bpm: float = -4.0,
 ) -> Tuple[float, float, float, float, float, float, List[PlayerImpactRow]]:
     """Compute effective (active_par, missing_par, override_delta, top3, top2, best, injury_rows)."""
     roster: List[PlayerImpactRow] = profile.get("roster", [])
-    override_tokens = [str(x).strip().lower() for x in override_out if str(x).strip()]
-    active_tokens = [str(x).strip().lower() for x in (override_active or []) if str(x).strip()]
-    matched_tokens = set()
+    override_tokens = [norm_player_token(x) for x in override_out if str(x).strip()]
+    raw_by_norm = {norm_player_token(x): str(x).strip() for x in override_out if str(x).strip()}
+    active_tokens = [norm_player_token(x) for x in (override_active or []) if str(x).strip()]
+    props_w = {norm_player_token(k): max(0.0, min(1.0, float(v))) for k, v in (props_miss_weights or {}).items() if str(k).strip()}
+    matched_tokens, eff_pars, injury_rows = set(), [], []
     pace_sc = float(profile.get("pace", 99.0)) / 100.0
     use_custom_floor = abs(replacement_bpm - (-4.0)) > 1e-6
+    effective_active = effective_missing = baseline_missing = 0.0
 
-    effective_active = 0.0
-    effective_missing = 0.0
-    baseline_missing = 0.0
-    eff_pars: List[float] = []
-    injury_rows: List[PlayerImpactRow] = []
+    def _hit(toks: List[str], pid_n: str, nm_n: str) -> Optional[str]:
+        for t in toks:
+            if t and (t == pid_n or t == nm_n or (len(t) >= 5 and (t in nm_n or nm_n in t))):
+                return t
+        return None
 
     for player in roster:
         base_weight = INJURY_WEIGHTS.get(player.injury_status, 0.0)
-        if use_custom_floor:
-            par = max(0.0, float(player.bpm_pit) - replacement_bpm) * pace_sc * (float(player.mpg) / 48.0)
-        else:
-            par = max(0.0, float(player.par_pts))
+        par = (
+            max(0.0, float(player.bpm_pit) - replacement_bpm) * pace_sc * (float(player.mpg) / 48.0)
+            if use_custom_floor
+            else max(0.0, float(player.par_pts))
+        )
         baseline_missing += par * base_weight
+        pid_l, name_l = norm_player_token(player.player_id), norm_player_token(player.name)
+        m_out = _hit(override_tokens, pid_l, name_l)
+        if m_out is not None:
+            matched_tokens.add(m_out)
+        is_act = (m_out is None) and (_hit(active_tokens, pid_l, name_l) is not None)
+        pw = props_w.get(pid_l) if pid_l in props_w else props_w.get(name_l)
 
-        pid_l = player.player_id.strip().lower()
-        name_l = player.name.strip().lower()
-
-        is_overridden_out = False
-        for tok in override_tokens:
-            if tok == pid_l or tok == name_l or (len(tok) >= 4 and tok in name_l):
-                is_overridden_out = True
-                matched_tokens.add(tok)
-                break
-
-        is_overridden_active = False
-        if not is_overridden_out and active_tokens:
-            for tok in active_tokens:
-                if tok == pid_l or tok == name_l or (len(tok) >= 4 and tok in name_l):
-                    is_overridden_active = True
-                    break
-
-        if is_overridden_out:
-            eff_par = max(par, 0.5)
-            effective_missing += eff_par
+        if m_out is not None:
+            effective_missing += max(par, 0.25)
             eff_pars.append(0.0)
-            injury_rows.append(
-                player.model_copy(
-                    update={
-                        "injury_status": "Out",
-                        "injury_note": player.injury_note or "Manual override (Out)",
-                    }
-                )
-            )
-        elif is_overridden_active:
-            effective_active += par
-            eff_pars.append(par)
+            injury_rows.append(player.model_copy(update={"injury_status": "Out", "injury_note": player.injury_note or "Manual override (Out)"}))
+        elif is_act:
+            ew = pw if (pw is not None and pw > 0.0) else 0.0
+            effective_missing += par * ew
+            act_p = par * (1.0 - ew)
+            effective_active += act_p
+            eff_pars.append(act_p)
         else:
-            miss_p = par * base_weight
-            act_p = par * (1.0 - base_weight)
-            effective_missing += miss_p
+            ew = max(base_weight, pw) if pw is not None else base_weight
+            effective_missing += par * ew
+            act_p = par * (1.0 - ew)
             effective_active += act_p
             eff_pars.append(act_p)
             if player.injury_status != "Active":
                 injury_rows.append(player.model_copy())
+            elif pw is not None and pw >= 0.20:
+                injury_rows.append(player.model_copy(update={"injury_status": "Doubtful" if pw >= 0.70 else "Questionable", "injury_note": f"Props Oracle ({int(round((1.0 - pw) * 100))}% implied mins)"}))
 
-    unmatched = [tok for tok in override_tokens if tok not in matched_tokens]
-    for tok in unmatched:
+    for tok in [t for t in override_tokens if t and t not in matched_tokens]:
         effective_missing += _UNKNOWN_OUT_PLAYER_FALLBACK_PAR
         effective_active = max(0.0, effective_active - _UNKNOWN_OUT_PLAYER_FALLBACK_PAR)
-        injury_rows.append(
-            PlayerImpactRow(
-                player_id=f"{profile['team_id']}_override_{tok}",
-                name=tok,
-                team_id=profile["team_id"],
-                position=None,
-                mpg=28.0,
-                gp=0,
-                bpm_pit=0.0,
-                par_pts=_UNKNOWN_OUT_PLAYER_FALLBACK_PAR,
-                injury_status="Out",
-                injury_note="Manual override (Out)",
-            )
-        )
+        injury_rows.append(PlayerImpactRow(player_id=f"{profile['team_id']}_override_{tok}", name=raw_by_norm.get(tok, tok), team_id=profile["team_id"], position=None, mpg=6.0, gp=0, bpm_pit=-2.5, par_pts=_UNKNOWN_OUT_PLAYER_FALLBACK_PAR, injury_status="Out", injury_note="Unmatched DNP (non-rotation fallback)"))
 
     eff_pars.sort(reverse=True)
     override_delta = effective_missing - baseline_missing
     if not use_custom_floor:
         effective_active = max(0.0, float(profile["active_par"]) - override_delta)
-        if not override_tokens and not active_tokens:
-            top3 = float(profile.get("top3_par", sum(eff_pars[:3])))
-            top2 = float(profile.get("top2_par", sum(eff_pars[:2])))
-            best = float(profile.get("best_par", eff_pars[0] if eff_pars else 0.0))
+        if not override_tokens and not active_tokens and not props_w:
+            top3, top2, best = float(profile.get("top3_par", sum(eff_pars[:3]))), float(profile.get("top2_par", sum(eff_pars[:2]))), float(profile.get("best_par", eff_pars[0] if eff_pars else 0.0))
         else:
             top3, top2, best = sum(eff_pars[:3]), sum(eff_pars[:2]), (eff_pars[0] if eff_pars else 0.0)
     else:
@@ -233,6 +211,8 @@ def _build_matchup_context(
     *,
     home_active_players: Optional[List[str]] = None,
     away_active_players: Optional[List[str]] = None,
+    home_props_miss: Optional[Dict[str, float]] = None,
+    away_props_miss: Optional[Dict[str, float]] = None,
     game_date: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Assemble antisymmetric matchup features and explicit contextual adjustments."""
@@ -242,6 +222,7 @@ def _build_matchup_context(
             home_prof,
             req.home_out_players,
             override_active=home_active_players,
+            props_miss_weights=home_props_miss,
             replacement_bpm=repl_floor,
         )
     )
@@ -250,6 +231,7 @@ def _build_matchup_context(
             away_prof,
             req.away_out_players,
             override_active=away_active_players,
+            props_miss_weights=away_props_miss,
             replacement_bpm=repl_floor,
         )
     )
@@ -303,8 +285,8 @@ def _build_matchup_context(
         h_override_par=h_override_par, a_override_par=a_override_par,
         is_national_tv=bool(req.is_national_tv), neutral=req.neutral,
     )
-    h_ov_vac = resolve_override_vacated_mins(home_prof, req.home_out_players, override_active=home_active_players)
-    a_ov_vac = resolve_override_vacated_mins(away_prof, req.away_out_players, override_active=away_active_players)
+    h_ov_vac = resolve_override_vacated_mins(home_prof, req.home_out_players, override_active=home_active_players, props_miss_weights=home_props_miss)
+    a_ov_vac = resolve_override_vacated_mins(away_prof, req.away_out_players, override_active=away_active_players, props_miss_weights=away_props_miss)
     ff_meta = storage.get_four_factors_meta()
     v7_extra = compute_v7_matchup_features(
         home_prof, away_prof, ff_meta["league_baselines"],
@@ -537,6 +519,7 @@ def _swap_request(req: PredictionRequest, home_id: str, away_id: str) -> Predict
         market_ou=req.market_ou,
         open_ou=req.open_ou,
         officials=list(req.officials),
+        apply_props_oracle=req.apply_props_oracle,
     )
 
 
@@ -638,16 +621,26 @@ class InferenceService:
         a_rem = int(away_prof.get("games_rem", max(0, 82 - int(away_prof.get("gp", 20)))))
         games_rem_min = float(min(h_rem, a_rem))
 
+        h_props_w: Optional[Dict[str, float]] = None
+        a_props_w: Optional[Dict[str, float]] = None
+        props_oracle_pre: Optional[Dict[str, Any]] = None
+        props_applied_notes: Optional[List[Dict[str, Any]]] = None
+        if req.apply_props_oracle and not disable_market:
+            props_oracle_pre, _ = lookup_props_oracle(
+                self.storage.get_player_props_snapshot(), home_id, away_id, neutral=req.neutral
+            )
+            h_props_w, a_props_w, props_applied_notes = extract_props_miss_weights(props_oracle_pre, home_id, away_id)
+
         ctx_ab = _build_matchup_context(
             home_prof, away_prof, req, self.storage,
             home_active_players=home_active_players, away_active_players=away_active_players,
-            game_date=game_date,
+            home_props_miss=h_props_w, away_props_miss=a_props_w, game_date=game_date,
         )
         ctx_ba = (
             _build_matchup_context(
                 away_prof, home_prof, _swap_request(req, home_id, away_id), self.storage,
                 home_active_players=away_active_players, away_active_players=home_active_players,
-                game_date=game_date,
+                home_props_miss=a_props_w, away_props_miss=h_props_w, game_date=game_date,
             )
             if req.neutral
             else None
@@ -743,6 +736,7 @@ class InferenceService:
         totals, qsq_profile, props_oracle = build_v10_response_extras(
             storage=self.storage, req=req, home_id=home_id, away_id=away_id,
             home_prof=home_prof, away_prof=away_prof, ctx_ab=ctx_ab, disable_market=disable_market,
+            props_oracle_override=props_oracle_pre, props_applied_notes=props_applied_notes,
         )
         sigma_out = round(sigma_final, 3) if not req.neutral else sigma_final
 

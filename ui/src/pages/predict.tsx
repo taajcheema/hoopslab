@@ -67,6 +67,7 @@ export function PredictPage() {
   const [modelVersion, setModelVersion] = useState<string>(initialVersion)
   const [site, setSite] = useState<SiteType>('home')
   const [isNationalTv, setIsNationalTv] = useState(false)
+  const [applyPropsOracle, setApplyPropsOracle] = useState(true)
   const [awayRestDays, setAwayRestDays] = useState<string>('')
   const [homeRestDays, setHomeRestDays] = useState<string>('')
   const [awayB2b, setAwayB2b] = useState(false)
@@ -144,6 +145,7 @@ export function PredictPage() {
       model_version: modelVersion,
       neutral: site === 'neutral',
       is_national_tv: isNationalTv,
+      apply_props_oracle: applyPropsOracle,
       away_rest_days: awayRestDays !== '' ? Number(awayRestDays) : null,
       home_rest_days: homeRestDays !== '' ? Number(homeRestDays) : null,
       away_b2b: awayB2b ? true : null,
@@ -177,6 +179,7 @@ export function PredictPage() {
     modelVersion,
     site,
     isNationalTv,
+    applyPropsOracle,
     awayRestDays,
     homeRestDays,
     awayB2b,
@@ -458,6 +461,18 @@ export function PredictPage() {
                     className="accent-accent"
                   />
                   <span className="font-mono text-[11px]">Nat&apos;l TV</span>
+                </label>
+                <label
+                  title="Automatically adjust active PAR using DraftKings Player Props soft-scratch & minutes-cap alerts"
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-fg-secondary"
+                >
+                  <input
+                    type="checkbox"
+                    checked={applyPropsOracle}
+                    onChange={(e) => setApplyPropsOracle(e.target.checked)}
+                    className="accent-accent"
+                  />
+                  <span className="font-mono text-[11px]">Props Auto-Adj</span>
                 </label>
               </>
             )}

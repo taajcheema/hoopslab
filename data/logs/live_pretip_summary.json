@@ -1,11 +1,13 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "season": 2027,
-  "updated_at": "2026-12-20T07:18:42.420385Z",
-  "n_games_graded": 0,
-  "dates_covered": [],
+  "updated_at": "2026-12-24T04:31:16.790294Z",
+  "n_games_graded": 10,
+  "dates_covered": [
+    "2026-12-20"
+  ],
   "models": {
-    "v6": {
+    "v10": {
       "n_games": 0,
       "su_wins": 0,
       "su_losses": 0,
@@ -17,110 +19,192 @@
       "log_loss": null,
       "brier": null,
       "margin_mae": null
+    },
+    "v10_market": {
+      "n_games": 0,
+      "su_wins": 0,
+      "su_losses": 0,
+      "su_accuracy_pct": null,
+      "ats_wins": 0,
+      "ats_losses": 0,
+      "ats_pushes": 0,
+      "ats_win_pct": null,
+      "log_loss": null,
+      "brier": null,
+      "margin_mae": null
+    },
+    "v6": {
+      "n_games": 10,
+      "su_wins": 8,
+      "su_losses": 2,
+      "su_accuracy_pct": 80.0,
+      "ats_wins": 1,
+      "ats_losses": 9,
+      "ats_pushes": 0,
+      "ats_win_pct": 10.0,
+      "log_loss": 0.53193,
+      "brier": 0.1781,
+      "margin_mae": 6.772
     },
     "v6_market": {
-      "n_games": 0,
-      "su_wins": 0,
-      "su_losses": 0,
-      "su_accuracy_pct": null,
-      "ats_wins": 0,
-      "ats_losses": 0,
+      "n_games": 10,
+      "su_wins": 8,
+      "su_losses": 2,
+      "su_accuracy_pct": 80.0,
+      "ats_wins": 5,
+      "ats_losses": 5,
       "ats_pushes": 0,
-      "ats_win_pct": null,
-      "log_loss": null,
-      "brier": null,
-      "margin_mae": null
+      "ats_win_pct": 50.0,
+      "log_loss": 0.54208,
+      "brier": 0.18144,
+      "margin_mae": 6.054
     },
     "draftkings_close": {
-      "n_games": 0,
-      "su_wins": 0,
-      "su_losses": 0,
-      "su_accuracy_pct": null,
+      "n_games": 10,
+      "su_wins": 8,
+      "su_losses": 2,
+      "su_accuracy_pct": 80.0,
       "ats_wins": 0,
       "ats_losses": 0,
       "ats_pushes": 0,
       "ats_win_pct": null,
-      "log_loss": null,
-      "brier": null,
-      "margin_mae": null
+      "log_loss": 0.54693,
+      "brier": 0.18265,
+      "margin_mae": 5.7
     },
     "kalshi_pretip": {
-      "n_games": 0,
-      "su_wins": 0,
-      "su_losses": 0,
-      "su_accuracy_pct": null,
+      "n_games": 10,
+      "su_wins": 8,
+      "su_losses": 2,
+      "su_accuracy_pct": 80.0,
       "ats_wins": 0,
       "ats_losses": 0,
       "ats_pushes": 0,
       "ats_win_pct": null,
-      "log_loss": null,
-      "brier": null,
+      "log_loss": 0.54925,
+      "brier": 0.18418,
       "margin_mae": null
+    }
+  },
+  "betting_ledger": {
+    "totals_open_ge4pt": {
+      "bets": 0,
+      "wins": 0,
+      "losses": 0,
+      "pushes": 0,
+      "win_pct": null,
+      "profit_units_1u": 0,
+      "roi_pct": null,
+      "avg_clv_pts": null
+    },
+    "v10_market_ats_ge2pt": {
+      "bets": 0,
+      "wins": 0,
+      "losses": 0,
+      "pushes": 0,
+      "win_pct": null,
+      "profit_units_1u": 0,
+      "roi_pct": null,
+      "avg_clv_pts": null
+    },
+    "v10_healthy_ml_ev": {
+      "bets": 0,
+      "wins": 0,
+      "losses": 0,
+      "pushes": 0,
+      "win_pct": null,
+      "profit_units_1u": 0,
+      "roi_pct": null,
+      "avg_clv_pts": null
+    },
+    "combined": {
+      "decided_bets": 0,
+      "profit_units_1u": 0.0,
+      "roi_pct": null,
+      "avg_clv_pts": null
     }
   },
   "decision_tiers": {
     "track_a": {
       "exclusive": {
-        "LOCK_85": {
-          "n_games": 0,
-          "wins": 0,
+        "ULTRA_90": {
+          "n_games": 1,
+          "wins": 1,
           "losses": 0,
-          "accuracy_pct": null
+          "accuracy_pct": 100.0
+        },
+        "LOCK_85": {
+          "n_games": 1,
+          "wins": 1,
+          "losses": 0,
+          "accuracy_pct": 100.0
         },
         "TRUST_80": {
-          "n_games": 0,
-          "wins": 0,
+          "n_games": 2,
+          "wins": 2,
           "losses": 0,
-          "accuracy_pct": null
+          "accuracy_pct": 100.0
         },
         "STRONG_74": {
-          "n_games": 0,
+          "n_games": 1,
           "wins": 0,
-          "losses": 0,
-          "accuracy_pct": null
+          "losses": 1,
+          "accuracy_pct": 0.0
         },
         "LEAN_66": {
-          "n_games": 0,
-          "wins": 0,
-          "losses": 0,
-          "accuracy_pct": null
+          "n_games": 4,
+          "wins": 3,
+          "losses": 1,
+          "accuracy_pct": 75.0
         },
         "PASS": {
-          "n_games": 0,
-          "wins": 0,
+          "n_games": 1,
+          "wins": 1,
           "losses": 0,
-          "accuracy_pct": null
+          "accuracy_pct": 100.0
         }
       },
       "cumulative": {
-        "LOCK_85": {
-          "n_games": 0,
-          "wins": 0,
+        "ULTRA_90": {
+          "n_games": 1,
+          "wins": 1,
           "losses": 0,
-          "accuracy_pct": null
+          "accuracy_pct": 100.0
+        },
+        "LOCK_85": {
+          "n_games": 2,
+          "wins": 2,
+          "losses": 0,
+          "accuracy_pct": 100.0
         },
         "TRUST_80_plus": {
-          "n_games": 0,
-          "wins": 0,
+          "n_games": 4,
+          "wins": 4,
           "losses": 0,
-          "accuracy_pct": null
+          "accuracy_pct": 100.0
         },
         "STRONG_74_plus": {
-          "n_games": 0,
-          "wins": 0,
-          "losses": 0,
-          "accuracy_pct": null
+          "n_games": 5,
+          "wins": 4,
+          "losses": 1,
+          "accuracy_pct": 80.0
         },
         "LEAN_66_plus": {
-          "n_games": 0,
-          "wins": 0,
-          "losses": 0,
-          "accuracy_pct": null
+          "n_games": 9,
+          "wins": 7,
+          "losses": 2,
+          "accuracy_pct": 77.78
         }
       }
     },
     "track_b": {
       "exclusive": {
+        "ULTRA_90": {
+          "n_games": 1,
+          "wins": 1,
+          "losses": 0,
+          "accuracy_pct": 100.0
+        },
         "LOCK_85": {
           "n_games": 0,
           "wins": 0,
@@ -128,54 +212,60 @@
           "accuracy_pct": null
         },
         "TRUST_80": {
-          "n_games": 0,
-          "wins": 0,
+          "n_games": 2,
+          "wins": 2,
           "losses": 0,
-          "accuracy_pct": null
+          "accuracy_pct": 100.0
         },
         "STRONG_74": {
-          "n_games": 0,
-          "wins": 0,
-          "losses": 0,
-          "accuracy_pct": null
+          "n_games": 3,
+          "wins": 2,
+          "losses": 1,
+          "accuracy_pct": 66.67
         },
         "LEAN_66": {
-          "n_games": 0,
-          "wins": 0,
-          "losses": 0,
-          "accuracy_pct": null
+          "n_games": 3,
+          "wins": 2,
+          "losses": 1,
+          "accuracy_pct": 66.67
         },
         "PASS": {
-          "n_games": 0,
-          "wins": 0,
+          "n_games": 1,
+          "wins": 1,
           "losses": 0,
-          "accuracy_pct": null
+          "accuracy_pct": 100.0
         }
       },
       "cumulative": {
-        "LOCK_85": {
-          "n_games": 0,
-          "wins": 0,
+        "ULTRA_90": {
+          "n_games": 1,
+          "wins": 1,
           "losses": 0,
-          "accuracy_pct": null
+          "accuracy_pct": 100.0
+        },
+        "LOCK_85": {
+          "n_games": 1,
+          "wins": 1,
+          "losses": 0,
+          "accuracy_pct": 100.0
         },
         "TRUST_80_plus": {
-          "n_games": 0,
-          "wins": 0,
+          "n_games": 3,
+          "wins": 3,
           "losses": 0,
-          "accuracy_pct": null
+          "accuracy_pct": 100.0
         },
         "STRONG_74_plus": {
-          "n_games": 0,
-          "wins": 0,
-          "losses": 0,
-          "accuracy_pct": null
+          "n_games": 6,
+          "wins": 5,
+          "losses": 1,
+          "accuracy_pct": 83.33
         },
         "LEAN_66_plus": {
-          "n_games": 0,
-          "wins": 0,
-          "losses": 0,
-          "accuracy_pct": null
+          "n_games": 9,
+          "wins": 7,
+          "losses": 2,
+          "accuracy_pct": 77.78
         }
       }
     }

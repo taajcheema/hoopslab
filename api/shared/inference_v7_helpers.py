@@ -17,17 +17,34 @@ from ml.hetero_sigma import build_even_volatility_features, eval_hetero_sigma
 _REGSEASON_SIGMA_FALLBACK = 13.52
 
 
+def _norm_tok(raw: str) -> str:
+    import unicodedata
+
+    s = unicodedata.normalize("NFKD", str(raw or "")).encode("ascii", "ignore").decode("ascii")
+    s = " ".join(s.replace(".", " ").replace("-", " ").replace("'", "").lower().split())
+    for sfx in (" jr", " sr", " iii", " ii", " iv"):
+        if s.endswith(sfx):
+            s = s[: -len(sfx)].strip()
+    return s
+
+
 def resolve_override_vacated_mins(
     profile: Mapping[str, Any],
     override_out: List[str],
     *,
     override_active: Optional[List[str]] = None,
+    props_miss_weights: Optional[Mapping[str, float]] = None,
 ) -> float:
-    """Estimate net delta in vacated minutes from manual Out/Active overrides (strictly symmetric)."""
+    """Estimate net delta in vacated minutes from manual Out/Active/Props overrides (strictly symmetric)."""
     roster: List[PlayerImpactRow] = profile.get("roster") or []
-    out_tokens = [str(x).strip().lower() for x in override_out if str(x).strip()]
-    act_tokens = [str(x).strip().lower() for x in (override_active or []) if str(x).strip()]
-    if not out_tokens and not act_tokens:
+    out_tokens = [_norm_tok(x) for x in override_out if str(x).strip()]
+    act_tokens = [_norm_tok(x) for x in (override_active or []) if str(x).strip()]
+    props_w = {
+        _norm_tok(k): max(0.0, min(1.0, float(v)))
+        for k, v in (props_miss_weights or {}).items()
+        if str(k).strip()
+    }
+    if not out_tokens and not act_tokens and not props_w:
         return 0.0
 
     matched_out: set[str] = set()
@@ -35,27 +52,34 @@ def resolve_override_vacated_mins(
     for player in roster:
         base_w = float(INJURY_WEIGHTS.get(player.injury_status, 0.0))
         mpg = max(0.0, float(player.mpg))
-        pid_l = player.player_id.strip().lower()
-        name_l = player.name.strip().lower()
+        pid_l = _norm_tok(player.player_id)
+        name_l = _norm_tok(player.name)
 
         is_out = False
         for tok in out_tokens:
-            if tok == pid_l or tok == name_l or (len(tok) >= 4 and tok in name_l):
+            if tok and (tok == pid_l or tok == name_l or (len(tok) >= 5 and (tok in name_l or name_l in tok))):
                 is_out = True
                 matched_out.add(tok)
                 break
         if is_out:
             delta_mins += mpg * (1.0 - base_w)
             continue
-        if act_tokens:
-            for tok in act_tokens:
-                if tok == pid_l or tok == name_l or (len(tok) >= 4 and tok in name_l):
-                    delta_mins -= mpg * base_w
-                    break
+        pw = props_w.get(pid_l)
+        if pw is None:
+            pw = props_w.get(name_l)
+        is_act = any(
+            tok and (tok == pid_l or tok == name_l or (len(tok) >= 5 and (tok in name_l or name_l in tok)))
+            for tok in act_tokens
+        )
+        if is_act:
+            eff_w = pw if (pw is not None and pw > 0.0) else 0.0
+            delta_mins += mpg * (eff_w - base_w)
+        elif pw is not None and pw > base_w:
+            delta_mins += mpg * (pw - base_w)
 
     for tok in out_tokens:
-        if tok not in matched_out:
-            delta_mins += 28.0
+        if tok and tok not in matched_out:
+            delta_mins += 6.0
     return delta_mins
 
 

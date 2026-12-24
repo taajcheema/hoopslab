@@ -156,6 +156,7 @@ class PredictionRequest(BaseModel):
     market_ou: Optional[float] = None
     open_ou: Optional[float] = None
     officials: List[str] = Field(default_factory=list)
+    apply_props_oracle: bool = False
 
 
 class SteamSignal(BaseModel):

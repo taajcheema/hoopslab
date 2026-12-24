@@ -1,5 +1,6 @@
 import type {
   ArenaResponse,
+  BetCardResponse,
   ConferenceType,
   DecisionTier,
   LiveCalculateRequest,
@@ -313,6 +314,10 @@ export async function getSlate(modelVersion?: string): Promise<SlateResponse> {
             : null,
       totals: (pred.totals ?? g.totals ?? null) as TotalsPrediction | null,
       props_oracle: (pred.props_oracle ?? g.props_oracle ?? null) as PropsOracle | null,
+      bet_action: typeof g.bet_action === 'string' ? g.bet_action : null,
+      bet_market: typeof g.bet_market === 'string' ? g.bet_market : null,
+      bet_pick_label: typeof g.bet_pick_label === 'string' ? g.bet_pick_label : null,
+      bet_ev_pct: typeof g.bet_ev_pct === 'number' ? g.bet_ev_pct : null,
     }
   })
 
@@ -378,4 +383,23 @@ export async function getScorecard(): Promise<ScorecardResponse> {
 
 export async function fetchArena(): Promise<ArenaResponse> {
   return fetchJson<ArenaResponse>('/api/arena')
+}
+
+export async function getBetCard(params?: {
+  applyPropsOracle?: boolean
+  bankroll?: number
+  kellyFraction?: number
+}): Promise<BetCardResponse> {
+  const sp = new URLSearchParams()
+  if (params?.applyPropsOracle !== undefined) {
+    sp.set('apply_props_oracle', String(params.applyPropsOracle))
+  }
+  if (params?.bankroll !== undefined) {
+    sp.set('bankroll', String(params.bankroll))
+  }
+  if (params?.kellyFraction !== undefined) {
+    sp.set('kelly_fraction', String(params.kellyFraction))
+  }
+  const qs = sp.toString() ? `?${sp.toString()}` : ''
+  return fetchJson<BetCardResponse>(`/api/bets/card${qs}`)
 }

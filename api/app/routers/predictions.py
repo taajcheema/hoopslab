@@ -6,6 +6,7 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, Query
 
 from api.app.schemas import SlateGameRow, SlateResponse
+from api.shared.bet_card_service import _extract_moneylines, evaluate_matchup_bet_signals
 from api.shared.contracts import ModeType, PredictionRequest, PredictionResponse
 from api.shared.inference_service import get_inference_service
 from api.shared.inference_v10_helpers import (
@@ -253,6 +254,7 @@ async def get_todays_slate(
             market_ou=ou_fields["dk_over_under"],
             open_ou=ou_fields["open_over_under"],
             officials=officials,
+            apply_props_oracle=(not is_started),
         )
 
         if is_started:
@@ -282,6 +284,27 @@ async def get_todays_slate(
                 away_active_players=a_active_ov,
                 game_date=g_date,
             )
+
+        dk_h_ml, dk_a_ml, dk_vig = _extract_moneylines(dk_src)
+        comb_miss_par = (
+            sum(float(p.par_pts) for p in pred.home_injuries if p.injury_status in ("Out", "Doubtful"))
+            + sum(float(p.par_pts) for p in pred.away_injuries if p.injury_status in ("Out", "Doubtful"))
+        )
+        slate_sigs, _ = evaluate_matchup_bet_signals(
+            event_id=g.event_id, state=g.state, status_detail=g.status_detail, start_time=g.start_time,
+            home_id=home_id, away_id=away_id, home_abbr=hp["abbr"], away_abbr=ap["abbr"],
+            home_color=hp["color"], away_color=ap["color"],
+            v10_prob_home=pred.win_prob_home, v10_spread_home=pred.fair_spread_home,
+            v10m_prob_home=pred.win_prob_home, v10m_spread_home=pred.fair_spread_home,
+            sigma_margin=pred.sigma_margin, combined_missing_par=comb_miss_par,
+            dk_open_spread=dk_fields["dk_open_spread"], dk_close_spread=dk_fields["dk_close_spread"],
+            dk_home_ml=dk_h_ml, dk_away_ml=dk_a_ml, dk_vig_pct=dk_vig,
+            kalshi_prob_home=(pred.steam.market_home_prob if pred.steam else None),
+            totals=pred.totals, props_oracle=pred.props_oracle, decision_tier=pred.decision_tier,
+            live_regression=g.live.regression_alert if g.live else None,
+            live_second_half=g.second_half,
+        )
+        top_bet = next((s for s in sorted(slate_sigs, key=lambda x: -float(x.get("ev_pct", 0.0))) if s["action"] == "BET"), None)
 
         slate_rows.append(
             SlateGameRow(
@@ -335,6 +358,10 @@ async def get_todays_slate(
                     if isinstance(pred.props_oracle, dict) and pred.props_oracle.get("available")
                     else None
                 ),
+                bet_action=top_bet["action"] if top_bet else None,
+                bet_market=top_bet["market"] if top_bet else None,
+                bet_pick_label=top_bet["pick_label"] if top_bet else None,
+                bet_ev_pct=top_bet["ev_pct"] if top_bet else None,
             )
         )
 

@@ -501,7 +501,10 @@ def compute_v7_matchup_features(
         "roster_true_ft_skill_diff": float(home_prof.get("roster_true_ft_skill", 0.78)) - float(away_prof.get("roster_true_ft_skill", 0.78)),
         "repl_savings_shrunk_damped_diff": h_rsav - a_rsav,
         "team_repl_o_diff": float(home_prof.get("team_repl_o", -0.75)) - float(away_prof.get("team_repl_o", -0.75)),
-        "darko_lineup_upgrade_diff": float(home_prof.get("darko_lineup_upgrade", 0.0)) - float(away_prof.get("darko_lineup_upgrade", 0.0)),
+        "darko_lineup_upgrade_diff": (
+            (float(home_prof.get("darko_lineup_upgrade", 0.0)) - 0.55 * float(h_override_par))
+            - (float(away_prof.get("darko_lineup_upgrade", 0.0)) - 0.55 * float(a_override_par))
+        ),
         # Decision-Tree v2 guard signals
         "darko_240_net_diff": (float(home_prof.get("darko_240_net", 0.0)) - 0.85 * float(h_override_par)) - (float(away_prof.get("darko_240_net", 0.0)) - 0.85 * float(a_override_par)),
         "ff_skill_mov_diff": float(home_prof.get("ff_skill_mov", 0.0)) - float(away_prof.get("ff_skill_mov", 0.0)),

@@ -9,6 +9,7 @@ neutral-site odd symmetry (<= 1e-12) and Totals even symmetry (<= 1e-12).
 from __future__ import annotations
 
 import math
+import unicodedata
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from api.shared.contracts import (
@@ -478,14 +479,80 @@ def build_qsq_profile_payload(
     }
 
 
+def norm_player_token(raw: str) -> str:
+    """Normalize player name/ID token (ASCII lowercase, punctuation & suffix stripped)."""
+    s = unicodedata.normalize("NFKD", str(raw or "")).encode("ascii", "ignore").decode("ascii")
+    s = " ".join(s.replace(".", " ").replace("-", " ").replace("'", "").lower().split())
+    for sfx in (" jr", " sr", " iii", " ii", " iv"):
+        if s.endswith(sfx):
+            s = s[: -len(sfx)].strip()
+    return s
+
+
+def extract_props_miss_weights(
+    props_oracle: Mapping[str, Any], home_id: str, away_id: str,
+) -> Tuple[Dict[str, float], Dict[str, float], List[Dict[str, Any]]]:
+    """Convert Props Oracle soft-scratches & minutes caps into per-team miss-weight overrides."""
+    h_w: Dict[str, float] = {}
+    a_w: Dict[str, float] = {}
+    notes: List[Dict[str, Any]] = []
+    if not isinstance(props_oracle, Mapping) or not props_oracle.get("available"):
+        return h_w, a_w, notes
+
+    def _put(tid: str, pid: str, name: str, weight: float, kind: str, detail: str) -> None:
+        w = max(0.0, min(1.0, float(weight)))
+        if w < 0.15:
+            return
+        target = h_w if tid == home_id else (a_w if tid == away_id else None)
+        if target is None:
+            return
+        for tok in (pid, name):
+            nt = norm_player_token(tok)
+            if nt:
+                target[nt] = max(target.get(nt, 0.0), w)
+        notes.append({"team_id": tid, "name": name or pid, "kind": kind, "miss_weight": round(w, 3), "detail": detail})
+
+    for item in props_oracle.get("soft_scratches") or []:
+        if not isinstance(item, Mapping):
+            continue
+        tid = str(item.get("team_id") or "").strip().lower()
+        w = float(item.get("suggested_miss_prob", item.get("incremental_miss_prob", 0.45)) or 0.45)
+        _put(tid, str(item.get("player_id") or ""), str(item.get("name") or ""), max(0.35, w), "SOFT_SCRATCH", f"Missing DK pts prop ({int(round(w * 100))}% sit wt)")
+
+    for item in props_oracle.get("minutes_restrictions") or []:
+        if not isinstance(item, Mapping):
+            continue
+        tid = str(item.get("team_id") or "").strip().lower()
+        scale = float(item.get("effective_par_scale", item.get("minutes_ratio", 1.0)) or 1.0)
+        if scale < 0.80:
+            w = max(0.0, min(0.85, 1.0 - scale))
+            imp_m = item.get("implied_minutes")
+            s_mpg = item.get("season_mpg")
+            det = f"{imp_m:.1f}m vs {s_mpg:.1f}m" if (imp_m is not None and s_mpg is not None) else f"{int(round(scale * 100))}% mins"
+            _put(tid, str(item.get("player_id") or ""), str(item.get("name") or ""), w, "MINUTES_CAP", det)
+
+    return h_w, a_w, notes
+
+
 def build_v10_response_extras(
     *, storage: LocalStorageService, req: PredictionRequest, home_id: str, away_id: str,
-    home_prof: Mapping[str, Any], away_prof: Mapping[str, Any], ctx_ab: Mapping[str, Any], disable_market: bool = False,
+    home_prof: Mapping[str, Any], away_prof: Mapping[str, Any], ctx_ab: Mapping[str, Any],
+    disable_market: bool = False, props_oracle_override: Optional[Dict[str, Any]] = None,
+    props_applied_notes: Optional[List[Dict[str, Any]]] = None,
 ) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any], Dict[str, Any]]:
     """Build `(totals, qsq_profile, props_oracle)` additive fields for `PredictionResponse`."""
     props_snap = storage.get_player_props_snapshot()
     tracking_snap = storage.get_nba_tracking_qsq_snapshot()
-    props_oracle, props_refs = lookup_props_oracle(props_snap, home_id, away_id, neutral=req.neutral)
+    if props_oracle_override is not None:
+        props_oracle, props_refs = dict(props_oracle_override), []
+    else:
+        props_oracle, props_refs = lookup_props_oracle(props_snap, home_id, away_id, neutral=req.neutral)
+    if props_applied_notes is not None:
+        props_oracle["auto_applied"] = len(props_applied_notes) > 0
+        props_oracle["applied_adjustments"] = list(props_applied_notes)
+    else:
+        props_oracle.setdefault("auto_applied", False)
+        props_oracle.setdefault("applied_adjustments", [])
     mkt_ou, op_ou, officials = req.market_ou, req.open_ou, list(req.officials or [])
     if not disable_market and (mkt_ou is None or not officials):
         enr_ou, enr_open, enr_refs = lookup_enrichment_ou_and_officials(storage.get_slate_enrichment_snapshot(), home_id, away_id)

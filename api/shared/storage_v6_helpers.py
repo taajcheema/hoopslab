@@ -230,6 +230,19 @@ def compute_v6_matchup_features(
     h_b2b_miss = float(home_prof.get("b2b_adj_missing_par", h_missing_par)) + h_override_par
     a_b2b_miss = float(away_prof.get("b2b_adj_missing_par", a_missing_par)) + a_override_par
 
+    h_stint_orapm = float(home_prof.get("stint_lineup_orapm", 0.0)) - 0.45 * h_override_par
+    a_stint_orapm = float(away_prof.get("stint_lineup_orapm", 0.0)) - 0.45 * a_override_par
+    h_stint_upg = float(home_prof.get("stint_rapm_upgrade", 0.0)) - 0.55 * h_override_par
+    a_stint_upg = float(away_prof.get("stint_rapm_upgrade", 0.0)) - 0.55 * a_override_par
+    h_base_miss = float(home_prof.get("missing_par", h_missing_par))
+    a_base_miss = float(away_prof.get("missing_par", a_missing_par))
+    h_ms_nl = float(home_prof.get("multi_star_nl_conf", 0.0)) - 0.15 * (
+        max(0.0, h_missing_par - 6.0) - max(0.0, h_base_miss - 6.0)
+    )
+    a_ms_nl = float(away_prof.get("multi_star_nl_conf", 0.0)) - 0.15 * (
+        max(0.0, a_missing_par - 6.0) - max(0.0, a_base_miss - 6.0)
+    )
+
     return {
         "adj_zreg_drtg_diff": (
             float(home_prof.get("adj_zreg_drtg", home_prof["adj_drtg"] - 114.0))
@@ -240,15 +253,15 @@ def compute_v6_matchup_features(
         "three_vol_collision_diff": three_vol_collision_diff,
         "rim_collision_ctr_diff": rim_collision_ctr_diff,
         "zone_val_collision_diff": zone_val_collision_diff,
-        "stint_lineup_orapm_diff": float(home_prof.get("stint_lineup_orapm", 0.0)) - float(away_prof.get("stint_lineup_orapm", 0.0)),
-        "stint_rapm_upgrade_diff": float(home_prof.get("stint_rapm_upgrade", 0.0)) - float(away_prof.get("stint_rapm_upgrade", 0.0)),
+        "stint_lineup_orapm_diff": h_stint_orapm - a_stint_orapm,
+        "stint_rapm_upgrade_diff": h_stint_upg - a_stint_upg,
         "stint_top2_rapm_diff": float(home_prof.get("stint_top2_rapm", h_top2)) - float(away_prof.get("stint_top2_rapm", a_top2)),
         "stint_top7_rapm_diff": h_stint_top7 - a_stint_top7,
         "prior_cont_played_diff": float(home_prof.get("prior_cont_played", 0.65)) - float(away_prof.get("prior_cont_played", 0.65)),
         "cont_early_prior_diff": cont_early_prior_diff,
         "dn_vol_diff": float(home_prof.get("dn_vol", 9.45)) - float(away_prof.get("dn_vol", 9.45)),
         "rest_bounceback_par_diff": h_rest_bounce - a_rest_bounce,
-        "multi_star_nl_conf_diff": float(home_prof.get("multi_star_nl_conf", 0.0)) - float(away_prof.get("multi_star_nl_conf", 0.0)),
+        "multi_star_nl_conf_diff": h_ms_nl - a_ms_nl,
         "b2b_ot_fatigue_diff": h_b2b_ot - a_b2b_ot,
         "b2b_star_rest_diff": (h_top2 if h_b2b else 0.0) - (a_top2 if a_b2b else 0.0),
         "return_rust_diff": float(home_prof.get("return_rust", 0.0)) - float(away_prof.get("return_rust", 0.0)),

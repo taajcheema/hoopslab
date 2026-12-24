@@ -298,6 +298,7 @@ export interface PredictionRequest {
   away_out_players?: string[]
   series_home_wins?: number
   series_away_wins?: number
+  apply_props_oracle?: boolean
 }
 
 export interface PredictionResponse {
@@ -382,7 +383,19 @@ export interface SlateGameRow {
   props_par_adj_pts?: number | null
   totals?: TotalsPrediction | null
   props_oracle?: PropsOracle | null
+  bet_action?: string | null
+  bet_market?: string | null
+  bet_pick_label?: string | null
+  bet_ev_pct?: number | null
 }
+
+export type {
+  BetCardResponse,
+  BetMarketType,
+  BetSignal,
+  BettingLedgerSummary,
+  PassedBetGame,
+} from './bet-types'
 
 export interface SlateResponse {
   as_of_date?: string

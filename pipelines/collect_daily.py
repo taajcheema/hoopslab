@@ -367,8 +367,8 @@ def compute_player_rosters(
                     "position": str(inj.get("position") or ""),
                     "mpg": 0.0,
                     "gp": 0,
-                    "bpm_pit": 0.0,
-                    "par_pts": 1.0,
+                    "bpm_pit": -2.5,
+                    "par_pts": 0.25,
                     "injury_status": status,
                     "injury_note": note,
                 }

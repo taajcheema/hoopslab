@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { Layout } from '@/components/layout'
 import { HomePage } from '@/pages/home'
+import { BetsPage } from '@/pages/bets'
 import { PredictPage } from '@/pages/predict'
 import { SeriesPage } from '@/pages/series'
 import { LivePage } from '@/pages/live'
@@ -14,6 +15,7 @@ export function App() {
     <Layout>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/bets" element={<BetsPage />} />
         <Route path="/predict" element={<PredictPage />} />
         <Route path="/series" element={<SeriesPage />} />
         <Route path="/live" element={<LivePage />} />

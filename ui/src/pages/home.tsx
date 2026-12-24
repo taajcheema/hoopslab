@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, ArrowUpDown, Lock, Search } from 'lucide-react'
-import { getRankings, getScorecard, getSlate } from '@/lib/api'
+import { getBetCard, getRankings, getScorecard, getSlate } from '@/lib/api'
 import type { ConferenceType, ScorecardRow, TeamRankingRow } from '@/lib/types'
 import {
   cn,
@@ -25,6 +25,7 @@ import {
 } from '@/components/ui'
 import { DecisionTierBadge, isHighConvictionTier } from '@/components/decision-tier-badge'
 import { SlateV10Pills } from '@/components/predict-v10-panels'
+import { HomeBetHighlightStrip } from '@/components/bet-card-panels'
 
 type ConfFilter = 'All' | ConferenceType
 type SlateModelVersion = 'v10' | 'v10_market' | 'v8' | 'v7'
@@ -64,6 +65,12 @@ export function HomePage() {
   const scorecardQuery = useQuery({
     queryKey: ['scorecard'],
     queryFn: () => getScorecard(),
+    retry: false,
+  })
+
+  const betCardQuery = useQuery({
+    queryKey: ['bet-card-home'],
+    queryFn: () => getBetCard({ applyPropsOracle: true, bankroll: 1000, kellyFraction: 0.25 }),
     retry: false,
   })
 
@@ -154,6 +161,12 @@ export function HomePage() {
 
         <div className="flex items-center gap-2">
           <Link
+            to="/bets"
+            className="inline-flex h-8 items-center rounded-md border border-emerald-500/35 bg-emerald-500/10 px-3 text-[12px] font-medium text-emerald-700 transition-colors duration-150 hover:bg-emerald-500/15 dark:text-emerald-400"
+          >
+            Bet Card{betCardQuery.data && betCardQuery.data.bets_count > 0 ? ` (${betCardQuery.data.bets_count})` : ''}
+          </Link>
+          <Link
             to="/playoffs"
             className="inline-flex h-8 items-center rounded-md border border-hairline bg-surface px-3 text-[12px] font-medium text-fg transition-[background-color,border-color] duration-150 hover:border-strong hover:bg-hover"
           >
@@ -219,6 +232,9 @@ export function HomePage() {
           to="/scorecard"
         />
       </section>
+
+      {/* Top Positive-EV Matches to Bet On */}
+      <HomeBetHighlightStrip card={betCardQuery.data} />
 
       {/* Tonight's Slate Strip (gracefully hides when off-day / no games) */}
       {slateGames.length > 0 && (
@@ -339,6 +355,14 @@ export function HomePage() {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
+                      {g.bet_action === 'BET' && g.bet_pick_label && (
+                        <span
+                          title={`Positive-EV play (${g.bet_ev_pct !== null && g.bet_ev_pct !== undefined ? `+${g.bet_ev_pct.toFixed(1)}% EV` : 'BET'})`}
+                          className="inline-flex items-center gap-1 rounded-sm border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400"
+                        >
+                          BET {g.bet_pick_label}
+                        </span>
+                      )}
                       {g.pretip_locked && (
                         <span
                           title="Frozen immutable pre-tip snapshot locked"

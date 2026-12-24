@@ -37,13 +37,147 @@ LOGS_DIR = REPO_ROOT / "data" / "logs"
 DEFAULT_GRADES_PATH = LOGS_DIR / "live_pretip_grades.jsonl"
 DEFAULT_SUMMARY_PATH = LOGS_DIR / "live_pretip_summary.json"
 
-_TIERS_ORDER = ("LOCK_85", "TRUST_80", "STRONG_74", "LEAN_66", "PASS")
+_TIERS_ORDER = ("ULTRA_90", "LOCK_85", "TRUST_80", "STRONG_74", "LEAN_66", "PASS")
 _CUMULATIVE_MAP = {
-    "LOCK_85": {"LOCK_85"},
-    "TRUST_80_plus": {"LOCK_85", "TRUST_80"},
-    "STRONG_74_plus": {"LOCK_85", "TRUST_80", "STRONG_74"},
-    "LEAN_66_plus": {"LOCK_85", "TRUST_80", "STRONG_74", "LEAN_66"},
+    "ULTRA_90": {"ULTRA_90"},
+    "LOCK_85": {"ULTRA_90", "LOCK_85"},
+    "TRUST_80_plus": {"ULTRA_90", "LOCK_85", "TRUST_80"},
+    "STRONG_74_plus": {"ULTRA_90", "LOCK_85", "TRUST_80", "STRONG_74"},
+    "LEAN_66_plus": {"ULTRA_90", "LOCK_85", "TRUST_80", "STRONG_74", "LEAN_66"},
 }
+
+
+def _std_vig_profit(result: Optional[str]) -> float:
+    if result == "win":
+        return 100.0 / 110.0
+    if result == "loss":
+        return -1.0
+    return 0.0
+
+
+def _american_ml_profit(ml: Optional[float], won: bool) -> Optional[float]:
+    if ml is None:
+        return None
+    v = float(ml)
+    if v == 0.0:
+        return None
+    if not won:
+        return -1.0
+    return (v / 100.0) if v > 0.0 else (100.0 / (-v))
+
+
+def _american_implied_prob(ml: Optional[float]) -> Optional[float]:
+    if ml is None:
+        return None
+    v = float(ml)
+    if v == 0.0:
+        return None
+    return (-v) / (-v + 100.0) if v < 0.0 else 100.0 / (v + 100.0)
+
+
+def _score_totals_entry(
+    tot_block: Optional[Dict[str, Any]],
+    actual_total: float,
+    dk_open_ou: Optional[float],
+    dk_close_ou: Optional[float],
+) -> Optional[Dict[str, Any]]:
+    if not isinstance(tot_block, dict) or tot_block.get("predicted_total") is None:
+        return None
+    pred_tot = float(tot_block["predicted_total"])
+    hyb_tot = float(tot_block["market_hybrid_total"]) if tot_block.get("market_hybrid_total") is not None else None
+    out: Dict[str, Any] = {
+        "predicted_total": round(pred_tot, 2),
+        "market_hybrid_total": round(hyb_tot, 2) if hyb_tot is not None else None,
+        "actual_total": actual_total,
+        "mae_fundamental": round(abs(actual_total - pred_tot), 3),
+        "mae_market": round(abs(actual_total - hyb_tot), 3) if hyb_tot is not None else None,
+        "mae_vegas_close": round(abs(actual_total - float(dk_close_ou)), 3) if dk_close_ou is not None else None,
+        "open_ou": dk_open_ou,
+        "close_ou": dk_close_ou,
+    }
+    for prefix, line in (("open", dk_open_ou), ("close", dk_close_ou)):
+        if line is None:
+            continue
+        edge = pred_tot - float(line)
+        pick = "over" if edge > 0.0 else ("under" if edge < 0.0 else "pass")
+        diff_act = actual_total - float(line)
+        if pick == "pass":
+            res = "pass"
+        elif abs(diff_act) < 1e-9:
+            res = "push"
+        else:
+            res = "win" if ((pick == "over" and diff_act > 0.0) or (pick == "under" and diff_act < 0.0)) else "loss"
+        out[f"{prefix}_edge_pts"] = round(edge, 2)
+        out[f"{prefix}_pick"] = pick
+        out[f"{prefix}_result"] = res
+        out[f"{prefix}_profit_1u"] = round(_std_vig_profit(res), 4)
+    if dk_open_ou is not None and dk_close_ou is not None and out.get("open_pick") in ("over", "under"):
+        move = float(dk_close_ou) - float(dk_open_ou)
+        out["open_to_close_clv_pts"] = round(move if out["open_pick"] == "over" else -move, 2)
+    return out
+
+
+def _score_betting_pockets(
+    v10: Dict[str, Any],
+    v10_mkt: Dict[str, Any],
+    totals_eval: Optional[Dict[str, Any]],
+    dk: Dict[str, Any],
+    actual_home_win: int,
+    actual_margin: float,
+) -> Dict[str, Any]:
+    """Compute real-vig 1u P&L & CLV across verified positive-EV pockets."""
+    pockets: Dict[str, Any] = {}
+    if isinstance(totals_eval, dict) and totals_eval.get("open_edge_pts") is not None and abs(float(totals_eval["open_edge_pts"])) >= 4.0:
+        pockets["totals_open_ge4pt"] = {
+            "pick": totals_eval["open_pick"],
+            "edge_pts": totals_eval["open_edge_pts"],
+            "result": totals_eval["open_result"],
+            "profit_1u": totals_eval["open_profit_1u"],
+            "clv_pts": totals_eval.get("open_to_close_clv_pts"),
+        }
+    dk_close_sp = dk.get("close_spread_home") if dk.get("available") else None
+    dk_open_sp = dk.get("open_spread_home") if dk.get("available") else None
+    comb_miss = float(v10.get("combined_missing_par", 0.0) or 0.0)
+    if v10_mkt.get("fair_spread_home") is not None and dk_close_sp is not None:
+        ats_edge = float(v10_mkt["fair_spread_home"]) - float(dk_close_sp)
+        if abs(ats_edge) >= 2.0 and comb_miss < 10.0:
+            side = "home" if ats_edge > 0.0 else "away"
+            diff_act = actual_margin - float(dk_close_sp)
+            res = "push" if abs(diff_act) < 1e-9 else ("win" if ((side == "home") == (diff_act > 0.0)) else "loss")
+            clv = (
+                round((float(dk_close_sp) - float(dk_open_sp)) * (1.0 if side == "home" else -1.0), 2)
+                if dk_open_sp is not None
+                else None
+            )
+            pockets["v10_market_ats_ge2pt"] = {
+                "pick": side,
+                "edge_pts": round(ats_edge, 2),
+                "result": res,
+                "profit_1u": round(_std_vig_profit(res), 4),
+                "clv_pts": clv,
+            }
+    if v10.get("win_prob_home") is not None and dk.get("available") and comb_miss < 8.0:
+        p_h = _clip_prob(float(v10["win_prob_home"]))
+        p_a = 1.0 - p_h
+        h_ml, a_ml = dk.get("close_home_moneyline"), dk.get("close_away_moneyline")
+        imp_h, imp_a = _american_implied_prob(h_ml), _american_implied_prob(a_ml)
+        if imp_h is not None and imp_a is not None:
+            eh, ea = p_h - imp_h, p_a - imp_a
+            best_e = max(eh, ea)
+            if best_e >= 0.04:
+                side = "home" if eh >= ea else "away"
+                won = (side == "home" and actual_home_win == 1) or (side == "away" and actual_home_win == 0)
+                ml_used = h_ml if side == "home" else a_ml
+                prof = _american_ml_profit(ml_used, won)
+                if prof is not None:
+                    pockets["v10_healthy_ml_ev"] = {
+                        "pick": side,
+                        "edge_pp": round(best_e * 100.0, 2),
+                        "ml": ml_used,
+                        "result": "win" if won else "loss",
+                        "profit_1u": round(prof, 4),
+                    }
+    return pockets
 
 
 def _utc_now_iso() -> str:
@@ -185,13 +319,20 @@ def grade_single_game(
     dk = frozen_game.get("draftkings") or {}
     dk_close_spread = dk.get("close_spread_home") if dk.get("available") else None
     dk_close_prob = dk.get("close_implied_home_prob") if dk.get("available") else None
+    dk_open_ou = dk.get("open_over_under") if dk.get("available") else None
+    dk_close_ou = dk.get("close_over_under") if dk.get("available") else None
 
     kalshi = frozen_game.get("kalshi") or {}
     kalshi_prob = kalshi.get("pretip_home_prob") if kalshi.get("available") else None
 
     preds = frozen_game.get("predictions") or {}
+    v10 = preds.get("v10") if isinstance(preds.get("v10"), dict) else {}
+    v10_mkt = preds.get("v10_market") if isinstance(preds.get("v10_market"), dict) else {}
     v6 = preds.get("v6") if isinstance(preds.get("v6"), dict) else {}
     v6_mkt = preds.get("v6_market") if isinstance(preds.get("v6_market"), dict) else {}
+    actual_total = float(home_score + away_score)
+    totals_eval = _score_totals_entry(preds.get("totals"), actual_total, dk_open_ou, dk_close_ou)
+    betting_pockets = _score_betting_pockets(v10, v10_mkt, totals_eval, dk, actual_home_win, actual_margin)
 
     return {
         "event_id": str(frozen_game["event_id"]),
@@ -202,13 +343,31 @@ def grade_single_game(
         "home_score": home_score,
         "away_score": away_score,
         "actual_margin_home": actual_margin,
+        "actual_total": actual_total,
         "actual_home_win": actual_home_win,
         "dk_close_spread": dk_close_spread,
+        "dk_close_ou": dk_close_ou,
         "pretip_locked": bool(frozen_game.get("pretip_locked", True)),
         "state_at_freeze": str(frozen_game.get("state_at_freeze") or "pre"),
         "frozen_at": frozen_game.get("frozen_at"),
         "graded_at": _utc_now_iso(),
         "models": {
+            "v10": _score_model_entry(
+                v10.get("win_prob_home"),
+                v10.get("fair_spread_home"),
+                actual_home_win,
+                actual_margin,
+                dk_close_spread,
+                evaluate_ats=True,
+            ),
+            "v10_market": _score_model_entry(
+                v10_mkt.get("win_prob_home"),
+                v10_mkt.get("fair_spread_home"),
+                actual_home_win,
+                actual_margin,
+                dk_close_spread,
+                evaluate_ats=True,
+            ),
             "v6": _score_model_entry(
                 v6.get("win_prob_home"),
                 v6.get("fair_spread_home"),
@@ -242,6 +401,8 @@ def grade_single_game(
                 evaluate_ats=False,
             ),
         },
+        "totals": totals_eval,
+        "betting_pockets": betting_pockets,
         "decision_tiers": {
             "track_a": _score_decision_tier(preds.get("decision_tier_track_a"), actual_home_win),
             "track_b": _score_decision_tier(preds.get("decision_tier_track_b"), actual_home_win),
@@ -254,7 +415,7 @@ def summarize_grades(rows: Sequence[Dict[str, Any]], *, season: int = 2027) -> D
     dates = sorted({str(r.get("game_date") or "")[:10] for r in rows if r.get("game_date")})
 
     models_summary: Dict[str, Dict[str, Any]] = {}
-    for mkey in ("v6", "v6_market", "draftkings_close", "kalshi_pretip"):
+    for mkey in ("v10", "v10_market", "v6", "v6_market", "draftkings_close", "kalshi_pretip"):
         entries = [
             (r.get("models") or {}).get(mkey)
             for r in rows
@@ -310,13 +471,50 @@ def summarize_grades(rows: Sequence[Dict[str, Any]], *, season: int = 2027) -> D
             }
         return {"exclusive": excl, "cumulative": cum}
 
+    betting_ledger: Dict[str, Any] = {}
+    tot_units = 0.0
+    tot_decided = 0
+    clv_all: List[float] = []
+    for pkey in ("totals_open_ge4pt", "v10_market_ats_ge2pt", "v10_healthy_ml_ev"):
+        entries = [
+            (r.get("betting_pockets") or {}).get(pkey)
+            for r in rows
+            if isinstance((r.get("betting_pockets") or {}).get(pkey), dict)
+        ]
+        w = sum(1 for e in entries if e.get("result") == "win")
+        l = sum(1 for e in entries if e.get("result") == "loss")
+        p = sum(1 for e in entries if e.get("result") == "push")
+        dec = w + l
+        units = sum(float(e.get("profit_1u", 0.0) or 0.0) for e in entries)
+        clvs = [float(e["clv_pts"]) for e in entries if e.get("clv_pts") is not None]
+        tot_units += units
+        tot_decided += dec
+        clv_all.extend(clvs)
+        betting_ledger[pkey] = {
+            "bets": len(entries),
+            "wins": w,
+            "losses": l,
+            "pushes": p,
+            "win_pct": round(100.0 * w / dec, 2) if dec > 0 else None,
+            "profit_units_1u": round(units, 2),
+            "roi_pct": round(100.0 * units / dec, 2) if dec > 0 else None,
+            "avg_clv_pts": round(sum(clvs) / len(clvs), 2) if clvs else None,
+        }
+    betting_ledger["combined"] = {
+        "decided_bets": tot_decided,
+        "profit_units_1u": round(tot_units, 2),
+        "roi_pct": round(100.0 * tot_units / tot_decided, 2) if tot_decided > 0 else None,
+        "avg_clv_pts": round(sum(clv_all) / len(clv_all), 2) if clv_all else None,
+    }
+
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "season": int(season),
         "updated_at": _utc_now_iso(),
         "n_games_graded": len(rows),
         "dates_covered": dates,
         "models": models_summary,
+        "betting_ledger": betting_ledger,
         "decision_tiers": {
             "track_a": _agg_track("track_a"),
             "track_b": _agg_track("track_b"),

@@ -106,6 +106,10 @@ class SlateGameRow(BaseModel):
     props_soft_scratch_count: int = 0
     props_restriction_count: int = 0
     props_par_adj_pts: Optional[float] = None
+    bet_action: Optional[str] = None
+    bet_market: Optional[str] = None
+    bet_pick_label: Optional[str] = None
+    bet_ev_pct: Optional[float] = None
 
 
 class SlateResponse(BaseModel):

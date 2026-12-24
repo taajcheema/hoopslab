@@ -321,7 +321,10 @@ def test_regseason_v1_and_v2_oot_benchmarks() -> None:
         games, pbox, config=PITFeatureConfig.v1_legacy(), player_config=PlayerImpactConfig.v1_legacy()
     )
     for split, season in (("holdout_2026", 2026), ("forward_2027", 2027)):
-        sdf = feat_v1[feat_v1["season"] == season].reset_index(drop=True)
+        sdf = feat_v1[feat_v1["season"] == season].sort_values(["game_date", "game_id"]).reset_index(drop=True)
+        n_frozen = int(art_v1.metrics[split].get("n_games", len(sdf)))
+        if len(sdf) > n_frozen > 0:
+            sdf = sdf.iloc[:n_frozen].reset_index(drop=True)
         y = sdf["home_win"].to_numpy(dtype=np.float64)
         p_mod, _ = score_dataframe_pure_json(art_v1, sdf, art_v1.linear.features)
         mod_met = compute_classification_metrics(y, p_mod)
@@ -329,7 +332,10 @@ def test_regseason_v1_and_v2_oot_benchmarks() -> None:
         assert abs(mod_met["brier"] - art_v1.metrics[split]["brier"]) <= 1e-5
 
     feat_v2 = build_regseason_pit_features(games, pbox)
-    sdf_27 = feat_v2[feat_v2["season"] == 2027].reset_index(drop=True)
+    sdf_27 = feat_v2[feat_v2["season"] == 2027].sort_values(["game_date", "game_id"]).reset_index(drop=True)
+    n_frozen_v2 = int(art_v2.metrics["forward_2027"].get("n_games", len(sdf_27)))
+    if len(sdf_27) > n_frozen_v2 > 0:
+        sdf_27 = sdf_27.iloc[:n_frozen_v2].reset_index(drop=True)
     y_27 = sdf_27["home_win"].to_numpy(dtype=np.float64)
     p_v2_27, _ = score_dataframe_pure_json(art_v2, sdf_27, art_v2.linear.features)
     met_v2_27 = compute_classification_metrics(y_27, p_v2_27)

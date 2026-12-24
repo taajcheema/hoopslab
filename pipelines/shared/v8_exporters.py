@@ -219,8 +219,9 @@ def merge_pit_team_scalars(
         for k, val in v7a.items():
             if k not in ("roster", "replacement_bench", "gp", "is_b2b"):
                 entry[k] = val
+        d_raw = list(v7a.get("roster") or [])
         d_rost = sorted(
-            (r for r in (v7a.get("roster") or []) if float(r.get("base_mpg", 0.0)) >= 6.0),
+            (r for r in d_raw if float(r.get("base_mpg", 0.0)) >= 6.0),
             key=lambda r: (float(r.get("darko_net", 0.0)), float(r.get("base_mpg", 0.0))),
             reverse=True,
         )
@@ -230,6 +231,46 @@ def merge_pit_team_scalars(
             * (float(entry.get("pace", 100.0)) / 100.0),
             4,
         )
+        # Shrink short-sample live roster BPM/PAR toward 3-year Kalman DARKO prior
+        if d_raw and isinstance(entry.get("roster"), list) and entry["roster"]:
+            d_by_id = {str(r.get("player_id") or "").strip(): r for r in d_raw if r.get("player_id")}
+            d_by_name = {str(r.get("name") or "").strip().lower(): r for r in d_raw if r.get("name")}
+            inj_w = {"Active": 0.0, "Probable": 0.10, "Questionable": 0.35, "Doubtful": 0.75, "Out": 1.0}
+            pace_sc = float(entry.get("pace", 99.5)) / 100.0
+            eff_pars: List[float] = []
+            tot_par, miss_par = 0.0, 0.0
+            for p in entry["roster"]:
+                if not isinstance(p, dict):
+                    continue
+                pid_s = str(p.get("player_id") or "").strip()
+                pnm_s = str(p.get("name") or "").strip().lower()
+                dm = (d_by_id.get(pid_s) if pid_s else None) or (d_by_name.get(pnm_s) if pnm_s else None)
+                gp_p = int(p.get("gp", 0) or 0)
+                mpg_p = float(p.get("mpg", 0.0) or 0.0)
+                bpm_p = float(p.get("bpm_pit", 0.0) or 0.0)
+                if dm is not None:
+                    d_net = float(dm.get("darko_net", bpm_p))
+                    d_mpg = float(dm.get("base_mpg", mpg_p) or 0.0)
+                    w_darko = 18.0 / (float(gp_p) + 18.0)
+                    bpm_blend = (1.0 - w_darko) * bpm_p + w_darko * d_net
+                    mpg_eff = mpg_p if (gp_p >= 3 and mpg_p > 0.0) else (d_mpg if d_mpg > 0.0 else mpg_p)
+                    par_new = max(0.0, (bpm_blend - (-4.0)) * (mpg_eff / 48.0) * pace_sc)
+                    p["bpm_pit"] = round(bpm_blend, 2)
+                    p["par_pts"] = round(par_new, 2)
+                    if mpg_p <= 0.0 and mpg_eff > 0.0:
+                        p["mpg"] = round(mpg_eff, 1)
+                par_v = max(0.0, float(p.get("par_pts", 0.0) or 0.0))
+                w_st = inj_w.get(str(p.get("injury_status") or "Active"), 0.0)
+                tot_par += par_v
+                miss_par += par_v * w_st
+                eff_pars.append(par_v * (1.0 - w_st))
+            entry["roster"].sort(key=lambda r: (float(r.get("par_pts", 0.0)), float(r.get("mpg", 0.0))), reverse=True)
+            eff_pars.sort(reverse=True)
+            entry["active_par"] = round(max(0.0, tot_par - miss_par), 2)
+            entry["missing_par"] = round(miss_par, 2)
+            entry["top3_par"] = round(sum(eff_pars[:3]), 2)
+            entry["top2_par"] = round(sum(eff_pars[:2]), 2)
+            entry["best_par"] = round(eff_pars[0] if eff_pars else 0.0, 2)
 
     v7b = bundle["v7b_teams"].get(tid) or {}
     if v7b:

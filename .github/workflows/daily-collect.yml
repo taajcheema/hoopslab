@@ -2,12 +2,14 @@ name: Daily NBA Data Collection, Pre-Tip Freeze & Nightly Grading
 
 on:
   schedule:
-    # 14:30 UTC: morning SDV/ratings refresh + grade yesterday's frozen pre-tip games
+    # 14:30 UTC (9:30 AM ET): morning SDV/ratings refresh, Opening O/U strike capture & nightly CLV/vig grading
     - cron: "30 14 * * *"
-    # 22:15 UTC (5:15 PM ET): NBA official injury report refresh + pre-tip freeze
+    # 22:15 UTC (5:15 PM ET): NBA official injury PDF + DraftKings Props Oracle refresh + pre-tip freeze
     - cron: "15 22 * * *"
-    # 00:15 UTC (7:15 PM ET): closing line & confirmed starters pre-tip lock
-    - cron: "15 0 * * *"
+    # 23:45 UTC (6:45 PM ET): T-15m East slate confirmed starters + Props Oracle auto-adj pre-tip lock
+    - cron: "45 23 * * *"
+    # 00:45 UTC (7:45 PM ET): Central/West slate closing lines & confirmed starters pre-tip lock
+    - cron: "45 0 * * *"
   workflow_dispatch:
     inputs:
       run_weekly:

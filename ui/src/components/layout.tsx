@@ -9,6 +9,7 @@ import {
   Radio,
   SlidersHorizontal,
   Sun,
+  Target,
   Trophy,
 } from 'lucide-react'
 import { useTheme } from '@/context/theme-context'
@@ -16,6 +17,7 @@ import { cn } from '@/lib/utils'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true, icon: LayoutGrid },
+  { to: '/bets', label: 'Bets', end: false, icon: Target },
   { to: '/predict', label: 'Predict', end: false, icon: SlidersHorizontal },
   { to: '/series', label: 'Series', end: false, icon: GitBranch },
   { to: '/live', label: 'Live', end: false, icon: Radio },
@@ -105,7 +107,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Mobile Bottom Navigation Bar (icons on mobile only) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-7 border-t border-hairline bg-shell/95 backdrop-blur-sm md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-8 border-t border-hairline bg-shell/95 backdrop-blur-sm md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon
