@@ -92,7 +92,9 @@ jobs:
             data/local_team_stats.json \
             data/logs/forward_2027_scorecard.json \
             data/logs/live_pretip_grades.jsonl \
-            data/logs/live_pretip_summary.json; do
+            data/logs/live_pretip_summary.json \
+            data/logs/alert_state.json \
+            data/logs/bet_alerts.jsonl; do
             [ -e "$p" ] && git add "$p"
           done
           if git diff --cached --quiet; then
@@ -102,14 +104,32 @@ jobs:
             git push
           fi
 
+      - name: Dispatch BET-tier alerts (ntfy / webhook when configured)
+        env:
+          HOOPSLAB_NTFY_TOPIC: ${{ secrets.HOOPSLAB_NTFY_TOPIC }}
+          HOOPSLAB_DISCORD_WEBHOOK: ${{ secrets.HOOPSLAB_DISCORD_WEBHOOK }}
+          HOOPSLAB_API_URL: ${{ secrets.RENDER_API_URL }}
+        run: |
+          if [ -z "${HOOPSLAB_NTFY_TOPIC}" ] && [ -z "${HOOPSLAB_DISCORD_WEBHOOK}" ]; then
+            echo "No cloud alert secret configured; running dry-run audit log only."
+            python pipelines/bet_alert_agent.py --mode pretip --dry-run || true
+          elif [ "${{ github.event.schedule }}" = "30 14 * * *" ]; then
+            python pipelines/bet_alert_agent.py --mode morning-recap || true
+          else
+            python pipelines/bet_alert_agent.py --mode pretip || true
+          fi
+
       - name: Ping API health endpoint
-        if: ${{ secrets.API_HEALTH_URL != '' || secrets.RENDER_API_URL != '' || secrets.HF_SPACE_URL != '' }}
         env:
           API_HEALTH_URL: ${{ secrets.API_HEALTH_URL }}
           RENDER_API_URL: ${{ secrets.RENDER_API_URL }}
           HF_SPACE_URL: ${{ secrets.HF_SPACE_URL }}
         run: |
           RAW_URL="${API_HEALTH_URL:-${RENDER_API_URL:-${HF_SPACE_URL}}}"
+          if [ -z "${RAW_URL}" ]; then
+            echo "No API health URL secret configured; skipping ping."
+            exit 0
+          fi
           case "${RAW_URL%/}" in
             */api/health|*/health) URL="${RAW_URL%/}" ;;
             *) URL="${RAW_URL%/}/api/health" ;;

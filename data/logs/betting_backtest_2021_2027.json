@@ -1,0 +1,2049 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-24T19:02:44.602848Z",
+  "methodology": "Strictly walk-forward OOT (train < season_y) with nested selection (2021-2024) -> holdout validation (2025-2027) and real vig.",
+  "headline_pockets": [
+    {
+      "key": "totals_open_ge4",
+      "label": "Totals O/U (>=4pt Near Open)",
+      "scope": "2025\u201327 OOT (-110)",
+      "venue": "DK / FD / Circa -110 (6:30 AM PT)",
+      "bets": 932,
+      "record": "557-375",
+      "hit_rate_pct": 59.76,
+      "flat_units": 131.36,
+      "roi_pct": 14.09,
+      "avg_clv_pts": 2.89,
+      "status": "ACTIVE_BET"
+    },
+    {
+      "key": "healthy_ml_kalshi_nov_jan",
+      "label": "Healthy ML (PAR<8, >=6pp)",
+      "scope": "2025\u201327 Nov\u2013Jan (Kalshi 1%)",
+      "venue": "Kalshi Limit (T-15m)",
+      "bets": 356,
+      "record": "154-202",
+      "hit_rate_pct": 43.26,
+      "flat_units": 40.0,
+      "roi_pct": 11.24,
+      "avg_clv_pts": null,
+      "status": "ACTIVE_BET"
+    },
+    {
+      "key": "live_regression_buy",
+      "label": "Live Q1\u2013Q3 REGRESSION_BUY",
+      "scope": "2025\u201327 OOT (767g)",
+      "venue": "Kalshi Live Limit (Timeouts)",
+      "bets": 767,
+      "record": "425-342",
+      "hit_rate_pct": 55.41,
+      "flat_units": null,
+      "roi_pct": 12.58,
+      "avg_clv_pts": null,
+      "status": "ACTIVE_BET"
+    },
+    {
+      "key": "totals_close_ge5",
+      "label": "Totals O/U (>=5pt Steamed/Close)",
+      "scope": "2021\u201327 OOT (-110)",
+      "venue": "DK / FD -110 (5pt+ only)",
+      "bets": 1755,
+      "record": "932-823",
+      "hit_rate_pct": 53.11,
+      "flat_units": 24.27,
+      "roi_pct": 1.38,
+      "avg_clv_pts": null,
+      "status": "ACTIVE_BET"
+    },
+    {
+      "key": "ats_closing_recent",
+      "label": "Closing Spread ATS (>=2pt)",
+      "scope": "2025\u201327 OOT (-110)",
+      "venue": "Downgraded to LEAN (3pt+ BET)",
+      "bets": 414,
+      "record": "214-198",
+      "hit_rate_pct": 51.94,
+      "flat_units": -3.45,
+      "roi_pct": -0.84,
+      "avg_clv_pts": null,
+      "status": "LEAN_ONLY"
+    }
+  ],
+  "year_by_year": [
+    {
+      "season": 2021,
+      "totals_open_ge4": {
+        "bets": 0,
+        "wins": 0,
+        "losses": 0,
+        "pushes": 0,
+        "hit_rate_pct": null,
+        "flat_units": 0.0,
+        "roi_pct": null,
+        "z_vs_5238": null
+      },
+      "totals_close_ge5": {
+        "bets": 226,
+        "wins": 122,
+        "losses": 104,
+        "pushes": 0,
+        "hit_rate_pct": 53.98,
+        "flat_units": 6.91,
+        "roi_pct": 3.06,
+        "z_vs_5238": 0.48
+      },
+      "ml_kalshi_1pct": {
+        "bets": 280,
+        "wins": 140,
+        "losses": 140,
+        "pushes": 0,
+        "hit_rate_pct": 50.0,
+        "flat_units": 48.12,
+        "roi_pct": 17.19,
+        "z_vs_5238": -0.8
+      },
+      "ml_book_45pct": {
+        "bets": 222,
+        "wins": 108,
+        "losses": 114,
+        "pushes": 0,
+        "hit_rate_pct": 48.65,
+        "flat_units": 27.14,
+        "roi_pct": 12.23,
+        "z_vs_5238": -1.11
+      },
+      "ats_v10m_ge2": {
+        "bets": 140,
+        "wins": 74,
+        "losses": 63,
+        "pushes": 3,
+        "hit_rate_pct": 54.01,
+        "flat_units": 4.27,
+        "roi_pct": 3.12,
+        "z_vs_5238": 0.38
+      },
+      "ats_v10m_ge3": {
+        "bets": 22,
+        "wins": 14,
+        "losses": 8,
+        "pushes": 0,
+        "hit_rate_pct": 63.64,
+        "flat_units": 4.73,
+        "roi_pct": 21.49,
+        "z_vs_5238": 1.06
+      }
+    },
+    {
+      "season": 2022,
+      "totals_open_ge4": {
+        "bets": 0,
+        "wins": 0,
+        "losses": 0,
+        "pushes": 0,
+        "hit_rate_pct": null,
+        "flat_units": 0.0,
+        "roi_pct": null,
+        "z_vs_5238": null
+      },
+      "totals_close_ge5": {
+        "bets": 277,
+        "wins": 140,
+        "losses": 135,
+        "pushes": 2,
+        "hit_rate_pct": 50.91,
+        "flat_units": -7.73,
+        "roi_pct": -2.81,
+        "z_vs_5238": -0.49
+      },
+      "ml_kalshi_1pct": {
+        "bets": 209,
+        "wins": 105,
+        "losses": 104,
+        "pushes": 0,
+        "hit_rate_pct": 50.24,
+        "flat_units": 10.13,
+        "roi_pct": 4.85,
+        "z_vs_5238": -0.62
+      },
+      "ml_book_45pct": {
+        "bets": 143,
+        "wins": 67,
+        "losses": 76,
+        "pushes": 0,
+        "hit_rate_pct": 46.85,
+        "flat_units": 0.91,
+        "roi_pct": 0.64,
+        "z_vs_5238": -1.32
+      },
+      "ats_v10m_ge2": {
+        "bets": 107,
+        "wins": 56,
+        "losses": 51,
+        "pushes": 0,
+        "hit_rate_pct": 52.34,
+        "flat_units": -0.09,
+        "roi_pct": -0.08,
+        "z_vs_5238": -0.01
+      },
+      "ats_v10m_ge3": {
+        "bets": 32,
+        "wins": 17,
+        "losses": 15,
+        "pushes": 0,
+        "hit_rate_pct": 53.12,
+        "flat_units": 0.45,
+        "roi_pct": 1.42,
+        "z_vs_5238": 0.08
+      }
+    },
+    {
+      "season": 2023,
+      "totals_open_ge4": {
+        "bets": 0,
+        "wins": 0,
+        "losses": 0,
+        "pushes": 0,
+        "hit_rate_pct": null,
+        "flat_units": 0.0,
+        "roi_pct": null,
+        "z_vs_5238": null
+      },
+      "totals_close_ge5": {
+        "bets": 254,
+        "wins": 131,
+        "losses": 118,
+        "pushes": 5,
+        "hit_rate_pct": 52.61,
+        "flat_units": 1.09,
+        "roi_pct": 0.44,
+        "z_vs_5238": 0.07
+      },
+      "ml_kalshi_1pct": {
+        "bets": 284,
+        "wins": 147,
+        "losses": 137,
+        "pushes": 0,
+        "hit_rate_pct": 51.76,
+        "flat_units": 66.87,
+        "roi_pct": 23.55,
+        "z_vs_5238": -0.21
+      },
+      "ml_book_45pct": {
+        "bets": 205,
+        "wins": 105,
+        "losses": 100,
+        "pushes": 0,
+        "hit_rate_pct": 51.22,
+        "flat_units": 43.18,
+        "roi_pct": 21.06,
+        "z_vs_5238": -0.33
+      },
+      "ats_v10m_ge2": {
+        "bets": 155,
+        "wins": 90,
+        "losses": 63,
+        "pushes": 2,
+        "hit_rate_pct": 58.82,
+        "flat_units": 18.82,
+        "roi_pct": 12.3,
+        "z_vs_5238": 1.6
+      },
+      "ats_v10m_ge3": {
+        "bets": 43,
+        "wins": 30,
+        "losses": 12,
+        "pushes": 1,
+        "hit_rate_pct": 71.43,
+        "flat_units": 15.27,
+        "roi_pct": 36.36,
+        "z_vs_5238": 2.47
+      }
+    },
+    {
+      "season": 2024,
+      "totals_open_ge4": {
+        "bets": 463,
+        "wins": 257,
+        "losses": 203,
+        "pushes": 3,
+        "hit_rate_pct": 55.87,
+        "flat_units": 30.64,
+        "roi_pct": 6.66,
+        "z_vs_5238": 1.5,
+        "avg_clv_pts": 1.98
+      },
+      "totals_close_ge5": {
+        "bets": 330,
+        "wins": 184,
+        "losses": 145,
+        "pushes": 1,
+        "hit_rate_pct": 55.93,
+        "flat_units": 22.27,
+        "roi_pct": 6.77,
+        "z_vs_5238": 1.29
+      },
+      "ml_kalshi_1pct": {
+        "bets": 293,
+        "wins": 141,
+        "losses": 152,
+        "pushes": 0,
+        "hit_rate_pct": 48.12,
+        "flat_units": 34.94,
+        "roi_pct": 11.93,
+        "z_vs_5238": -1.46
+      },
+      "ml_book_45pct": {
+        "bets": 209,
+        "wins": 94,
+        "losses": 115,
+        "pushes": 0,
+        "hit_rate_pct": 44.98,
+        "flat_units": 7.41,
+        "roi_pct": 3.55,
+        "z_vs_5238": -2.14
+      },
+      "ats_v10m_ge2": {
+        "bets": 173,
+        "wins": 97,
+        "losses": 73,
+        "pushes": 3,
+        "hit_rate_pct": 57.06,
+        "flat_units": 15.18,
+        "roi_pct": 8.93,
+        "z_vs_5238": 1.22
+      },
+      "ats_v10m_ge3": {
+        "bets": 37,
+        "wins": 24,
+        "losses": 13,
+        "pushes": 0,
+        "hit_rate_pct": 64.86,
+        "flat_units": 8.82,
+        "roi_pct": 23.83,
+        "z_vs_5238": 1.52
+      }
+    },
+    {
+      "season": 2025,
+      "totals_open_ge4": {
+        "bets": 444,
+        "wins": 284,
+        "losses": 160,
+        "pushes": 0,
+        "hit_rate_pct": 63.96,
+        "flat_units": 98.18,
+        "roi_pct": 22.11,
+        "z_vs_5238": 4.89,
+        "avg_clv_pts": 3.88
+      },
+      "totals_close_ge5": {
+        "bets": 303,
+        "wins": 168,
+        "losses": 135,
+        "pushes": 0,
+        "hit_rate_pct": 55.45,
+        "flat_units": 17.73,
+        "roi_pct": 5.85,
+        "z_vs_5238": 1.07
+      },
+      "ml_kalshi_1pct": {
+        "bets": 241,
+        "wins": 112,
+        "losses": 129,
+        "pushes": 0,
+        "hit_rate_pct": 46.47,
+        "flat_units": 62.05,
+        "roi_pct": 25.75,
+        "z_vs_5238": -1.84
+      },
+      "ml_book_45pct": {
+        "bets": 170,
+        "wins": 80,
+        "losses": 90,
+        "pushes": 0,
+        "hit_rate_pct": 47.06,
+        "flat_units": 36.31,
+        "roi_pct": 21.36,
+        "z_vs_5238": -1.39
+      },
+      "ats_v10m_ge2": {
+        "bets": 147,
+        "wins": 85,
+        "losses": 61,
+        "pushes": 1,
+        "hit_rate_pct": 58.22,
+        "flat_units": 16.27,
+        "roi_pct": 11.15,
+        "z_vs_5238": 1.41
+      },
+      "ats_v10m_ge3": {
+        "bets": 43,
+        "wins": 29,
+        "losses": 14,
+        "pushes": 0,
+        "hit_rate_pct": 67.44,
+        "flat_units": 12.36,
+        "roi_pct": 28.75,
+        "z_vs_5238": 1.98
+      }
+    },
+    {
+      "season": 2026,
+      "totals_open_ge4": {
+        "bets": 353,
+        "wins": 198,
+        "losses": 155,
+        "pushes": 0,
+        "hit_rate_pct": 56.09,
+        "flat_units": 25.0,
+        "roi_pct": 7.08,
+        "z_vs_5238": 1.4,
+        "avg_clv_pts": 1.91
+      },
+      "totals_close_ge5": {
+        "bets": 254,
+        "wins": 123,
+        "losses": 131,
+        "pushes": 0,
+        "hit_rate_pct": 48.43,
+        "flat_units": -19.18,
+        "roi_pct": -7.55,
+        "z_vs_5238": -1.26
+      },
+      "ml_kalshi_1pct": {
+        "bets": 269,
+        "wins": 113,
+        "losses": 156,
+        "pushes": 0,
+        "hit_rate_pct": 42.01,
+        "flat_units": 13.57,
+        "roi_pct": 5.05,
+        "z_vs_5238": -3.41
+      },
+      "ml_book_45pct": {
+        "bets": 196,
+        "wins": 83,
+        "losses": 113,
+        "pushes": 0,
+        "hit_rate_pct": 42.35,
+        "flat_units": 2.84,
+        "roi_pct": 1.45,
+        "z_vs_5238": -2.81
+      },
+      "ats_v10m_ge2": {
+        "bets": 186,
+        "wins": 88,
+        "losses": 97,
+        "pushes": 1,
+        "hit_rate_pct": 47.57,
+        "flat_units": -17.0,
+        "roi_pct": -9.19,
+        "z_vs_5238": -1.31
+      },
+      "ats_v10m_ge3": {
+        "bets": 51,
+        "wins": 22,
+        "losses": 28,
+        "pushes": 1,
+        "hit_rate_pct": 44.0,
+        "flat_units": -8.0,
+        "roi_pct": -16.0,
+        "z_vs_5238": -1.19
+      }
+    },
+    {
+      "season": 2027,
+      "totals_open_ge4": {
+        "bets": 135,
+        "wins": 75,
+        "losses": 60,
+        "pushes": 0,
+        "hit_rate_pct": 55.56,
+        "flat_units": 8.18,
+        "roi_pct": 6.06,
+        "z_vs_5238": 0.74,
+        "avg_clv_pts": 2.19
+      },
+      "totals_close_ge5": {
+        "bets": 100,
+        "wins": 45,
+        "losses": 55,
+        "pushes": 0,
+        "hit_rate_pct": 45.0,
+        "flat_units": -14.09,
+        "roi_pct": -14.09,
+        "z_vs_5238": -1.48
+      },
+      "ml_kalshi_1pct": {
+        "bets": 109,
+        "wins": 49,
+        "losses": 60,
+        "pushes": 0,
+        "hit_rate_pct": 44.95,
+        "flat_units": -1.32,
+        "roi_pct": -1.21,
+        "z_vs_5238": -1.55
+      },
+      "ml_book_45pct": {
+        "bets": 69,
+        "wins": 29,
+        "losses": 40,
+        "pushes": 0,
+        "hit_rate_pct": 42.03,
+        "flat_units": -2.0,
+        "roi_pct": -2.9,
+        "z_vs_5238": -1.72
+      },
+      "ats_v10m_ge2": {
+        "bets": 81,
+        "wins": 41,
+        "losses": 40,
+        "pushes": 0,
+        "hit_rate_pct": 50.62,
+        "flat_units": -2.73,
+        "roi_pct": -3.37,
+        "z_vs_5238": -0.32
+      },
+      "ats_v10m_ge3": {
+        "bets": 23,
+        "wins": 14,
+        "losses": 9,
+        "pushes": 0,
+        "hit_rate_pct": 60.87,
+        "flat_units": 3.73,
+        "roi_pct": 16.21,
+        "z_vs_5238": 0.82
+      }
+    }
+  ],
+  "subpockets": {
+    "totals": {
+      "open_2025_2027_ge3": {
+        "bets": 1342,
+        "wins": 769,
+        "losses": 573,
+        "pushes": 0,
+        "hit_rate_pct": 57.3,
+        "flat_units": 126.09,
+        "roi_pct": 9.4,
+        "z_vs_5238": 3.61,
+        "avg_clv_pts": 2.38
+      },
+      "open_2025_2027_ge4": {
+        "bets": 932,
+        "wins": 557,
+        "losses": 375,
+        "pushes": 0,
+        "hit_rate_pct": 59.76,
+        "flat_units": 131.36,
+        "roi_pct": 14.09,
+        "z_vs_5238": 4.51,
+        "avg_clv_pts": 2.89
+      },
+      "open_2025_2027_ge5": {
+        "bets": 636,
+        "wins": 383,
+        "losses": 253,
+        "pushes": 0,
+        "hit_rate_pct": 60.22,
+        "flat_units": 95.18,
+        "roi_pct": 14.97,
+        "z_vs_5238": 3.96,
+        "avg_clv_pts": 3.43
+      },
+      "open_2025_2027_ge4_OVER": {
+        "bets": 633,
+        "wins": 375,
+        "losses": 258,
+        "pushes": 0,
+        "hit_rate_pct": 59.24,
+        "flat_units": 82.91,
+        "roi_pct": 13.1,
+        "z_vs_5238": 3.46,
+        "avg_clv_pts": 2.65
+      },
+      "open_2025_2027_ge4_UNDER": {
+        "bets": 299,
+        "wins": 182,
+        "losses": 117,
+        "pushes": 0,
+        "hit_rate_pct": 60.87,
+        "flat_units": 48.45,
+        "roi_pct": 16.21,
+        "z_vs_5238": 2.94,
+        "avg_clv_pts": 3.39
+      },
+      "open_2025_2027_ge4_ref_agree": {
+        "bets": 459,
+        "wins": 277,
+        "losses": 182,
+        "pushes": 0,
+        "hit_rate_pct": 60.35,
+        "flat_units": 69.82,
+        "roi_pct": 15.21,
+        "z_vs_5238": 3.42,
+        "avg_clv_pts": 2.73
+      },
+      "close_2021_2024_ge5": {
+        "bets": 1087,
+        "wins": 577,
+        "losses": 502,
+        "pushes": 8,
+        "hit_rate_pct": 53.48,
+        "flat_units": 22.55,
+        "roi_pct": 2.09,
+        "z_vs_5238": 0.72
+      },
+      "close_2025_2027_ge5": {
+        "bets": 657,
+        "wins": 336,
+        "losses": 321,
+        "pushes": 0,
+        "hit_rate_pct": 51.14,
+        "flat_units": -15.55,
+        "roi_pct": -2.37,
+        "z_vs_5238": -0.64
+      },
+      "close_2025_2027_ge4": {
+        "bets": 972,
+        "wins": 501,
+        "losses": 471,
+        "pushes": 0,
+        "hit_rate_pct": 51.54,
+        "flat_units": -15.55,
+        "roi_pct": -1.6,
+        "z_vs_5238": -0.52
+      }
+    },
+    "healthy_ml": {
+      "sel_2021_2024": {
+        "kalshi_1pct_all": {
+          "bets": 1066,
+          "wins": 533,
+          "losses": 533,
+          "pushes": 0,
+          "hit_rate_pct": 50.0,
+          "flat_units": 160.07,
+          "roi_pct": 15.02,
+          "z_vs_5238": -1.56
+        },
+        "kalshi_1pct_dogs": {
+          "bets": 759,
+          "wins": 313,
+          "losses": 446,
+          "pushes": 0,
+          "hit_rate_pct": 41.24,
+          "flat_units": 129.62,
+          "roi_pct": 17.08,
+          "z_vs_5238": -6.15
+        },
+        "kalshi_1pct_mid_dogs": {
+          "bets": 695,
+          "wins": 304,
+          "losses": 391,
+          "pushes": 0,
+          "hit_rate_pct": 43.74,
+          "flat_units": 142.46,
+          "roi_pct": 20.5,
+          "z_vs_5238": -4.56
+        },
+        "kalshi_1pct_favs": {
+          "bets": 307,
+          "wins": 220,
+          "losses": 87,
+          "pushes": 0,
+          "hit_rate_pct": 71.66,
+          "flat_units": 30.45,
+          "roi_pct": 9.92,
+          "z_vs_5238": 6.76
+        },
+        "kalshi_1pct_nov_jan": {
+          "bets": 535,
+          "wins": 269,
+          "losses": 266,
+          "pushes": 0,
+          "hit_rate_pct": 50.28,
+          "flat_units": 78.37,
+          "roi_pct": 14.65,
+          "z_vs_5238": -0.97
+        },
+        "kalshi_1pct_oct_nov": {
+          "bets": 298,
+          "wins": 167,
+          "losses": 131,
+          "pushes": 0,
+          "hit_rate_pct": 56.04,
+          "flat_units": 53.87,
+          "roi_pct": 18.08,
+          "z_vs_5238": 1.27
+        },
+        "kalshi_1pct_feb_apr": {
+          "bets": 412,
+          "wins": 201,
+          "losses": 211,
+          "pushes": 0,
+          "hit_rate_pct": 48.79,
+          "flat_units": 68.69,
+          "roi_pct": 16.67,
+          "z_vs_5238": -1.46
+        },
+        "kalshi_1pct_par_lt6": {
+          "bets": 759,
+          "wins": 380,
+          "losses": 379,
+          "pushes": 0,
+          "hit_rate_pct": 50.07,
+          "flat_units": 102.98,
+          "roi_pct": 13.57,
+          "z_vs_5238": -1.28
+        },
+        "book_45pct_all": {
+          "bets": 779,
+          "wins": 374,
+          "losses": 405,
+          "pushes": 0,
+          "hit_rate_pct": 48.01,
+          "flat_units": 78.65,
+          "roi_pct": 10.1,
+          "z_vs_5238": -2.44
+        },
+        "book_45pct_dogs": {
+          "bets": 594,
+          "wins": 244,
+          "losses": 350,
+          "pushes": 0,
+          "hit_rate_pct": 41.08,
+          "flat_units": 65.77,
+          "roi_pct": 11.07,
+          "z_vs_5238": -5.52
+        },
+        "book_45pct_nov_jan": {
+          "bets": 397,
+          "wins": 199,
+          "losses": 198,
+          "pushes": 0,
+          "hit_rate_pct": 50.13,
+          "flat_units": 54.72,
+          "roi_pct": 13.78,
+          "z_vs_5238": -0.9
+        }
+      },
+      "val_2025_2027": {
+        "kalshi_1pct_all": {
+          "bets": 619,
+          "wins": 274,
+          "losses": 345,
+          "pushes": 0,
+          "hit_rate_pct": 44.26,
+          "flat_units": 74.3,
+          "roi_pct": 12.0,
+          "z_vs_5238": -4.04
+        },
+        "kalshi_1pct_dogs": {
+          "bets": 482,
+          "wins": 187,
+          "losses": 295,
+          "pushes": 0,
+          "hit_rate_pct": 38.8,
+          "flat_units": 77.72,
+          "roi_pct": 16.12,
+          "z_vs_5238": -5.97
+        },
+        "kalshi_1pct_mid_dogs": {
+          "bets": 408,
+          "wins": 175,
+          "losses": 233,
+          "pushes": 0,
+          "hit_rate_pct": 42.89,
+          "flat_units": 85.45,
+          "roi_pct": 20.94,
+          "z_vs_5238": -3.84
+        },
+        "kalshi_1pct_favs": {
+          "bets": 137,
+          "wins": 87,
+          "losses": 50,
+          "pushes": 0,
+          "hit_rate_pct": 63.5,
+          "flat_units": -3.41,
+          "roi_pct": -2.49,
+          "z_vs_5238": 2.61
+        },
+        "kalshi_1pct_nov_jan": {
+          "bets": 356,
+          "wins": 154,
+          "losses": 202,
+          "pushes": 0,
+          "hit_rate_pct": 43.26,
+          "flat_units": 40.0,
+          "roi_pct": 11.24,
+          "z_vs_5238": -3.45
+        },
+        "kalshi_1pct_oct_nov": {
+          "bets": 275,
+          "wins": 120,
+          "losses": 155,
+          "pushes": 0,
+          "hit_rate_pct": 43.64,
+          "flat_units": 11.26,
+          "roi_pct": 4.09,
+          "z_vs_5238": -2.9
+        },
+        "kalshi_1pct_feb_apr": {
+          "bets": 161,
+          "wins": 77,
+          "losses": 84,
+          "pushes": 0,
+          "hit_rate_pct": 47.83,
+          "flat_units": 37.68,
+          "roi_pct": 23.4,
+          "z_vs_5238": -1.16
+        },
+        "kalshi_1pct_par_lt6": {
+          "bets": 441,
+          "wins": 198,
+          "losses": 243,
+          "pushes": 0,
+          "hit_rate_pct": 44.9,
+          "flat_units": 55.37,
+          "roi_pct": 12.55,
+          "z_vs_5238": -3.15
+        },
+        "book_45pct_all": {
+          "bets": 435,
+          "wins": 192,
+          "losses": 243,
+          "pushes": 0,
+          "hit_rate_pct": 44.14,
+          "flat_units": 37.15,
+          "roi_pct": 8.54,
+          "z_vs_5238": -3.44
+        },
+        "book_45pct_dogs": {
+          "bets": 351,
+          "wins": 140,
+          "losses": 211,
+          "pushes": 0,
+          "hit_rate_pct": 39.89,
+          "flat_units": 42.16,
+          "roi_pct": 12.01,
+          "z_vs_5238": -4.69
+        },
+        "book_45pct_nov_jan": {
+          "bets": 247,
+          "wins": 104,
+          "losses": 143,
+          "pushes": 0,
+          "hit_rate_pct": 42.11,
+          "flat_units": 6.75,
+          "roi_pct": 2.73,
+          "z_vs_5238": -3.23
+        }
+      },
+      "all_2021_2027": {
+        "kalshi_1pct_all": {
+          "bets": 1685,
+          "wins": 807,
+          "losses": 878,
+          "pushes": 0,
+          "hit_rate_pct": 47.89,
+          "flat_units": 234.37,
+          "roi_pct": 13.91,
+          "z_vs_5238": -3.69
+        },
+        "kalshi_1pct_dogs": {
+          "bets": 1241,
+          "wins": 500,
+          "losses": 741,
+          "pushes": 0,
+          "hit_rate_pct": 40.29,
+          "flat_units": 207.34,
+          "roi_pct": 16.71,
+          "z_vs_5238": -8.53
+        },
+        "kalshi_1pct_mid_dogs": {
+          "bets": 1103,
+          "wins": 479,
+          "losses": 624,
+          "pushes": 0,
+          "hit_rate_pct": 43.43,
+          "flat_units": 227.91,
+          "roi_pct": 20.66,
+          "z_vs_5238": -5.95
+        },
+        "kalshi_1pct_favs": {
+          "bets": 444,
+          "wins": 307,
+          "losses": 137,
+          "pushes": 0,
+          "hit_rate_pct": 69.14,
+          "flat_units": 27.04,
+          "roi_pct": 6.09,
+          "z_vs_5238": 7.07
+        },
+        "kalshi_1pct_nov_jan": {
+          "bets": 891,
+          "wins": 423,
+          "losses": 468,
+          "pushes": 0,
+          "hit_rate_pct": 47.47,
+          "flat_units": 118.37,
+          "roi_pct": 13.29,
+          "z_vs_5238": -2.93
+        },
+        "kalshi_1pct_oct_nov": {
+          "bets": 573,
+          "wins": 287,
+          "losses": 286,
+          "pushes": 0,
+          "hit_rate_pct": 50.09,
+          "flat_units": 65.13,
+          "roi_pct": 11.37,
+          "z_vs_5238": -1.1
+        },
+        "kalshi_1pct_feb_apr": {
+          "bets": 573,
+          "wins": 278,
+          "losses": 295,
+          "pushes": 0,
+          "hit_rate_pct": 48.52,
+          "flat_units": 106.37,
+          "roi_pct": 18.56,
+          "z_vs_5238": -1.85
+        },
+        "kalshi_1pct_par_lt6": {
+          "bets": 1200,
+          "wins": 578,
+          "losses": 622,
+          "pushes": 0,
+          "hit_rate_pct": 48.17,
+          "flat_units": 158.34,
+          "roi_pct": 13.2,
+          "z_vs_5238": -2.92
+        },
+        "book_45pct_all": {
+          "bets": 1214,
+          "wins": 566,
+          "losses": 648,
+          "pushes": 0,
+          "hit_rate_pct": 46.62,
+          "flat_units": 115.8,
+          "roi_pct": 9.54,
+          "z_vs_5238": -4.02
+        },
+        "book_45pct_dogs": {
+          "bets": 945,
+          "wins": 384,
+          "losses": 561,
+          "pushes": 0,
+          "hit_rate_pct": 40.63,
+          "flat_units": 107.92,
+          "roi_pct": 11.42,
+          "z_vs_5238": -7.23
+        },
+        "book_45pct_nov_jan": {
+          "bets": 644,
+          "wins": 303,
+          "losses": 341,
+          "pushes": 0,
+          "hit_rate_pct": 47.05,
+          "flat_units": 61.46,
+          "roi_pct": 9.54,
+          "z_vs_5238": -2.71
+        }
+      }
+    },
+    "spread_ats": {
+      "sel_2021_2024": {
+        "ge2_all": {
+          "bets": 575,
+          "wins": 317,
+          "losses": 250,
+          "pushes": 8,
+          "hit_rate_pct": 55.91,
+          "flat_units": 38.18,
+          "roi_pct": 6.73,
+          "z_vs_5238": 1.68
+        },
+        "ge25_all": {
+          "bets": 286,
+          "wins": 171,
+          "losses": 111,
+          "pushes": 4,
+          "hit_rate_pct": 60.64,
+          "flat_units": 44.45,
+          "roi_pct": 15.76,
+          "z_vs_5238": 2.78
+        },
+        "ge3_all": {
+          "bets": 134,
+          "wins": 85,
+          "losses": 48,
+          "pushes": 1,
+          "hit_rate_pct": 63.91,
+          "flat_units": 29.27,
+          "roi_pct": 22.01,
+          "z_vs_5238": 2.66
+        },
+        "ge2_home_dog": {
+          "bets": 224,
+          "wins": 123,
+          "losses": 94,
+          "pushes": 7,
+          "hit_rate_pct": 56.68,
+          "flat_units": 17.82,
+          "roi_pct": 8.21,
+          "z_vs_5238": 1.27
+        },
+        "ge2_road_dog": {
+          "bets": 248,
+          "wins": 134,
+          "losses": 114,
+          "pushes": 0,
+          "hit_rate_pct": 54.03,
+          "flat_units": 7.82,
+          "roi_pct": 3.15,
+          "z_vs_5238": 0.52
+        },
+        "ge2_fav": {
+          "bets": 103,
+          "wins": 60,
+          "losses": 42,
+          "pushes": 1,
+          "hit_rate_pct": 58.82,
+          "flat_units": 12.55,
+          "roi_pct": 12.3,
+          "z_vs_5238": 1.3
+        }
+      },
+      "val_2025_2027": {
+        "ge2_all": {
+          "bets": 414,
+          "wins": 214,
+          "losses": 198,
+          "pushes": 2,
+          "hit_rate_pct": 51.94,
+          "flat_units": -3.45,
+          "roi_pct": -0.84,
+          "z_vs_5238": -0.18
+        },
+        "ge25_all": {
+          "bets": 236,
+          "wins": 129,
+          "losses": 106,
+          "pushes": 1,
+          "hit_rate_pct": 54.89,
+          "flat_units": 11.27,
+          "roi_pct": 4.8,
+          "z_vs_5238": 0.77
+        },
+        "ge3_all": {
+          "bets": 117,
+          "wins": 65,
+          "losses": 51,
+          "pushes": 1,
+          "hit_rate_pct": 56.03,
+          "flat_units": 8.09,
+          "roi_pct": 6.97,
+          "z_vs_5238": 0.79
+        },
+        "ge2_home_dog": {
+          "bets": 161,
+          "wins": 85,
+          "losses": 75,
+          "pushes": 1,
+          "hit_rate_pct": 53.12,
+          "flat_units": 2.27,
+          "roi_pct": 1.42,
+          "z_vs_5238": 0.19
+        },
+        "ge2_road_dog": {
+          "bets": 181,
+          "wins": 97,
+          "losses": 84,
+          "pushes": 0,
+          "hit_rate_pct": 53.59,
+          "flat_units": 4.18,
+          "roi_pct": 2.31,
+          "z_vs_5238": 0.33
+        },
+        "ge2_fav": {
+          "bets": 71,
+          "wins": 32,
+          "losses": 38,
+          "pushes": 1,
+          "hit_rate_pct": 45.71,
+          "flat_units": -8.91,
+          "roi_pct": -12.73,
+          "z_vs_5238": -1.12
+        }
+      },
+      "all_2021_2027": {
+        "ge2_all": {
+          "bets": 989,
+          "wins": 531,
+          "losses": 448,
+          "pushes": 10,
+          "hit_rate_pct": 54.24,
+          "flat_units": 34.73,
+          "roi_pct": 3.55,
+          "z_vs_5238": 1.16
+        },
+        "ge25_all": {
+          "bets": 522,
+          "wins": 300,
+          "losses": 217,
+          "pushes": 5,
+          "hit_rate_pct": 58.03,
+          "flat_units": 55.73,
+          "roi_pct": 10.78,
+          "z_vs_5238": 2.57
+        },
+        "ge3_all": {
+          "bets": 251,
+          "wins": 150,
+          "losses": 99,
+          "pushes": 2,
+          "hit_rate_pct": 60.24,
+          "flat_units": 37.36,
+          "roi_pct": 15.01,
+          "z_vs_5238": 2.48
+        },
+        "ge2_home_dog": {
+          "bets": 385,
+          "wins": 208,
+          "losses": 169,
+          "pushes": 8,
+          "hit_rate_pct": 55.17,
+          "flat_units": 20.09,
+          "roi_pct": 5.33,
+          "z_vs_5238": 1.09
+        },
+        "ge2_road_dog": {
+          "bets": 429,
+          "wins": 231,
+          "losses": 198,
+          "pushes": 0,
+          "hit_rate_pct": 53.85,
+          "flat_units": 12.0,
+          "roi_pct": 2.8,
+          "z_vs_5238": 0.61
+        },
+        "ge2_fav": {
+          "bets": 174,
+          "wins": 92,
+          "losses": 80,
+          "pushes": 2,
+          "hit_rate_pct": 53.49,
+          "flat_units": 3.64,
+          "roi_pct": 2.11,
+          "z_vs_5238": 0.29
+        }
+      }
+    },
+    "second_half_2h": {
+      "all_2021_2027": {
+        "trust80_uncapped": {
+          "bets": 147,
+          "wins": 118,
+          "losses": 22,
+          "pushes": 7,
+          "hit_rate_pct": 84.29,
+          "flat_units": 85.27,
+          "roi_pct": 60.91,
+          "z_vs_5238": 7.56
+        },
+        "trust80_cap_m1h_le16": {
+          "bets": 116,
+          "wins": 94,
+          "losses": 17,
+          "pushes": 5,
+          "hit_rate_pct": 84.68,
+          "flat_units": 68.45,
+          "roi_pct": 61.67,
+          "z_vs_5238": 6.81
+        },
+        "strong74_uncapped": {
+          "bets": 795,
+          "wins": 596,
+          "losses": 171,
+          "pushes": 28,
+          "hit_rate_pct": 77.71,
+          "flat_units": 370.82,
+          "roi_pct": 48.35,
+          "z_vs_5238": 14.04
+        },
+        "strong74_cap_m1h_le16": {
+          "bets": 633,
+          "wins": 481,
+          "losses": 128,
+          "pushes": 24,
+          "hit_rate_pct": 78.98,
+          "flat_units": 309.27,
+          "roi_pct": 50.78,
+          "z_vs_5238": 13.14
+        },
+        "blowout_only_m1h_gt16": {
+          "bets": 170,
+          "wins": 119,
+          "losses": 47,
+          "pushes": 4,
+          "hit_rate_pct": 71.69,
+          "flat_units": 61.18,
+          "roi_pct": 36.86,
+          "z_vs_5238": 4.98
+        }
+      },
+      "val_2025_2027": {
+        "trust80_uncapped": {
+          "bets": 111,
+          "wins": 87,
+          "losses": 20,
+          "pushes": 4,
+          "hit_rate_pct": 81.31,
+          "flat_units": 59.09,
+          "roi_pct": 55.23,
+          "z_vs_5238": 5.99
+        },
+        "trust80_cap_m1h_le16": {
+          "bets": 89,
+          "wins": 71,
+          "losses": 15,
+          "pushes": 3,
+          "hit_rate_pct": 82.56,
+          "flat_units": 49.55,
+          "roi_pct": 57.61,
+          "z_vs_5238": 5.6
+        },
+        "strong74_uncapped": {
+          "bets": 479,
+          "wins": 357,
+          "losses": 106,
+          "pushes": 16,
+          "hit_rate_pct": 77.11,
+          "flat_units": 218.55,
+          "roi_pct": 47.2,
+          "z_vs_5238": 10.65
+        },
+        "strong74_cap_m1h_le16": {
+          "bets": 395,
+          "wins": 302,
+          "losses": 79,
+          "pushes": 14,
+          "hit_rate_pct": 79.27,
+          "flat_units": 195.55,
+          "roi_pct": 51.32,
+          "z_vs_5238": 10.51
+        },
+        "blowout_only_m1h_gt16": {
+          "bets": 91,
+          "wins": 58,
+          "losses": 31,
+          "pushes": 2,
+          "hit_rate_pct": 65.17,
+          "flat_units": 21.73,
+          "roi_pct": 24.41,
+          "z_vs_5238": 2.42
+        }
+      }
+    },
+    "playoffs_v5": {
+      "series_120_win_pct": 75.0,
+      "series_120_win_ll": 0.5255,
+      "delta_win_ll_vs_vegas_bps": -470.0,
+      "elite_lock_90": {
+        "n_series": 67,
+        "total_series": 120,
+        "coverage_pct": 55.83,
+        "wins": 59,
+        "accuracy_pct": 88.06,
+        "winner_log_loss": 0.3987,
+        "winner_brier": 0.1106,
+        "min_series_prob": 0.75,
+        "require_stint_top7_agree": true
+      }
+    }
+  },
+  "portfolios": {
+    "combined_2025_2027_flat1u": {
+      "n_bets": 1288,
+      "decided": 1288,
+      "wins": 711,
+      "losses": 577,
+      "hit_rate_pct": 55.2,
+      "flat_units": 171.37,
+      "flat_roi_pct": 13.3,
+      "start_bankroll": 1000.0,
+      "terminal_bankroll": 2713.66,
+      "total_return_pct": 171.4,
+      "cagr_pct": 39.5,
+      "sharpe_ann": 2.91,
+      "max_dd_pct": 8.6,
+      "max_loss_streak": 10,
+      "monthly_curve": [
+        {
+          "month": "2024-10",
+          "bankroll": 1084.55
+        },
+        {
+          "month": "2024-11",
+          "bankroll": 1591.19
+        },
+        {
+          "month": "2024-12",
+          "bankroll": 1800.81
+        },
+        {
+          "month": "2025-01",
+          "bankroll": 1920.51
+        },
+        {
+          "month": "2025-02",
+          "bankroll": 1968.7
+        },
+        {
+          "month": "2025-03",
+          "bankroll": 2161.42
+        },
+        {
+          "month": "2025-04",
+          "bankroll": 2235.97
+        },
+        {
+          "month": "2025-10",
+          "bankroll": 2224.15
+        },
+        {
+          "month": "2025-11",
+          "bankroll": 2244.82
+        },
+        {
+          "month": "2025-12",
+          "bankroll": 2557.72
+        },
+        {
+          "month": "2026-01",
+          "bankroll": 2463.64
+        },
+        {
+          "month": "2026-02",
+          "bankroll": 2531.82
+        },
+        {
+          "month": "2026-03",
+          "bankroll": 2670.0
+        },
+        {
+          "month": "2026-04",
+          "bankroll": 2572.73
+        },
+        {
+          "month": "2026-10",
+          "bankroll": 2599.1
+        },
+        {
+          "month": "2026-11",
+          "bankroll": 2614.49
+        },
+        {
+          "month": "2026-12",
+          "bankroll": 2713.66
+        }
+      ],
+      "monte_carlo": {
+        "trials": 10000,
+        "p5_terminal": 1846.0,
+        "p50_terminal": 2707.0,
+        "p95_terminal": 4098.0,
+        "prob_profitable_pct": 100.0,
+        "p95_max_dd_pct": 12.6
+      }
+    },
+    "combined_2025_2027_kelly_015x": {
+      "n_bets": 1288,
+      "decided": 1288,
+      "wins": 711,
+      "losses": 577,
+      "hit_rate_pct": 55.2,
+      "flat_units": 171.37,
+      "flat_roi_pct": 13.3,
+      "start_bankroll": 1000.0,
+      "terminal_bankroll": 4355.07,
+      "total_return_pct": 335.5,
+      "cagr_pct": 63.3,
+      "sharpe_ann": 2.45,
+      "max_dd_pct": 23.1,
+      "max_loss_streak": 10,
+      "monthly_curve": [
+        {
+          "month": "2024-10",
+          "bankroll": 1040.84
+        },
+        {
+          "month": "2024-11",
+          "bankroll": 1317.87
+        },
+        {
+          "month": "2024-12",
+          "bankroll": 1519.81
+        },
+        {
+          "month": "2025-01",
+          "bankroll": 1762.65
+        },
+        {
+          "month": "2025-02",
+          "bankroll": 1911.38
+        },
+        {
+          "month": "2025-03",
+          "bankroll": 2418.2
+        },
+        {
+          "month": "2025-04",
+          "bankroll": 2694.46
+        },
+        {
+          "month": "2025-10",
+          "bankroll": 2664.82
+        },
+        {
+          "month": "2025-11",
+          "bankroll": 2713.47
+        },
+        {
+          "month": "2025-12",
+          "bankroll": 3688.9
+        },
+        {
+          "month": "2026-01",
+          "bankroll": 3301.76
+        },
+        {
+          "month": "2026-02",
+          "bankroll": 3648.88
+        },
+        {
+          "month": "2026-03",
+          "bankroll": 4472.63
+        },
+        {
+          "month": "2026-04",
+          "bankroll": 4002.88
+        },
+        {
+          "month": "2026-10",
+          "bankroll": 3950.13
+        },
+        {
+          "month": "2026-11",
+          "bankroll": 4192.08
+        },
+        {
+          "month": "2026-12",
+          "bankroll": 4355.07
+        }
+      ],
+      "monte_carlo": {
+        "trials": 10000,
+        "p5_terminal": 2120.0,
+        "p50_terminal": 4405.0,
+        "p95_terminal": 9065.0,
+        "prob_profitable_pct": 100.0,
+        "p95_max_dd_pct": 30.7
+      }
+    },
+    "combined_2025_2027_kelly_025x": {
+      "n_bets": 1288,
+      "decided": 1288,
+      "wins": 711,
+      "losses": 577,
+      "hit_rate_pct": 55.2,
+      "flat_units": 171.37,
+      "flat_roi_pct": 13.3,
+      "start_bankroll": 1000.0,
+      "terminal_bankroll": 6028.58,
+      "total_return_pct": 502.9,
+      "cagr_pct": 82.0,
+      "sharpe_ann": 2.39,
+      "max_dd_pct": 28.7,
+      "max_loss_streak": 10,
+      "monthly_curve": [
+        {
+          "month": "2024-10",
+          "bankroll": 1046.05
+        },
+        {
+          "month": "2024-11",
+          "bankroll": 1396.12
+        },
+        {
+          "month": "2024-12",
+          "bankroll": 1632.82
+        },
+        {
+          "month": "2025-01",
+          "bankroll": 1968.44
+        },
+        {
+          "month": "2025-02",
+          "bankroll": 2202.52
+        },
+        {
+          "month": "2025-03",
+          "bankroll": 2969.86
+        },
+        {
+          "month": "2025-04",
+          "bankroll": 3407.78
+        },
+        {
+          "month": "2025-10",
+          "bankroll": 3358.67
+        },
+        {
+          "month": "2025-11",
+          "bankroll": 3460.73
+        },
+        {
+          "month": "2025-12",
+          "bankroll": 5065.43
+        },
+        {
+          "month": "2026-01",
+          "bankroll": 4307.07
+        },
+        {
+          "month": "2026-02",
+          "bankroll": 4917.17
+        },
+        {
+          "month": "2026-03",
+          "bankroll": 6399.9
+        },
+        {
+          "month": "2026-04",
+          "bankroll": 5572.18
+        },
+        {
+          "month": "2026-10",
+          "bankroll": 5416.84
+        },
+        {
+          "month": "2026-11",
+          "bankroll": 5810.3
+        },
+        {
+          "month": "2026-12",
+          "bankroll": 6028.58
+        }
+      ],
+      "monte_carlo": {
+        "trials": 10000,
+        "p5_terminal": 2398.0,
+        "p50_terminal": 6108.0,
+        "p95_terminal": 15410.0,
+        "prob_profitable_pct": 100.0,
+        "p95_max_dd_pct": 38.2
+      }
+    },
+    "totals_open_2025_2027_kelly_025x": {
+      "n_bets": 932,
+      "decided": 932,
+      "wins": 557,
+      "losses": 375,
+      "hit_rate_pct": 59.76,
+      "flat_units": 131.36,
+      "flat_roi_pct": 14.09,
+      "start_bankroll": 1000.0,
+      "terminal_bankroll": 5323.33,
+      "total_return_pct": 432.3,
+      "cagr_pct": 74.6,
+      "sharpe_ann": 2.72,
+      "max_dd_pct": 25.7,
+      "max_loss_streak": 6,
+      "monthly_curve": [
+        {
+          "month": "2024-10",
+          "bankroll": 1046.05
+        },
+        {
+          "month": "2024-11",
+          "bankroll": 1353.69
+        },
+        {
+          "month": "2024-12",
+          "bankroll": 1838.13
+        },
+        {
+          "month": "2025-01",
+          "bankroll": 1958.65
+        },
+        {
+          "month": "2025-02",
+          "bankroll": 2191.57
+        },
+        {
+          "month": "2025-03",
+          "bankroll": 2955.09
+        },
+        {
+          "month": "2025-04",
+          "bankroll": 3390.82
+        },
+        {
+          "month": "2025-10",
+          "bankroll": 3341.96
+        },
+        {
+          "month": "2025-11",
+          "bankroll": 3584.38
+        },
+        {
+          "month": "2025-12",
+          "bankroll": 3923.45
+        },
+        {
+          "month": "2026-01",
+          "bankroll": 4098.93
+        },
+        {
+          "month": "2026-02",
+          "bankroll": 4679.55
+        },
+        {
+          "month": "2026-03",
+          "bankroll": 6090.63
+        },
+        {
+          "month": "2026-04",
+          "bankroll": 5302.91
+        },
+        {
+          "month": "2026-10",
+          "bankroll": 5155.08
+        },
+        {
+          "month": "2026-11",
+          "bankroll": 5084.02
+        },
+        {
+          "month": "2026-12",
+          "bankroll": 5323.33
+        }
+      ],
+      "monte_carlo": {
+        "trials": 10000,
+        "p5_terminal": 2372.0,
+        "p50_terminal": 5343.0,
+        "p95_terminal": 11717.0,
+        "prob_profitable_pct": 100.0,
+        "p95_max_dd_pct": 32.7
+      }
+    },
+    "kalshi_ml_2021_2027_kelly_015x": {
+      "n_bets": 1685,
+      "decided": 1685,
+      "wins": 807,
+      "losses": 878,
+      "hit_rate_pct": 47.89,
+      "flat_units": 234.37,
+      "flat_roi_pct": 13.91,
+      "start_bankroll": 1000.0,
+      "terminal_bankroll": 17265.51,
+      "total_return_pct": 1626.6,
+      "cagr_pct": 50.2,
+      "sharpe_ann": 1.9,
+      "max_dd_pct": 35.7,
+      "max_loss_streak": 11,
+      "monthly_curve": [
+        {
+          "month": "2020-12",
+          "bankroll": 954.54
+        },
+        {
+          "month": "2021-01",
+          "bankroll": 1315.05
+        },
+        {
+          "month": "2021-02",
+          "bankroll": 1389.95
+        },
+        {
+          "month": "2021-03",
+          "bankroll": 1819.85
+        },
+        {
+          "month": "2021-04",
+          "bankroll": 1940.82
+        },
+        {
+          "month": "2021-05",
+          "bankroll": 1822.99
+        },
+        {
+          "month": "2021-10",
+          "bankroll": 1778.87
+        },
+        {
+          "month": "2021-11",
+          "bankroll": 2215.82
+        },
+        {
+          "month": "2021-12",
+          "bankroll": 2083.95
+        },
+        {
+          "month": "2022-01",
+          "bankroll": 2012.54
+        },
+        {
+          "month": "2022-02",
+          "bankroll": 1940.26
+        },
+        {
+          "month": "2022-03",
+          "bankroll": 2145.5
+        },
+        {
+          "month": "2022-04",
+          "bankroll": 2062.31
+        },
+        {
+          "month": "2022-10",
+          "bankroll": 2697.37
+        },
+        {
+          "month": "2022-11",
+          "bankroll": 2856.74
+        },
+        {
+          "month": "2022-12",
+          "bankroll": 3378.23
+        },
+        {
+          "month": "2023-01",
+          "bankroll": 4032.5
+        },
+        {
+          "month": "2023-02",
+          "bankroll": 4651.09
+        },
+        {
+          "month": "2023-03",
+          "bankroll": 4324.22
+        },
+        {
+          "month": "2023-04",
+          "bankroll": 4482.1
+        },
+        {
+          "month": "2023-10",
+          "bankroll": 4242.3
+        },
+        {
+          "month": "2023-11",
+          "bankroll": 5099.67
+        },
+        {
+          "month": "2023-12",
+          "bankroll": 5251.88
+        },
+        {
+          "month": "2024-01",
+          "bankroll": 5051.67
+        },
+        {
+          "month": "2024-02",
+          "bankroll": 5014.15
+        },
+        {
+          "month": "2024-03",
+          "bankroll": 7074.3
+        },
+        {
+          "month": "2024-04",
+          "bankroll": 7219.66
+        },
+        {
+          "month": "2024-10",
+          "bankroll": 7290.56
+        },
+        {
+          "month": "2024-11",
+          "bankroll": 8392.0
+        },
+        {
+          "month": "2024-12",
+          "bankroll": 8392.43
+        },
+        {
+          "month": "2025-01",
+          "bankroll": 9422.49
+        },
+        {
+          "month": "2025-02",
+          "bankroll": 10918.55
+        },
+        {
+          "month": "2025-03",
+          "bankroll": 15062.33
+        },
+        {
+          "month": "2025-04",
+          "bankroll": 15680.48
+        },
+        {
+          "month": "2025-10",
+          "bankroll": 16023.61
+        },
+        {
+          "month": "2025-11",
+          "bankroll": 15033.09
+        },
+        {
+          "month": "2025-12",
+          "bankroll": 20696.61
+        },
+        {
+          "month": "2026-01",
+          "bankroll": 17270.84
+        },
+        {
+          "month": "2026-02",
+          "bankroll": 16348.64
+        },
+        {
+          "month": "2026-03",
+          "bankroll": 16606.78
+        },
+        {
+          "month": "2026-04",
+          "bankroll": 16628.04
+        },
+        {
+          "month": "2026-10",
+          "bankroll": 15527.35
+        },
+        {
+          "month": "2026-11",
+          "bankroll": 16271.5
+        },
+        {
+          "month": "2026-12",
+          "bankroll": 17265.51
+        }
+      ],
+      "monte_carlo": {
+        "trials": 10000,
+        "p5_terminal": 4882.0,
+        "p50_terminal": 17461.0,
+        "p95_terminal": 61971.0,
+        "prob_profitable_pct": 100.0,
+        "p95_max_dd_pct": 43.9
+      }
+    },
+    "kalshi_ml_2021_2027_kelly_025x": {
+      "n_bets": 1685,
+      "decided": 1685,
+      "wins": 807,
+      "losses": 878,
+      "hit_rate_pct": 47.89,
+      "flat_units": 234.37,
+      "flat_roi_pct": 13.91,
+      "start_bankroll": 1000.0,
+      "terminal_bankroll": 35370.33,
+      "total_return_pct": 3437.0,
+      "cagr_pct": 66.4,
+      "sharpe_ann": 1.85,
+      "max_dd_pct": 46.7,
+      "max_loss_streak": 11,
+      "monthly_curve": [
+        {
+          "month": "2020-12",
+          "bankroll": 933.02
+        },
+        {
+          "month": "2021-01",
+          "bankroll": 1399.47
+        },
+        {
+          "month": "2021-02",
+          "bankroll": 1505.42
+        },
+        {
+          "month": "2021-03",
+          "bankroll": 2165.63
+        },
+        {
+          "month": "2021-04",
+          "bankroll": 2352.07
+        },
+        {
+          "month": "2021-05",
+          "bankroll": 2162.22
+        },
+        {
+          "month": "2021-10",
+          "bankroll": 2087.12
+        },
+        {
+          "month": "2021-11",
+          "bankroll": 2788.84
+        },
+        {
+          "month": "2021-12",
+          "bankroll": 2558.23
+        },
+        {
+          "month": "2022-01",
+          "bankroll": 2434.56
+        },
+        {
+          "month": "2022-02",
+          "bankroll": 2289.63
+        },
+        {
+          "month": "2022-03",
+          "bankroll": 2610.71
+        },
+        {
+          "month": "2022-04",
+          "bankroll": 2467.55
+        },
+        {
+          "month": "2022-10",
+          "bankroll": 3475.4
+        },
+        {
+          "month": "2022-11",
+          "bankroll": 3648.38
+        },
+        {
+          "month": "2022-12",
+          "bankroll": 4552.68
+        },
+        {
+          "month": "2023-01",
+          "bankroll": 5690.11
+        },
+        {
+          "month": "2023-02",
+          "bankroll": 6877.95
+        },
+        {
+          "month": "2023-03",
+          "bankroll": 6128.07
+        },
+        {
+          "month": "2023-04",
+          "bankroll": 6424.41
+        },
+        {
+          "month": "2023-10",
+          "bankroll": 5974.78
+        },
+        {
+          "month": "2023-11",
+          "bankroll": 7636.25
+        },
+        {
+          "month": "2023-12",
+          "bankroll": 7863.38
+        },
+        {
+          "month": "2024-01",
+          "bankroll": 7406.97
+        },
+        {
+          "month": "2024-02",
+          "bankroll": 7239.38
+        },
+        {
+          "month": "2024-03",
+          "bankroll": 11467.7
+        },
+        {
+          "month": "2024-04",
+          "bankroll": 11754.43
+        },
+        {
+          "month": "2024-10",
+          "bankroll": 12008.53
+        },
+        {
+          "month": "2024-11",
+          "bankroll": 14390.28
+        },
+        {
+          "month": "2024-12",
+          "bankroll": 14341.54
+        },
+        {
+          "month": "2025-01",
+          "bankroll": 16740.46
+        },
+        {
+          "month": "2025-02",
+          "bankroll": 20116.32
+        },
+        {
+          "month": "2025-03",
+          "bankroll": 30637.94
+        },
+        {
+          "month": "2025-04",
+          "bankroll": 32222.47
+        },
+        {
+          "month": "2025-10",
+          "bankroll": 32946.22
+        },
+        {
+          "month": "2025-11",
+          "bankroll": 31319.69
+        },
+        {
+          "month": "2025-12",
+          "bankroll": 47644.15
+        },
+        {
+          "month": "2026-01",
+          "bankroll": 36905.53
+        },
+        {
+          "month": "2026-02",
+          "bankroll": 33662.03
+        },
+        {
+          "month": "2026-03",
+          "bankroll": 33929.89
+        },
+        {
+          "month": "2026-04",
+          "bankroll": 33877.65
+        },
+        {
+          "month": "2026-10",
+          "bankroll": 31121.26
+        },
+        {
+          "month": "2026-11",
+          "bankroll": 32905.89
+        },
+        {
+          "month": "2026-12",
+          "bankroll": 35370.33
+        }
+      ],
+      "monte_carlo": {
+        "trials": 10000,
+        "p5_terminal": 6654.0,
+        "p50_terminal": 35794.0,
+        "p95_terminal": 193345.0,
+        "prob_profitable_pct": 100.0,
+        "p95_max_dd_pct": 54.9
+      }
+    }
+  }
+}

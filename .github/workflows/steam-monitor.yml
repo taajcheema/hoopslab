@@ -66,13 +66,16 @@ jobs:
           fi
 
       - name: Keep API warm during NBA game window
-        if: ${{ secrets.API_HEALTH_URL != '' || secrets.RENDER_API_URL != '' || secrets.HF_SPACE_URL != '' }}
         env:
           API_HEALTH_URL: ${{ secrets.API_HEALTH_URL }}
           RENDER_API_URL: ${{ secrets.RENDER_API_URL }}
           HF_SPACE_URL: ${{ secrets.HF_SPACE_URL }}
         run: |
           RAW_URL="${API_HEALTH_URL:-${RENDER_API_URL:-${HF_SPACE_URL}}}"
+          if [ -z "${RAW_URL}" ]; then
+            echo "No API health URL secret configured; skipping keepalive ping."
+            exit 0
+          fi
           case "${RAW_URL%/}" in
             */api/health|*/health) URL="${RAW_URL%/}" ;;
             *) URL="${RAW_URL%/}/api/health" ;;

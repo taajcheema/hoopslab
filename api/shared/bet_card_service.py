@@ -11,7 +11,9 @@ Strictly zero numpy/pandas/sklearn/pickle imports so pure-stdlib runtime holds.
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from api.shared.contracts import PredictionRequest
@@ -214,8 +216,8 @@ def evaluate_matchup_bet_signals(
                 "rationale": f"Halftime rubber-band + 1H shot-quality reversion favors {pick_ab} in 2H.",
             })
 
-    # Pre-game & completed games (show pre-tip card for completed games marked post for review)
     # 2. TOTALS OVER/UNDER — ALWAYS price against CURRENT tradable market_ou (never a dead open line!)
+    # Nested-OOT finding: Near-Open >=4pt = +14.1% ROI (2025-27); Steamed/Closing >=5pt = -2.4% (LEAN only).
     if isinstance(totals, Mapping) and totals.get("predicted_total") is not None:
         pred_tot = float(totals["predicted_total"])
         open_ou = float(totals["open_ou"]) if totals.get("open_ou") is not None else None
@@ -224,28 +226,27 @@ def evaluate_matchup_bet_signals(
         near_open = (
             open_ou is not None
             and close_ou is not None
-            and abs(close_ou - open_ou) <= 1.0
+            and abs(close_ou - open_ou) <= 1.5
         ) or (close_ou is None and open_ou is not None)
         steam_move = (close_ou - open_ou) if (open_ou is not None and close_ou is not None) else 0.0
-        line_tag = "DK Live (Near Open)" if near_open else ("DK Live" if close_ou is not None else "Open O/U")
+        line_tag = "DK Live (Near Open)" if near_open else ("DK Live (Steamed)" if close_ou is not None else "Open O/U")
         if ref_line is not None:
             edge_tot = pred_tot - ref_line
             abs_e = abs(edge_tot)
             side = "OVER" if edge_tot > 0.0 else "UNDER"
             sigma_tot = max(12.0, float(totals.get("sigma_total", 18.31) or 18.31))
-            # Calibrated probability cap anchored to OOT hit rates (59.8% at >=4pt near Open, 54.5% vs Close)
             raw_p = _norm_cdf(abs_e / sigma_tot)
-            p_cap = 0.605 if near_open else 0.565
-            p_win = min(p_cap, max(0.50, 0.50 + (raw_p - 0.50) * (0.95 if near_open else 0.70)))
+            p_cap = 0.605 if near_open else 0.555
+            p_win = min(p_cap, max(0.50, 0.50 + (raw_p - 0.50) * (0.95 if near_open else 0.65)))
             ev_pct, units = _kelly_units(p_win, _STD_VIG_B, kelly_fraction, max_units=2.0)
             ref_fta = float(totals.get("ref_crew_fta_resid", 0.0) or 0.0)
             steam_note = f" (opened {open_ou:.1f}, moved {steam_move:+.1f})" if (open_ou is not None and abs(steam_move) >= 0.5) else ""
-            if abs_e >= 4.0 and ev_pct >= 1.5:
+            if near_open and abs_e >= 4.0 and ev_pct >= 1.5:
                 signals.append({
                     **base_meta,
                     "signal_id": f"{event_id}:totals",
                     "market": "TOTALS_OU",
-                    "pocket": "TOTALS_OPEN_STRONG" if near_open else "TOTALS_CLOSE_STRONG",
+                    "pocket": "TOTALS_OPEN_STRONG",
                     "action": "BET",
                     "pick_team": side,
                     "pick_label": f"{side} {ref_line:.1f}",
@@ -257,9 +258,9 @@ def evaluate_matchup_bet_signals(
                     "ev_pct": ev_pct,
                     "kelly_units": units,
                     "stake_dollars": round(bankroll * units / 100.0, 2),
-                    "timing": ("Strike Early (Near Open)" if near_open else "Live Line Value") if not is_post else "Locked Pre-Tip",
-                    "venue_hint": "DK -110 O/U",
-                    "oot_proof": "59.8% OOT (+14.1% ROI >=4pt Open)" if near_open else "53.1% OOT (>=5pt Close)",
+                    "timing": "Strike Early (6:30–8 AM PT)" if not is_post else "Locked Pre-Tip",
+                    "venue_hint": "DK / FD / Circa -110",
+                    "oot_proof": "59.8% OOT (+14.1% ROI, +2.89pt CLV)",
                     "rationale": f"totals_v1 projects {pred_tot:.1f} vs live {ref_line:.1f}{steam_note} (ref FTA {ref_fta:+.2f}).",
                 })
             elif ((abs_e >= 2.5 and near_open) or abs_e >= 3.0) and ev_pct >= 0.5:
@@ -279,9 +280,9 @@ def evaluate_matchup_bet_signals(
                     "ev_pct": ev_pct,
                     "kelly_units": units,
                     "stake_dollars": round(bankroll * units / 100.0, 2),
-                    "timing": ("Strike Early (Near Open)" if near_open else "Watch Line") if not is_post else "Locked Pre-Tip",
+                    "timing": ("Strike Early (Near Open)" if near_open else "Steamed Line — Watch") if not is_post else "Locked Pre-Tip",
                     "venue_hint": "DK -110 O/U",
-                    "oot_proof": "56.4% OOT (+7.7% ROI >=2pt Open)" if near_open else "53.1% OOT vs Close",
+                    "oot_proof": "57.3% OOT (>=3pt Open)" if near_open else "Steamed close (BET requires near-open >=4pt)",
                     "rationale": f"totals_v1 leans {side} ({pred_tot:.1f} vs live {ref_line:.1f}{steam_note}).",
                 })
             else:
@@ -292,11 +293,10 @@ def evaluate_matchup_bet_signals(
     else:
         skip_reasons.append("No DK O/U line posted")
 
-    # 3. HEALTHY +EV MONEYLINE (v10 vs DraftKings vig-implied ML or Kalshi exchange)
+    # 3. HEALTHY +EV MONEYLINE (Nested-OOT: Underdogs +20.9% ROI on Kalshi 1%, Favs -2.5% -> LEAN only)
     if combined_missing_par >= 8.0:
         skip_reasons.append(f"Injury chaos (PAR {combined_missing_par:.1f} >= 8.0 blocks ML)")
     else:
-        # Prefer DraftKings ML if available, else Kalshi (~1% exchange spread)
         best_ml_sig: Optional[Dict[str, Any]] = None
         if dk_home_ml is not None and dk_away_ml is not None:
             bh, ba = _american_to_b(dk_home_ml), _american_to_b(dk_away_ml)
@@ -308,22 +308,24 @@ def evaluate_matchup_bet_signals(
                 p_pick = v10_prob_home if pick_home else (1.0 - v10_prob_home)
                 ml_pick = dk_home_ml if pick_home else dk_away_ml
                 b_pick = bh if pick_home else ba
+                cost_pick = 1.0 / (1.0 + b_pick)
+                is_dog = cost_pick < 0.50
                 ev_pct, units = _kelly_units(p_pick, b_pick, kelly_fraction, max_units=1.5)
                 heavy_fav_trap = (ml_pick <= -280.0 and ev_pct < 3.0)
                 if heavy_fav_trap:
                     skip_reasons.append(f"Heavy ML juice {_format_ml(ml_pick)} (EV {ev_pct:+.1f}%)")
                 elif edge_pp >= 4.0 and ev_pct >= 2.0:
-                    use_kalshi = (ml_pick <= -220.0) or ((dk_vig_pct or 4.5) >= 4.0)
+                    is_bet = (edge_pp >= 6.0 and is_dog)
                     best_ml_sig = {
                         **base_meta,
                         "signal_id": f"{event_id}:ml_ev",
                         "market": "MONEYLINE",
-                        "pocket": "HEALTHY_ML_STRONG" if edge_pp >= 6.0 else "HEALTHY_ML_LEAN",
-                        "action": "BET" if edge_pp >= 6.0 else "LEAN",
+                        "pocket": "HEALTHY_ML_DOG_STRONG" if is_bet else "HEALTHY_ML_LEAN",
+                        "action": "BET" if is_bet else "LEAN",
                         "pick_team": home_abbr if pick_home else away_abbr,
                         "pick_label": f"{home_abbr if pick_home else away_abbr} ML ({_format_ml(ml_pick)})",
                         "model_line": f"v10 {p_pick * 100.0:.1f}%",
-                        "market_line": f"DK {_format_ml(ml_pick)} ({(1.0 / (1.0 + b_pick)) * 100.0:.1f}% imp)",
+                        "market_line": f"DK {_format_ml(ml_pick)} ({cost_pick * 100.0:.1f}% imp)",
                         "edge_value": round(edge_pp, 1),
                         "edge_display": f"+{edge_pp:.1f} pp",
                         "win_prob_pick": round(p_pick, 4),
@@ -331,29 +333,35 @@ def evaluate_matchup_bet_signals(
                         "kelly_units": units,
                         "stake_dollars": round(bankroll * units / 100.0, 2),
                         "timing": "Wait T-15m (Starters)" if not is_post else "Locked Pre-Tip",
-                        "venue_hint": "Kalshi Limit (~1% vig)" if use_kalshi else f"DK {_format_ml(ml_pick)}",
-                        "oot_proof": "+14.6% fair EV OOT (Nov–Jan PAR<8 >=6pp)",
-                        "rationale": f"Healthy slate (PAR {combined_missing_par:.1f} < 8) with +{edge_pp:.1f}pp v10 edge over vig-implied ML.",
+                        "venue_hint": "Kalshi Limit (~1% vig)" if ((dk_vig_pct or 4.5) >= 3.5 or not is_dog) else f"DK {_format_ml(ml_pick)}",
+                        "oot_proof": "+20.9% OOT ROI (Mid-Dogs on Kalshi 1%)" if is_dog else "ML Favorites (-2.5% in 2025–27 -> LEAN only)",
+                        "rationale": (
+                            f"Healthy dog (PAR {combined_missing_par:.1f} < 8) with +{edge_pp:.1f}pp v10 edge — execute via Kalshi limit."
+                            if is_dog
+                            else f"Healthy favorite +{edge_pp:.1f}pp edge (downgraded to LEAN: OOT edge concentrates in underdogs)."
+                        ),
                     }
                 else:
                     skip_reasons.append(f"ML edge {edge_pp:+.1f}pp / EV {ev_pct:+.1f}% (<+4pp)")
         elif kalshi_prob_home is not None:
             kp_h = max(0.03, min(0.97, float(kalshi_prob_home)))
-            eh = v10_prob_home - (kp_h + 0.01)
-            ea = (1.0 - v10_prob_home) - ((1.0 - kp_h) + 0.01)
+            eh = v10_prob_home - (kp_h + 0.005)
+            ea = (1.0 - v10_prob_home) - ((1.0 - kp_h) + 0.005)
             pick_home = eh >= ea
             edge_pp = (eh if pick_home else ea) * 100.0
             p_pick = v10_prob_home if pick_home else (1.0 - v10_prob_home)
-            cost = min(0.98, (kp_h if pick_home else (1.0 - kp_h)) + 0.01)
+            cost = min(0.98, (kp_h if pick_home else (1.0 - kp_h)) + 0.005)
+            is_dog = cost < 0.50
             b_k = (1.0 - cost) / cost
             ev_pct, units = _kelly_units(p_pick, b_k, kelly_fraction, max_units=1.5)
             if edge_pp >= 4.0 and ev_pct >= 2.0:
+                is_bet = (edge_pp >= 6.0 and is_dog)
                 best_ml_sig = {
                     **base_meta,
                     "signal_id": f"{event_id}:ml_ev",
                     "market": "MONEYLINE",
-                    "pocket": "HEALTHY_ML_STRONG" if edge_pp >= 6.0 else "HEALTHY_ML_LEAN",
-                    "action": "BET" if edge_pp >= 6.0 else "LEAN",
+                    "pocket": "HEALTHY_ML_DOG_STRONG" if is_bet else "HEALTHY_ML_LEAN",
+                    "action": "BET" if is_bet else "LEAN",
                     "pick_team": home_abbr if pick_home else away_abbr,
                     "pick_label": f"{home_abbr if pick_home else away_abbr} YES ({int(round(cost * 100))}c)",
                     "model_line": f"v10 {p_pick * 100.0:.1f}%",
@@ -366,37 +374,35 @@ def evaluate_matchup_bet_signals(
                     "stake_dollars": round(bankroll * units / 100.0, 2),
                     "timing": "Wait T-15m (Starters)" if not is_post else "Locked Pre-Tip",
                     "venue_hint": "Kalshi Limit (~1% vig)",
-                    "oot_proof": "+14.6% fair EV OOT (Nov–Jan PAR<8 >=6pp)",
+                    "oot_proof": "+20.9% OOT ROI (Mid-Dogs on Kalshi 1%)" if is_dog else "ML Favorites (-2.5% in 2025–27 -> LEAN only)",
                     "rationale": f"Healthy slate (PAR {combined_missing_par:.1f} < 8) with +{edge_pp:.1f}pp edge vs Kalshi.",
                 }
         if best_ml_sig is not None:
             signals.append(best_ml_sig)
 
-    # 4. SHOCK-GATED SPREAD ATS (v10_market vs DK close spread, PAR < 10)
+    # 4. SHOCK-GATED SPREAD ATS (Nested-OOT: >=3.0pt = 56.0% / +7.0% ROI in 2025-27; 2.0-2.9pt -> LEAN)
     if dk_close_spread is not None:
         if combined_missing_par >= 10.0:
             skip_reasons.append(f"Injury chaos (PAR {combined_missing_par:.1f} >= 10.0 blocks ATS)")
         else:
-            # Note: dk_close_spread in HoopsLab extract_dk_fields is home-margin sign (+ = home favored)
             ats_edge_m = v10m_spread_home - float(dk_close_spread)
             ats_edge_f = v10_spread_home - float(dk_close_spread)
             same_side = (ats_edge_m * ats_edge_f) > 0.0
             abs_m = abs(ats_edge_m)
             pick_home = ats_edge_m > 0.0
-            # Sportsbook betting line for chosen side: if home favored by +5.5, home bets -5.5; away bets +5.5
             bet_line = (-float(dk_close_spread)) if pick_home else float(dk_close_spread)
             pick_ab = home_abbr if pick_home else away_abbr
             sig_m = max(10.0, float(sigma_margin or 13.46))
             raw_p_ats = _norm_cdf(abs_m / sig_m)
             p_ats = min(0.575, max(0.50, 0.50 + (raw_p_ats - 0.50) * 0.72))
             ev_pct, units = _kelly_units(p_ats, _STD_VIG_B, kelly_fraction, max_units=1.5)
-            is_strong = (abs_m >= 2.5) or (abs_m >= 2.0 and same_side)
+            is_strong = (abs_m >= 3.0 and same_side)
             if is_strong and ev_pct >= 1.0:
                 signals.append({
                     **base_meta,
                     "signal_id": f"{event_id}:ats",
                     "market": "SPREAD_ATS",
-                    "pocket": "V10M_ATS_STRONG",
+                    "pocket": "V10M_ATS_STRONG_3PT",
                     "action": "BET",
                     "pick_team": pick_ab,
                     "pick_label": _fmt_spread_pick(pick_ab, bet_line),
@@ -410,13 +416,10 @@ def evaluate_matchup_bet_signals(
                     "stake_dollars": round(bankroll * units / 100.0, 2),
                     "timing": "Pre-Tip (T-15m)" if not is_post else "Locked Pre-Tip",
                     "venue_hint": "DK -110 Spread",
-                    "oot_proof": "54.2% ATS OOT (+3.5% ROI >=2pt)",
-                    "rationale": (
-                        f"v10_market ({v10m_spread_home:+.1f}) disagrees with DK ({dk_close_spread:+.1f}) by {abs_m:.1f} pts"
-                        + (" (v10 fundamental agrees)." if same_side else ".")
-                    ),
+                    "oot_proof": "56.0% ATS OOT (+7.0% ROI in 2025–27 >=3pt)",
+                    "rationale": f"v10_market ({v10m_spread_home:+.1f}) & v10 both beat DK ({dk_close_spread:+.1f}) by >=3.0 pts ({abs_m:.1f}).",
                 })
-            elif abs_m >= 1.75 and same_side and ev_pct > 0.0:
+            elif abs_m >= 2.0 and same_side and ev_pct > 0.0:
                 signals.append({
                     **base_meta,
                     "signal_id": f"{event_id}:ats",
@@ -435,8 +438,8 @@ def evaluate_matchup_bet_signals(
                     "stake_dollars": round(bankroll * units / 100.0, 2),
                     "timing": "Pre-Tip (T-15m)" if not is_post else "Locked Pre-Tip",
                     "venue_hint": "DK -110 Spread",
-                    "oot_proof": "54.2% ATS OOT (>=2pt)",
-                    "rationale": f"v10_market & v10 both lean {pick_ab} ATS (+{abs_m:.1f} pts).",
+                    "oot_proof": "2.0–2.9pt closing ATS = LEAN (BET requires >=3.0pt)",
+                    "rationale": f"v10_market & v10 both lean {pick_ab} ATS (+{abs_m:.1f} pts; below 3.0pt BET bar).",
                 })
             else:
                 skip_reasons.append(f"ATS edge {abs_m:.1f}pt (<2.0pt)")
@@ -591,6 +594,49 @@ def build_daily_bet_card(
     pretip_sum = sc_extras.live_pretip_summary if sc_extras is not None else None
     ledger_summary = (pretip_sum or {}).get("betting_ledger") if isinstance(pretip_sum, dict) else None
 
+    recent_graded_bets: List[Dict[str, Any]] = []
+    for gr in (sc_extras.recent_pretip_grades if sc_extras is not None else []) or []:
+        if not isinstance(gr, Mapping):
+            continue
+        pockets = gr.get("betting_pockets") or {}
+        if isinstance(pockets, Mapping) and pockets:
+            for pkey, pval in pockets.items():
+                if not isinstance(pval, Mapping):
+                    continue
+                recent_graded_bets.append({
+                    "event_id": gr.get("event_id"),
+                    "game_date": gr.get("game_date"),
+                    "home_team": gr.get("home_team"),
+                    "away_team": gr.get("away_team"),
+                    "home_score": gr.get("home_score"),
+                    "away_score": gr.get("away_score"),
+                    "pocket": pkey,
+                    "pick": pval.get("pick"),
+                    "edge": pval.get("edge_pts") if pval.get("edge_pts") is not None else pval.get("edge_pp"),
+                    "result": pval.get("result"),
+                    "profit_1u": pval.get("profit_1u"),
+                    "clv_pts": pval.get("clv_pts"),
+                })
+
+    backtest_summary: Optional[Dict[str, Any]] = None
+    bt_path = Path(stor.root) / "data" / "logs" / "betting_backtest_2021_2027.json"
+    if bt_path.is_file():
+        try:
+            bt_raw = json.loads(bt_path.read_text(encoding="utf-8"))
+            if isinstance(bt_raw, dict):
+                backtest_summary = {
+                    "generated_at": bt_raw.get("generated_at"),
+                    "headline_pockets": bt_raw.get("headline_pockets") or [],
+                    "year_by_year": bt_raw.get("year_by_year") or [],
+                    "portfolios": {
+                        k: {kk: vv for kk, vv in v.items() if kk != "monthly_curve"}
+                        for k, v in (bt_raw.get("portfolios") or {}).items()
+                        if isinstance(v, Mapping)
+                    },
+                }
+        except Exception:
+            backtest_summary = None
+
     total_rec_units = round(sum(float(b.get("kelly_units", 0.0)) for b in bets), 2)
     avg_ev = round(sum(float(b.get("ev_pct", 0.0)) for b in bets) / len(bets), 2) if bets else 0.0
 
@@ -612,12 +658,14 @@ def build_daily_bet_card(
         "leans": leans,
         "passed_games": passed_games,
         "ledger_summary": ledger_summary,
+        "recent_graded_bets": recent_graded_bets[:30],
+        "backtest_summary": backtest_summary,
         "guardrails": {
             "totals_open_min_edge_pts": 4.0,
             "ml_healthy_max_combined_par": 8.0,
             "ml_min_edge_pp": 6.0,
             "ats_max_combined_par": 10.0,
-            "ats_min_edge_pts": 2.0,
+            "ats_min_edge_pts": 3.0,
             "max_units_per_bet": 2.0,
         },
     }

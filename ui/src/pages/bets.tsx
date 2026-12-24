@@ -5,6 +5,7 @@ import { getBetCard } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { InlineError, SegmentedControl, StatusDot } from '@/components/ui'
 import { BetSignalCard, PassedSlateTable } from '@/components/bet-card-panels'
+import { BetHistoryAndBacktestPanel } from '@/components/bet-history-panel'
 
 type MarketFilter = 'ALL' | 'TOTALS_OU' | 'MONEYLINE' | 'SPREAD_ATS' | 'LIVE'
 
@@ -241,12 +242,18 @@ export function BetsPage() {
           {/* Filtered Out / Pass Games Table */}
           <PassedSlateTable rows={card?.passed_games ?? []} />
 
+          {/* Multi-Season OOT Backtest & Live Graded Bet History */}
+          <BetHistoryAndBacktestPanel
+            backtest={card?.backtest_summary}
+            gradedBets={card?.recent_graded_bets}
+          />
+
           {/* Concise Guardrails Strip */}
           <section className="rounded-lg border border-hairline bg-surface px-4 py-3 font-mono text-[11px] text-fg-secondary">
-            <span className="font-semibold text-fg">Active Guardrails: </span>
-            Totals O/U ≥ 4.0pt vs Open (59.8% OOT) · Healthy ML PAR &lt; 8.0 &amp; edge ≥ 6pp (+14.6% EV OOT) ·
-            Shock ATS ≥ 2.0pt &amp; PAR &lt; 10.0 (54.2% OOT) · Heavy -280+ ML juice blocked unless EV ≥ +3% ·
-            Live Q1–Q3 REGRESSION_BUY (+12.6pp) &amp; 2H TRUST_80 (82.8%).
+            <span className="font-semibold text-fg">Active Nested-OOT Guardrails: </span>
+            Near-Open Totals O/U ≥ 4.0pt (59.8% / +14.1% ROI) · Healthy ML Underdogs PAR &lt; 8.0 &amp; edge ≥ 6pp (+20.9% ROI on Kalshi 1%) ·
+            Shock ATS ≥ 3.0pt &amp; PAR &lt; 10.0 (56.0% / +7.0% ROI in 2025–27) · Steamed Totals &amp; Favorites ML downgraded to LEAN ·
+            Live Q1–Q3 REGRESSION_BUY (+12.6pp / +17.2pp in 2027) &amp; 2H TRUST_80 (82.6%).
           </section>
         </>
       )}

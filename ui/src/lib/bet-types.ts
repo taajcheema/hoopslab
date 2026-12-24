@@ -67,6 +67,77 @@ export interface BettingLedgerSummary {
   [key: string]: unknown
 }
 
+export interface GradedBetRecord {
+  event_id?: string | null
+  game_date?: string | null
+  home_team?: string | null
+  away_team?: string | null
+  home_score?: number | null
+  away_score?: number | null
+  pocket: string
+  pick?: string | null
+  edge?: number | null
+  result?: string | null
+  profit_1u?: number | null
+  clv_pts?: number | null
+}
+
+export interface BacktestPocketRow {
+  key: string
+  label: string
+  scope: string
+  venue: string
+  bets: number
+  record: string
+  hit_rate_pct?: number | null
+  flat_units?: number | null
+  roi_pct?: number | null
+  avg_clv_pts?: number | null
+  status: string
+}
+
+export interface BacktestPortfolioStats {
+  n_bets: number
+  decided: number
+  wins: number
+  losses: number
+  hit_rate_pct: number
+  flat_units: number
+  flat_roi_pct: number
+  start_bankroll: number
+  terminal_bankroll: number
+  total_return_pct: number
+  cagr_pct: number
+  sharpe_ann: number
+  max_dd_pct: number
+  max_loss_streak: number
+  monte_carlo?: {
+    trials: number
+    p5_terminal: number
+    p50_terminal: number
+    p95_terminal: number
+    prob_profitable_pct: number
+    p95_max_dd_pct: number
+  }
+}
+
+export interface BacktestYearRow {
+  season: number
+  totals_open_ge4: { bets: number; roi_pct?: number | null; avg_clv_pts?: number | null }
+  totals_close_ge5: { bets: number; roi_pct?: number | null }
+  ml_kalshi_1pct: { bets: number; roi_pct?: number | null }
+  ml_book_45pct: { bets: number; roi_pct?: number | null }
+  ats_v10m_ge2: { bets: number; roi_pct?: number | null }
+  ats_v10m_ge3: { bets: number; roi_pct?: number | null }
+}
+
+export interface BacktestSummaryPayload {
+  generated_at?: string
+  headline_pockets: BacktestPocketRow[]
+  year_by_year: BacktestYearRow[]
+  portfolios: Record<string, BacktestPortfolioStats>
+}
+
 export interface BetCardResponse {
   season: number
   date: string
@@ -85,5 +156,7 @@ export interface BetCardResponse {
   leans: BetSignal[]
   passed_games: PassedBetGame[]
   ledger_summary?: BettingLedgerSummary | null
+  recent_graded_bets?: GradedBetRecord[]
+  backtest_summary?: BacktestSummaryPayload | null
   guardrails?: Record<string, number>
 }
