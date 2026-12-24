@@ -146,6 +146,21 @@ def test_bet_card_guardrails_and_endpoint_smoke() -> None:
     assert not any(s["market"] == "MONEYLINE" for s in sigs_h)
     assert any("Heavy ML juice" in r for r in skips_h)
 
+    # 2b. Dead open O/U that already steamed 12 pts away must NOT fire a fake BET
+    sigs_dead, skips_dead = evaluate_matchup_bet_signals(
+        event_id="999003", state="pre", status_detail="12:00 PM ET", start_time=None,
+        home_id="lal", away_id="phi", home_abbr="LAL", away_abbr="PHI",
+        home_color="#552583", away_color="#006BB6",
+        v10_prob_home=0.60, v10_spread_home=3.5, v10m_prob_home=0.60, v10m_spread_home=3.5,
+        sigma_margin=13.4, combined_missing_par=9.0,
+        dk_open_spread=1.5, dk_close_spread=3.5, dk_home_ml=-150, dk_away_ml=130, dk_vig_pct=4.0,
+        kalshi_prob_home=None,
+        totals={"predicted_total": 224.3, "open_ou": 234.5, "market_ou": 222.5, "sigma_total": 18.3, "ref_crew_fta_resid": 0.0},
+        props_oracle=None, decision_tier=None,
+    )
+    assert not any(s["market"] == "TOTALS_OU" for s in sigs_dead)
+    assert any("steamed -12.0" in r for r in skips_dead)
+
     # 3. Live endpoint smoke
     app = create_app()
     with TestClient(app) as client:

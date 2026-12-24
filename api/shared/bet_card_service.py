@@ -215,30 +215,37 @@ def evaluate_matchup_bet_signals(
             })
 
     # Pre-game & completed games (show pre-tip card for completed games marked post for review)
-    # 2. TOTALS OVER/UNDER (totals_v1 vs Open O/U primary, Close O/U fallback)
+    # 2. TOTALS OVER/UNDER — ALWAYS price against CURRENT tradable market_ou (never a dead open line!)
     if isinstance(totals, Mapping) and totals.get("predicted_total") is not None:
         pred_tot = float(totals["predicted_total"])
         open_ou = float(totals["open_ou"]) if totals.get("open_ou") is not None else None
         close_ou = float(totals["market_ou"]) if totals.get("market_ou") is not None else None
-        ref_line = open_ou if open_ou is not None else close_ou
-        line_tag = "Open O/U" if open_ou is not None else "Close O/U"
+        ref_line = close_ou if close_ou is not None else open_ou
+        near_open = (
+            open_ou is not None
+            and close_ou is not None
+            and abs(close_ou - open_ou) <= 1.0
+        ) or (close_ou is None and open_ou is not None)
+        steam_move = (close_ou - open_ou) if (open_ou is not None and close_ou is not None) else 0.0
+        line_tag = "DK Live (Near Open)" if near_open else ("DK Live" if close_ou is not None else "Open O/U")
         if ref_line is not None:
             edge_tot = pred_tot - ref_line
             abs_e = abs(edge_tot)
             side = "OVER" if edge_tot > 0.0 else "UNDER"
             sigma_tot = max(12.0, float(totals.get("sigma_total", 18.31) or 18.31))
-            # Calibrated probability cap anchored to OOT hit rates (59.8% at >=4pt vs Open, 53.5% vs Close)
+            # Calibrated probability cap anchored to OOT hit rates (59.8% at >=4pt near Open, 54.5% vs Close)
             raw_p = _norm_cdf(abs_e / sigma_tot)
-            p_cap = 0.605 if open_ou is not None else 0.555
-            p_win = min(p_cap, max(0.50, 0.50 + (raw_p - 0.50) * (0.95 if open_ou is not None else 0.60)))
+            p_cap = 0.605 if near_open else 0.565
+            p_win = min(p_cap, max(0.50, 0.50 + (raw_p - 0.50) * (0.95 if near_open else 0.70)))
             ev_pct, units = _kelly_units(p_win, _STD_VIG_B, kelly_fraction, max_units=2.0)
             ref_fta = float(totals.get("ref_crew_fta_resid", 0.0) or 0.0)
+            steam_note = f" (opened {open_ou:.1f}, moved {steam_move:+.1f})" if (open_ou is not None and abs(steam_move) >= 0.5) else ""
             if abs_e >= 4.0 and ev_pct >= 1.5:
                 signals.append({
                     **base_meta,
                     "signal_id": f"{event_id}:totals",
                     "market": "TOTALS_OU",
-                    "pocket": "TOTALS_OPEN_STRONG" if open_ou is not None else "TOTALS_CLOSE_STRONG",
+                    "pocket": "TOTALS_OPEN_STRONG" if near_open else "TOTALS_CLOSE_STRONG",
                     "action": "BET",
                     "pick_team": side,
                     "pick_label": f"{side} {ref_line:.1f}",
@@ -250,17 +257,17 @@ def evaluate_matchup_bet_signals(
                     "ev_pct": ev_pct,
                     "kelly_units": units,
                     "stake_dollars": round(bankroll * units / 100.0, 2),
-                    "timing": "Strike Early (Open)" if not is_post else "Locked Pre-Tip",
+                    "timing": ("Strike Early (Near Open)" if near_open else "Live Line Value") if not is_post else "Locked Pre-Tip",
                     "venue_hint": "DK -110 O/U",
-                    "oot_proof": "59.8% OOT (+14.1% ROI >=4pt Open)" if open_ou is not None else "53.1% OOT (>=5pt Close)",
-                    "rationale": f"totals_v1 projects {pred_tot:.1f} vs {ref_line:.1f} {line_tag} (ref FTA {ref_fta:+.2f}).",
+                    "oot_proof": "59.8% OOT (+14.1% ROI >=4pt Open)" if near_open else "53.1% OOT (>=5pt Close)",
+                    "rationale": f"totals_v1 projects {pred_tot:.1f} vs live {ref_line:.1f}{steam_note} (ref FTA {ref_fta:+.2f}).",
                 })
-            elif abs_e >= 2.5 and open_ou is not None and ev_pct >= 0.5:
+            elif ((abs_e >= 2.5 and near_open) or abs_e >= 3.0) and ev_pct >= 0.5:
                 signals.append({
                     **base_meta,
                     "signal_id": f"{event_id}:totals",
                     "market": "TOTALS_OU",
-                    "pocket": "TOTALS_OPEN_LEAN",
+                    "pocket": "TOTALS_OPEN_LEAN" if near_open else "TOTALS_CLOSE_LEAN",
                     "action": "LEAN",
                     "pick_team": side,
                     "pick_label": f"{side} {ref_line:.1f}",
@@ -272,13 +279,16 @@ def evaluate_matchup_bet_signals(
                     "ev_pct": ev_pct,
                     "kelly_units": units,
                     "stake_dollars": round(bankroll * units / 100.0, 2),
-                    "timing": "Strike Early (Open)" if not is_post else "Locked Pre-Tip",
+                    "timing": ("Strike Early (Near Open)" if near_open else "Watch Line") if not is_post else "Locked Pre-Tip",
                     "venue_hint": "DK -110 O/U",
-                    "oot_proof": "56.4% OOT (+7.7% ROI >=2pt Open)",
-                    "rationale": f"totals_v1 leans {side} ({pred_tot:.1f} vs {ref_line:.1f} Open).",
+                    "oot_proof": "56.4% OOT (+7.7% ROI >=2pt Open)" if near_open else "53.1% OOT vs Close",
+                    "rationale": f"totals_v1 leans {side} ({pred_tot:.1f} vs live {ref_line:.1f}{steam_note}).",
                 })
             else:
-                skip_reasons.append(f"Totals edge {edge_tot:+.1f}pt (<2.5pt)")
+                skip_reasons.append(
+                    f"Totals edge {edge_tot:+.1f}pt vs live {ref_line:.1f}"
+                    + (f" (steamed {steam_move:+.1f} from {open_ou:.1f} open)" if (open_ou is not None and abs(steam_move) >= 2.0) else " (<3.0pt)")
+                )
     else:
         skip_reasons.append("No DK O/U line posted")
 
