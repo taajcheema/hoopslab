@@ -111,3 +111,49 @@ def test_bet_alert_agent_deduplication_and_edge_upgrade(tmp_path: Path) -> None:
     )
     assert r3["dispatched"] == 1
     assert len(audit_path.read_text().strip().splitlines()) == 2
+
+
+def test_paper_trader_grading_clv_and_endpoint() -> None:
+    from api.shared.paper_trader_helpers import fill_payout_b, grade_paper_bets_batch
+
+    b_k, p_k = fill_payout_b("kalshi_cents", 32.0)
+    assert p_k == pytest.approx(0.32, abs=1e-6)
+    assert b_k == pytest.approx(68.0 / 32.0, abs=1e-6)
+
+    finals = {
+        "401999111": {
+            "event_id": "401999111", "completed": True, "state": "post", "status_detail": "Final",
+            "home_abbr": "GSW", "away_abbr": "DEN", "home_score": 116, "away_score": 110,
+            "h_ls": [28, 30, 30, 28], "a_ls": [30, 26, 26, 28],
+            "close_spread_home": -2.5, "close_ou": 233.5,
+        }
+    }
+    bets = [
+        {
+            "id": "p1", "event_id": "401999111", "game_date": "2026-12-25",
+            "home_abbr": "GSW", "away_abbr": "DEN", "market": "MONEYLINE",
+            "pick_team": "GSW", "line": None, "odds_format": "kalshi_cents",
+            "fill_price": 32.0, "stake_dollars": 10.0,
+        },
+        {
+            "id": "p2", "event_id": "401999111", "game_date": "2026-12-25",
+            "home_abbr": "GSW", "away_abbr": "DEN", "market": "TOTALS_OU",
+            "pick_team": "UNDER", "line": 235.5, "odds_format": "american",
+            "fill_price": -110.0, "stake_dollars": 11.0,
+        },
+    ]
+    out = grade_paper_bets_batch(bets, finals_override=finals)
+    assert out["graded_count"] == 2
+    by_id = {r["id"]: r for r in out["results"]}
+    assert by_id["p1"]["status"] == "win"
+    assert by_id["p1"]["pnl_dollars"] == pytest.approx(21.25, abs=0.02)
+    assert by_id["p1"]["clv_unit"] == "pp" and by_id["p1"]["clv_value"] > 0.0
+    assert by_id["p2"]["status"] == "win"
+    assert by_id["p2"]["pnl_dollars"] == pytest.approx(10.0, abs=0.02)
+    assert by_id["p2"]["clv_value"] == pytest.approx(2.0, abs=0.01)
+
+    app = create_app()
+    with TestClient(app) as client:
+        resp = client.post("/api/bets/paper/grade", json={"bets": []})
+        assert resp.status_code == 200
+        assert resp.json()["graded_count"] == 0

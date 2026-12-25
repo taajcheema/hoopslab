@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, ShieldCheck, ShieldOff } from 'lucide-react'
+import { ArrowRight, Check, Plus, ShieldCheck, ShieldOff } from 'lucide-react'
 import type { BetCardResponse, BetSignal, PassedBetGame } from '@/lib/types'
+import { inferDefaultFill, type PaperBetEntry, type PaperOddsFormat } from '@/lib/paper-ledger'
 import { cn, fmtPct, fmtSpread } from '@/lib/utils'
 import { TeamDot } from '@/components/ui'
 
@@ -119,12 +121,59 @@ export function HomeBetHighlightStrip({ card }: { card?: BetCardResponse }) {
   )
 }
 
-export function BetSignalCard({ sig }: { sig: BetSignal }) {
+export function BetSignalCard({
+  sig,
+  slateDate,
+  onLogPaperBet,
+}: {
+  sig: BetSignal
+  slateDate?: string
+  onLogPaperBet?: (entry: PaperBetEntry) => void
+}) {
   const isBet = sig.action === 'BET'
   const isLive = sig.market === 'LIVE_48M' || sig.market === 'SECOND_HALF'
   const dest = isLive
     ? '/live'
     : `/predict?away=${encodeURIComponent(sig.away_team)}&home=${encodeURIComponent(sig.home_team)}&version=v10_market`
+  const inferred = inferDefaultFill(sig.market, sig.pick_label, sig.venue_hint)
+  const [openLog, setOpenLog] = useState(false)
+  const [logged, setLogged] = useState(false)
+  const [fmt, setFmt] = useState<PaperOddsFormat>(inferred.oddsFormat)
+  const [price, setPrice] = useState<string>(String(inferred.fillPrice))
+  const [stakeStr, setStakeStr] = useState<string>(
+    String(Math.max(5, Math.round(sig.stake_dollars > 0 ? sig.stake_dollars : 10))),
+  )
+
+  function handleConfirmFill() {
+    if (!onLogPaperBet) return
+    const p = Number(price)
+    const s = Number(stakeStr)
+    if (!Number.isFinite(p) || !Number.isFinite(s) || s <= 0) return
+    onLogPaperBet({
+      id: `paper_${sig.signal_id}_${Date.now()}`,
+      created_at: new Date().toISOString(),
+      event_id: sig.event_id,
+      game_date: slateDate || new Date().toISOString().slice(0, 10),
+      home_abbr: sig.home_abbr,
+      away_abbr: sig.away_abbr,
+      market: sig.market,
+      pick_team: sig.pick_team,
+      pick_label: sig.pick_label,
+      line: inferred.line,
+      odds_format: fmt,
+      fill_price: p,
+      stake_dollars: Math.round(s * 100) / 100,
+      model_ev_pct: sig.ev_pct,
+      venue: fmt === 'kalshi_cents' ? 'Kalshi Limit' : inferred.venue,
+      status: 'pending',
+      pnl_dollars: null,
+      clv_value: null,
+      clv_unit: null,
+      final_score_label: null,
+    })
+    setOpenLog(false)
+    setLogged(true)
+  }
 
   return (
     <div className="flex flex-col justify-between gap-3 bg-surface p-4">
@@ -209,6 +258,59 @@ export function BetSignalCard({ sig }: { sig: BetSignal }) {
         <p className="text-[12px] leading-relaxed text-fg-secondary">{sig.rationale}</p>
       </div>
 
+      {openLog && onLogPaperBet && (
+        <div className="flex flex-wrap items-end gap-2 rounded-md border border-hairline bg-elevated/60 p-2.5 font-mono text-[11px]">
+          <label className="flex flex-col gap-0.5">
+            <span className="text-[9.5px] text-fg-muted">Format</span>
+            <select
+              value={fmt}
+              onChange={(e) => setFmt(e.target.value as PaperOddsFormat)}
+              className="h-7 rounded-sm border border-hairline bg-surface px-1.5 text-fg"
+            >
+              <option value="kalshi_cents">Kalshi ¢</option>
+              <option value="american">American</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-0.5">
+            <span className="text-[9.5px] text-fg-muted">
+              {fmt === 'kalshi_cents' ? 'Fill (¢)' : 'Odds'}
+            </span>
+            <input
+              type="number"
+              step="0.5"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              className="h-7 w-16 rounded-sm border border-hairline bg-surface px-2 text-fg"
+            />
+          </label>
+          <label className="flex flex-col gap-0.5">
+            <span className="text-[9.5px] text-fg-muted">Stake $</span>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              value={stakeStr}
+              onChange={(e) => setStakeStr(e.target.value)}
+              className="h-7 w-16 rounded-sm border border-hairline bg-surface px-2 text-fg"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={handleConfirmFill}
+            className="h-7 rounded-md bg-accent px-2.5 text-[11px] font-medium text-white hover:opacity-90"
+          >
+            Confirm Fill
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpenLog(false)}
+            className="h-7 px-2 text-[10.5px] text-fg-muted hover:text-fg"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline/60 pt-2 font-mono text-[10px]">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-fg-muted">{sig.oot_proof}</span>
@@ -218,13 +320,30 @@ export function BetSignalCard({ sig }: { sig: BetSignal }) {
             </span>
           )}
         </div>
-        <Link
-          to={dest}
-          className="inline-flex items-center gap-1 font-medium text-fg transition-colors duration-150 hover:text-accent"
-        >
-          <span>{isLive ? 'Open Live' : 'Inspect'}</span>
-          <ArrowRight className="h-3 w-3" />
-        </Link>
+        <div className="flex items-center gap-2.5">
+          {onLogPaperBet && (
+            <button
+              type="button"
+              onClick={() => setOpenLog((v) => !v)}
+              className={cn(
+                'inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[10px] font-medium transition-colors duration-150',
+                logged
+                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  : 'border-hairline bg-elevated text-fg hover:border-strong',
+              )}
+            >
+              {logged ? <Check className="h-2.5 w-2.5" /> : <Plus className="h-2.5 w-2.5" />}
+              <span>{logged ? 'Logged' : 'Paper Bet'}</span>
+            </button>
+          )}
+          <Link
+            to={dest}
+            className="inline-flex items-center gap-1 font-medium text-fg transition-colors duration-150 hover:text-accent"
+          >
+            <span>{isLive ? 'Open Live' : 'Inspect'}</span>
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
       </div>
     </div>
   )

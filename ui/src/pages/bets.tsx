@@ -1,11 +1,18 @@
-import { useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
-import { getBetCard } from '@/lib/api'
+import { getBetCard, postGradePaperBets } from '@/lib/api'
+import {
+  loadPaperLedger,
+  savePaperLedger,
+  type PaperBetEntry,
+  type PaperLedgerState,
+} from '@/lib/paper-ledger'
 import { cn } from '@/lib/utils'
 import { InlineError, SegmentedControl, StatusDot } from '@/components/ui'
 import { BetSignalCard, PassedSlateTable } from '@/components/bet-card-panels'
 import { BetHistoryAndBacktestPanel } from '@/components/bet-history-panel'
+import { PaperTraderPanel } from '@/components/paper-trader-panel'
 
 type MarketFilter = 'ALL' | 'TOTALS_OU' | 'MONEYLINE' | 'SPREAD_ATS' | 'LIVE'
 
@@ -14,6 +21,92 @@ export function BetsPage() {
   const [bankroll, setBankroll] = useState<number>(1000)
   const [kellyFraction, setKellyFraction] = useState<number>(0.25)
   const [applyPropsOracle, setApplyPropsOracle] = useState<boolean>(true)
+  const [paperLedger, setPaperLedger] = useState<PaperLedgerState>(() => loadPaperLedger())
+  const didAutoGradeRef = useRef(false)
+
+  const updateLedger = useCallback((updater: (prev: PaperLedgerState) => PaperLedgerState) => {
+    setPaperLedger((prev) => {
+      const next = updater(prev)
+      savePaperLedger(next)
+      return next
+    })
+  }, [])
+
+  const gradePaperMutation = useMutation({
+    mutationFn: (pending: PaperBetEntry[]) =>
+      postGradePaperBets(
+        pending.map((b) => ({
+          id: b.id,
+          event_id: b.event_id,
+          game_date: b.game_date,
+          home_abbr: b.home_abbr,
+          away_abbr: b.away_abbr,
+          market: b.market,
+          pick_team: b.pick_team,
+          line: b.line,
+          odds_format: b.odds_format,
+          fill_price: b.fill_price,
+          stake_dollars: b.stake_dollars,
+        })),
+      ),
+    onSuccess: (data) => {
+      if (!data?.results?.length) return
+      const byId = new Map(data.results.map((r) => [r.id, r]))
+      updateLedger((prev) => ({
+        ...prev,
+        bets: prev.bets.map((b) => {
+          const hit = byId.get(b.id)
+          if (!hit || hit.status === 'pending') return b
+          return {
+            ...b,
+            status: hit.status,
+            pnl_dollars: hit.pnl_dollars ?? 0,
+            clv_value: hit.clv_value ?? null,
+            clv_unit: hit.clv_unit ?? null,
+            final_score_label: hit.final_score_label ?? b.final_score_label,
+          }
+        }),
+      }))
+    },
+  })
+
+  const handleGradePending = useCallback(() => {
+    const pending = paperLedger.bets.filter((b) => b.status === 'pending')
+    if (pending.length > 0 && !gradePaperMutation.isPending) {
+      gradePaperMutation.mutate(pending)
+    }
+  }, [paperLedger.bets, gradePaperMutation])
+
+  useEffect(() => {
+    if (didAutoGradeRef.current) return
+    const pending = paperLedger.bets.filter((b) => b.status === 'pending')
+    if (pending.length > 0) {
+      didAutoGradeRef.current = true
+      gradePaperMutation.mutate(pending)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const handleAddPaperBet = useCallback(
+    (entry: PaperBetEntry) => {
+      updateLedger((prev) => ({ ...prev, bets: [entry, ...prev.bets] }))
+    },
+    [updateLedger],
+  )
+
+  const handleDeletePaperBet = useCallback(
+    (id: string) => {
+      updateLedger((prev) => ({ ...prev, bets: prev.bets.filter((b) => b.id !== id) }))
+    },
+    [updateLedger],
+  )
+
+  const handleResetPaperBankroll = useCallback(
+    (startAmount: number) => {
+      updateLedger(() => ({ start_bankroll: startAmount, bets: [] }))
+    },
+    [updateLedger],
+  )
 
   const cardQuery = useQuery({
     queryKey: ['bet-card', applyPropsOracle, bankroll, kellyFraction],
@@ -83,6 +176,7 @@ export function BetsPage() {
             onChange={(v) => setKellyFraction(Number(v))}
             size="xs"
             options={[
+              { value: '0.15', label: '0.15x K' },
               { value: '0.25', label: '0.25x K' },
               { value: '0.5', label: '0.50x K' },
             ]}
@@ -167,6 +261,17 @@ export function BetsPage() {
         </div>
       </section>
 
+      {/* $1,000 Paper-Trading Bankroll Tracker */}
+      <PaperTraderPanel
+        ledger={paperLedger}
+        defaultDate={card?.date ?? new Date().toISOString().slice(0, 10)}
+        isGrading={gradePaperMutation.isPending}
+        onGradePending={handleGradePending}
+        onAddManualBet={handleAddPaperBet}
+        onDeleteBet={handleDeletePaperBet}
+        onResetBankroll={handleResetPaperBankroll}
+      />
+
       {/* Market Filter Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SegmentedControl<MarketFilter>
@@ -213,7 +318,12 @@ export function BetsPage() {
             ) : (
               <div className="grid grid-cols-1 gap-px bg-hairline lg:grid-cols-2">
                 {filteredBets.map((sig) => (
-                  <BetSignalCard key={sig.signal_id} sig={sig} />
+                  <BetSignalCard
+                    key={sig.signal_id}
+                    sig={sig}
+                    slateDate={card?.date}
+                    onLogPaperBet={handleAddPaperBet}
+                  />
                 ))}
               </div>
             )}
@@ -233,7 +343,12 @@ export function BetsPage() {
               </div>
               <div className="grid grid-cols-1 gap-px bg-hairline lg:grid-cols-2">
                 {filteredLeans.map((sig) => (
-                  <BetSignalCard key={sig.signal_id} sig={sig} />
+                  <BetSignalCard
+                    key={sig.signal_id}
+                    sig={sig}
+                    slateDate={card?.date}
+                    onLogPaperBet={handleAddPaperBet}
+                  />
                 ))}
               </div>
             </section>

@@ -1,13 +1,33 @@
-"""Bets router: GET /api/bets/card (Positive-EV daily bet card & CLV ledger)."""
+"""Bets router: GET /api/bets/card & POST /api/bets/paper/grade."""
 
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Query
+from pydantic import BaseModel, Field
 
 from api.shared.bet_card_service import build_daily_bet_card
+from api.shared.paper_trader_helpers import grade_paper_bets_batch
 
 router = APIRouter()
+
+
+class PaperBetGradeItem(BaseModel):
+    id: str
+    event_id: str = ""
+    game_date: str
+    home_abbr: str
+    away_abbr: str
+    market: str
+    pick_team: str
+    line: Optional[float] = None
+    odds_format: str = "american"
+    fill_price: float = -110.0
+    stake_dollars: float = 10.0
+
+
+class PaperGradeRequest(BaseModel):
+    bets: List[PaperBetGradeItem] = Field(default_factory=list, max_length=200)
 
 
 @router.get("/bets/card")
@@ -22,3 +42,9 @@ async def get_daily_bet_card(
         bankroll=bankroll,
         kelly_fraction=kelly_fraction,
     )
+
+
+@router.post("/bets/paper/grade")
+async def grade_paper_bets(req: PaperGradeRequest) -> Dict[str, Any]:
+    """Auto-grade pending client-side paper bets against live ESPN final scores & closing lines."""
+    return grade_paper_bets_batch([b.model_dump() for b in req.bets])

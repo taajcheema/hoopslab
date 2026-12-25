@@ -403,3 +403,38 @@ export async function getBetCard(params?: {
   const qs = sp.toString() ? `?${sp.toString()}` : ''
   return fetchJson<BetCardResponse>(`/api/bets/card${qs}`)
 }
+
+export interface PaperGradeResultRow {
+  id: string
+  status: 'pending' | 'win' | 'loss' | 'push'
+  home_score?: number
+  away_score?: number
+  pnl_dollars?: number
+  clv_value?: number | null
+  clv_unit?: string | null
+  final_score_label?: string | null
+}
+
+export async function postGradePaperBets(
+  bets: Array<{
+    id: string
+    event_id: string
+    game_date: string
+    home_abbr: string
+    away_abbr: string
+    market: string
+    pick_team: string
+    line: number | null
+    odds_format: string
+    fill_price: number
+    stake_dollars: number
+  }>,
+): Promise<{ graded_count: number; results: PaperGradeResultRow[] }> {
+  return fetchJson<{ graded_count: number; results: PaperGradeResultRow[] }>(
+    '/api/bets/paper/grade',
+    {
+      method: 'POST',
+      body: JSON.stringify({ bets }),
+    },
+  )
+}
