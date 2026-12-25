@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "season": 2027,
-  "as_of_date": "2026-12-20",
-  "updated_at": "2026-12-20T08:28:23.488642Z",
+  "as_of_date": "2026-12-25",
+  "updated_at": "2026-12-25T01:07:42.698850Z",
   "source": "kalshi_kxnba",
   "series_ticker": "KXNBA",
   "market_count": 30,
-  "overround_pct": 105.5,
+  "overround_pct": 103.5,
   "markets": [
     {
       "team_id": "sas",
@@ -16,39 +16,39 @@
       "kalshi_champ_pct": 26.5,
       "yes_bid": 0.26,
       "yes_ask": 0.27,
-      "last_price": 0.27,
-      "volume": 3672024.6,
-      "open_interest": 2906181.42,
+      "last_price": 0.26,
+      "volume": 3723178.19,
+      "open_interest": 2932790.18,
       "status": "active",
-      "normalized_champ_pct": 25.12
+      "normalized_champ_pct": 25.6
     },
     {
       "team_id": "bos",
       "ticker": "KXNBA-27-BOS",
       "title": "Boston",
-      "implied_prob": 0.105,
-      "kalshi_champ_pct": 10.5,
-      "yes_bid": 0.1,
-      "yes_ask": 0.11,
-      "last_price": 0.11,
-      "volume": 3674137.62,
-      "open_interest": 3237495.05,
+      "implied_prob": 0.125,
+      "kalshi_champ_pct": 12.5,
+      "yes_bid": 0.12,
+      "yes_ask": 0.13,
+      "last_price": 0.13,
+      "volume": 3800370.44,
+      "open_interest": 3321972.74,
       "status": "active",
-      "normalized_champ_pct": 9.95
+      "normalized_champ_pct": 12.08
     },
     {
       "team_id": "phi",
       "ticker": "KXNBA-27-PHI",
       "title": "Philadelphia",
-      "implied_prob": 0.095,
-      "kalshi_champ_pct": 9.5,
-      "yes_bid": 0.09,
-      "yes_ask": 0.1,
-      "last_price": 0.1,
-      "volume": 12256543.8,
-      "open_interest": 7354875.42,
+      "implied_prob": 0.085,
+      "kalshi_champ_pct": 8.5,
+      "yes_bid": 0.08,
+      "yes_ask": 0.09,
+      "last_price": 0.09,
+      "volume": 12454701.28,
+      "open_interest": 7452311.7,
       "status": "active",
-      "normalized_champ_pct": 9.0
+      "normalized_champ_pct": 8.21
     },
     {
       "team_id": "min",
@@ -59,10 +59,10 @@
       "yes_bid": 0.08,
       "yes_ask": 0.09,
       "last_price": 0.09,
-      "volume": 6699713.74,
-      "open_interest": 4071230.52,
+      "volume": 6808167.58,
+      "open_interest": 4042244.47,
       "status": "active",
-      "normalized_champ_pct": 8.06
+      "normalized_champ_pct": 8.21
     },
     {
       "team_id": "okc",
@@ -72,39 +72,11 @@
       "kalshi_champ_pct": 6.5,
       "yes_bid": 0.06,
       "yes_ask": 0.07,
-      "last_price": 0.06,
-      "volume": 3891573.79,
-      "open_interest": 3089803.46,
-      "status": "active",
-      "normalized_champ_pct": 6.16
-    },
-    {
-      "team_id": "hou",
-      "ticker": "KXNBA-27-HOU",
-      "title": "Houston",
-      "implied_prob": 0.065,
-      "kalshi_champ_pct": 6.5,
-      "yes_bid": 0.06,
-      "yes_ask": 0.07,
       "last_price": 0.07,
-      "volume": 3905018.77,
-      "open_interest": 2820738.6,
+      "volume": 3910139.01,
+      "open_interest": 3099574.0,
       "status": "active",
-      "normalized_champ_pct": 6.16
-    },
-    {
-      "team_id": "nyk",
-      "ticker": "KXNBA-27-NYK",
-      "title": "New York",
-      "implied_prob": 0.055,
-      "kalshi_champ_pct": 5.5,
-      "yes_bid": 0.05,
-      "yes_ask": 0.06,
-      "last_price": 0.06,
-      "volume": 2246667.68,
-      "open_interest": 1746832.31,
-      "status": "active",
-      "normalized_champ_pct": 5.21
+      "normalized_champ_pct": 6.28
     },
     {
       "team_id": "lal",
@@ -115,24 +87,52 @@
       "yes_bid": 0.05,
       "yes_ask": 0.06,
       "last_price": 0.06,
-      "volume": 5553864.36,
-      "open_interest": 4256054.55,
+      "volume": 5840703.11,
+      "open_interest": 4361214.46,
       "status": "active",
-      "normalized_champ_pct": 5.21
+      "normalized_champ_pct": 5.31
     },
     {
-      "team_id": "mia",
-      "ticker": "KXNBA-27-MIA",
-      "title": "Miami",
+      "team_id": "hou",
+      "ticker": "KXNBA-27-HOU",
+      "title": "Houston",
+      "implied_prob": 0.055,
+      "kalshi_champ_pct": 5.5,
+      "yes_bid": 0.05,
+      "yes_ask": 0.06,
+      "last_price": 0.06,
+      "volume": 3968270.41,
+      "open_interest": 2841093.82,
+      "status": "active",
+      "normalized_champ_pct": 5.31
+    },
+    {
+      "team_id": "nyk",
+      "ticker": "KXNBA-27-NYK",
+      "title": "New York",
       "implied_prob": 0.045,
       "kalshi_champ_pct": 4.5,
       "yes_bid": 0.04,
       "yes_ask": 0.05,
       "last_price": 0.05,
-      "volume": 6165504.51,
-      "open_interest": 4058714.39,
+      "volume": 2359418.48,
+      "open_interest": 1771576.12,
       "status": "active",
-      "normalized_champ_pct": 4.27
+      "normalized_champ_pct": 4.35
+    },
+    {
+      "team_id": "mia",
+      "ticker": "KXNBA-27-MIA",
+      "title": "Miami",
+      "implied_prob": 0.035,
+      "kalshi_champ_pct": 3.5,
+      "yes_bid": 0.03,
+      "yes_ask": 0.04,
+      "last_price": 0.04,
+      "volume": 6265065.9,
+      "open_interest": 4119625.29,
+      "status": "active",
+      "normalized_champ_pct": 3.38
     },
     {
       "team_id": "det",
@@ -143,24 +143,10 @@
       "yes_bid": 0.03,
       "yes_ask": 0.04,
       "last_price": 0.04,
-      "volume": 2265680.69,
-      "open_interest": 1990939.36,
+      "volume": 3009327.18,
+      "open_interest": 2639248.3,
       "status": "active",
-      "normalized_champ_pct": 3.32
-    },
-    {
-      "team_id": "por",
-      "ticker": "KXNBA-27-POR",
-      "title": "Portland",
-      "implied_prob": 0.025,
-      "kalshi_champ_pct": 2.5,
-      "yes_bid": 0.02,
-      "yes_ask": 0.03,
-      "last_price": 0.02,
-      "volume": 4099557.12,
-      "open_interest": 3002119.51,
-      "status": "active",
-      "normalized_champ_pct": 2.37
+      "normalized_champ_pct": 3.38
     },
     {
       "team_id": "gsw",
@@ -170,11 +156,25 @@
       "kalshi_champ_pct": 2.5,
       "yes_bid": 0.02,
       "yes_ask": 0.03,
-      "last_price": 0.04,
-      "volume": 6626269.8,
-      "open_interest": 4086086.34,
+      "last_price": 0.03,
+      "volume": 6756262.53,
+      "open_interest": 4166705.9,
       "status": "active",
-      "normalized_champ_pct": 2.37
+      "normalized_champ_pct": 2.42
+    },
+    {
+      "team_id": "den",
+      "ticker": "KXNBA-27-DEN",
+      "title": "Denver",
+      "implied_prob": 0.025,
+      "kalshi_champ_pct": 2.5,
+      "yes_bid": 0.02,
+      "yes_ask": 0.03,
+      "last_price": 0.03,
+      "volume": 3154593.59,
+      "open_interest": 2696995.91,
+      "status": "active",
+      "normalized_champ_pct": 2.42
     },
     {
       "team_id": "tor",
@@ -185,24 +185,24 @@
       "yes_bid": 0.01,
       "yes_ask": 0.02,
       "last_price": 0.02,
-      "volume": 2522941.26,
-      "open_interest": 1880357.97,
+      "volume": 2527117.79,
+      "open_interest": 1882329.57,
       "status": "active",
-      "normalized_champ_pct": 1.42
+      "normalized_champ_pct": 1.45
     },
     {
-      "team_id": "den",
-      "ticker": "KXNBA-27-DEN",
-      "title": "Denver",
+      "team_id": "por",
+      "ticker": "KXNBA-27-POR",
+      "title": "Portland",
       "implied_prob": 0.015,
       "kalshi_champ_pct": 1.5,
       "yes_bid": 0.01,
       "yes_ask": 0.02,
       "last_price": 0.02,
-      "volume": 2299370.12,
-      "open_interest": 1916678.11,
+      "volume": 4104658.88,
+      "open_interest": 3002708.3,
       "status": "active",
-      "normalized_champ_pct": 1.42
+      "normalized_champ_pct": 1.45
     },
     {
       "team_id": "dal",
@@ -213,10 +213,10 @@
       "yes_bid": 0.01,
       "yes_ask": 0.02,
       "last_price": 0.02,
-      "volume": 3777162.51,
-      "open_interest": 3345176.47,
+      "volume": 3819994.72,
+      "open_interest": 3362220.37,
       "status": "active",
-      "normalized_champ_pct": 1.42
+      "normalized_champ_pct": 1.45
     },
     {
       "team_id": "cle",
@@ -226,11 +226,11 @@
       "kalshi_champ_pct": 1.5,
       "yes_bid": 0.01,
       "yes_ask": 0.02,
-      "last_price": 0.02,
-      "volume": 2530565.09,
+      "last_price": 0.01,
+      "volume": 2535387.25,
       "open_interest": 1907809.81,
       "status": "active",
-      "normalized_champ_pct": 1.42
+      "normalized_champ_pct": 1.45
     },
     {
       "team_id": "atl",
@@ -241,10 +241,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.02,
       "last_price": 0.02,
-      "volume": 2527359.54,
-      "open_interest": 2182395.94,
+      "volume": 2544873.16,
+      "open_interest": 2192227.49,
       "status": "active",
-      "normalized_champ_pct": 0.95
+      "normalized_champ_pct": 0.97
     },
     {
       "team_id": "was",
@@ -255,10 +255,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 1293432.27,
-      "open_interest": 1245824.27,
+      "volume": 1293900.79,
+      "open_interest": 1246292.79,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "uta",
@@ -269,10 +269,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 828507.65,
-      "open_interest": 815937.71,
+      "volume": 828564.69,
+      "open_interest": 815994.75,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "sac",
@@ -283,10 +283,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 123004.31,
-      "open_interest": 123004.31,
+      "volume": 123008.04,
+      "open_interest": 123008.04,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "phx",
@@ -297,10 +297,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 103082.9,
-      "open_interest": 103060.9,
+      "volume": 133903.94,
+      "open_interest": 133788.43,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "orl",
@@ -311,10 +311,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 1798662.61,
-      "open_interest": 1370456.81,
+      "volume": 1818407.9,
+      "open_interest": 1390202.1,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "nop",
@@ -325,10 +325,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 50571.9,
-      "open_interest": 50551.9,
+      "volume": 97331.46,
+      "open_interest": 97311.46,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "mil",
@@ -339,10 +339,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 75915.46,
-      "open_interest": 75390.62,
+      "volume": 76008.97,
+      "open_interest": 75484.13,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "mem",
@@ -353,10 +353,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 1519925.87,
-      "open_interest": 1506372.85,
+      "volume": 1541895.72,
+      "open_interest": 1528342.7,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "lac",
@@ -370,7 +370,7 @@
       "volume": 125743.3,
       "open_interest": 120625.36,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "ind",
@@ -381,10 +381,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 2546028.04,
-      "open_interest": 1977731.41,
+      "volume": 2557593.66,
+      "open_interest": 1989297.03,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "chi",
@@ -395,10 +395,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 171576.48,
-      "open_interest": 171576.48,
+      "volume": 173922.83,
+      "open_interest": 173922.83,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "cha",
@@ -409,10 +409,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 260475.83,
-      "open_interest": 249221.42,
+      "volume": 261093.05,
+      "open_interest": 249838.64,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     {
       "team_id": "bkn",
@@ -423,10 +423,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 23196.73,
-      "open_interest": 23185.73,
+      "volume": 23394.04,
+      "open_interest": 23383.04,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     }
   ],
   "teams": {
@@ -438,39 +438,39 @@
       "kalshi_champ_pct": 26.5,
       "yes_bid": 0.26,
       "yes_ask": 0.27,
-      "last_price": 0.27,
-      "volume": 3672024.6,
-      "open_interest": 2906181.42,
+      "last_price": 0.26,
+      "volume": 3723178.19,
+      "open_interest": 2932790.18,
       "status": "active",
-      "normalized_champ_pct": 25.12
+      "normalized_champ_pct": 25.6
     },
     "bos": {
       "team_id": "bos",
       "ticker": "KXNBA-27-BOS",
       "title": "Boston",
-      "implied_prob": 0.105,
-      "kalshi_champ_pct": 10.5,
-      "yes_bid": 0.1,
-      "yes_ask": 0.11,
-      "last_price": 0.11,
-      "volume": 3674137.62,
-      "open_interest": 3237495.05,
+      "implied_prob": 0.125,
+      "kalshi_champ_pct": 12.5,
+      "yes_bid": 0.12,
+      "yes_ask": 0.13,
+      "last_price": 0.13,
+      "volume": 3800370.44,
+      "open_interest": 3321972.74,
       "status": "active",
-      "normalized_champ_pct": 9.95
+      "normalized_champ_pct": 12.08
     },
     "phi": {
       "team_id": "phi",
       "ticker": "KXNBA-27-PHI",
       "title": "Philadelphia",
-      "implied_prob": 0.095,
-      "kalshi_champ_pct": 9.5,
-      "yes_bid": 0.09,
-      "yes_ask": 0.1,
-      "last_price": 0.1,
-      "volume": 12256543.8,
-      "open_interest": 7354875.42,
+      "implied_prob": 0.085,
+      "kalshi_champ_pct": 8.5,
+      "yes_bid": 0.08,
+      "yes_ask": 0.09,
+      "last_price": 0.09,
+      "volume": 12454701.28,
+      "open_interest": 7452311.7,
       "status": "active",
-      "normalized_champ_pct": 9.0
+      "normalized_champ_pct": 8.21
     },
     "min": {
       "team_id": "min",
@@ -481,10 +481,10 @@
       "yes_bid": 0.08,
       "yes_ask": 0.09,
       "last_price": 0.09,
-      "volume": 6699713.74,
-      "open_interest": 4071230.52,
+      "volume": 6808167.58,
+      "open_interest": 4042244.47,
       "status": "active",
-      "normalized_champ_pct": 8.06
+      "normalized_champ_pct": 8.21
     },
     "okc": {
       "team_id": "okc",
@@ -494,39 +494,11 @@
       "kalshi_champ_pct": 6.5,
       "yes_bid": 0.06,
       "yes_ask": 0.07,
-      "last_price": 0.06,
-      "volume": 3891573.79,
-      "open_interest": 3089803.46,
-      "status": "active",
-      "normalized_champ_pct": 6.16
-    },
-    "hou": {
-      "team_id": "hou",
-      "ticker": "KXNBA-27-HOU",
-      "title": "Houston",
-      "implied_prob": 0.065,
-      "kalshi_champ_pct": 6.5,
-      "yes_bid": 0.06,
-      "yes_ask": 0.07,
       "last_price": 0.07,
-      "volume": 3905018.77,
-      "open_interest": 2820738.6,
+      "volume": 3910139.01,
+      "open_interest": 3099574.0,
       "status": "active",
-      "normalized_champ_pct": 6.16
-    },
-    "nyk": {
-      "team_id": "nyk",
-      "ticker": "KXNBA-27-NYK",
-      "title": "New York",
-      "implied_prob": 0.055,
-      "kalshi_champ_pct": 5.5,
-      "yes_bid": 0.05,
-      "yes_ask": 0.06,
-      "last_price": 0.06,
-      "volume": 2246667.68,
-      "open_interest": 1746832.31,
-      "status": "active",
-      "normalized_champ_pct": 5.21
+      "normalized_champ_pct": 6.28
     },
     "lal": {
       "team_id": "lal",
@@ -537,24 +509,52 @@
       "yes_bid": 0.05,
       "yes_ask": 0.06,
       "last_price": 0.06,
-      "volume": 5553864.36,
-      "open_interest": 4256054.55,
+      "volume": 5840703.11,
+      "open_interest": 4361214.46,
       "status": "active",
-      "normalized_champ_pct": 5.21
+      "normalized_champ_pct": 5.31
     },
-    "mia": {
-      "team_id": "mia",
-      "ticker": "KXNBA-27-MIA",
-      "title": "Miami",
+    "hou": {
+      "team_id": "hou",
+      "ticker": "KXNBA-27-HOU",
+      "title": "Houston",
+      "implied_prob": 0.055,
+      "kalshi_champ_pct": 5.5,
+      "yes_bid": 0.05,
+      "yes_ask": 0.06,
+      "last_price": 0.06,
+      "volume": 3968270.41,
+      "open_interest": 2841093.82,
+      "status": "active",
+      "normalized_champ_pct": 5.31
+    },
+    "nyk": {
+      "team_id": "nyk",
+      "ticker": "KXNBA-27-NYK",
+      "title": "New York",
       "implied_prob": 0.045,
       "kalshi_champ_pct": 4.5,
       "yes_bid": 0.04,
       "yes_ask": 0.05,
       "last_price": 0.05,
-      "volume": 6165504.51,
-      "open_interest": 4058714.39,
+      "volume": 2359418.48,
+      "open_interest": 1771576.12,
       "status": "active",
-      "normalized_champ_pct": 4.27
+      "normalized_champ_pct": 4.35
+    },
+    "mia": {
+      "team_id": "mia",
+      "ticker": "KXNBA-27-MIA",
+      "title": "Miami",
+      "implied_prob": 0.035,
+      "kalshi_champ_pct": 3.5,
+      "yes_bid": 0.03,
+      "yes_ask": 0.04,
+      "last_price": 0.04,
+      "volume": 6265065.9,
+      "open_interest": 4119625.29,
+      "status": "active",
+      "normalized_champ_pct": 3.38
     },
     "det": {
       "team_id": "det",
@@ -565,24 +565,10 @@
       "yes_bid": 0.03,
       "yes_ask": 0.04,
       "last_price": 0.04,
-      "volume": 2265680.69,
-      "open_interest": 1990939.36,
+      "volume": 3009327.18,
+      "open_interest": 2639248.3,
       "status": "active",
-      "normalized_champ_pct": 3.32
-    },
-    "por": {
-      "team_id": "por",
-      "ticker": "KXNBA-27-POR",
-      "title": "Portland",
-      "implied_prob": 0.025,
-      "kalshi_champ_pct": 2.5,
-      "yes_bid": 0.02,
-      "yes_ask": 0.03,
-      "last_price": 0.02,
-      "volume": 4099557.12,
-      "open_interest": 3002119.51,
-      "status": "active",
-      "normalized_champ_pct": 2.37
+      "normalized_champ_pct": 3.38
     },
     "gsw": {
       "team_id": "gsw",
@@ -592,11 +578,25 @@
       "kalshi_champ_pct": 2.5,
       "yes_bid": 0.02,
       "yes_ask": 0.03,
-      "last_price": 0.04,
-      "volume": 6626269.8,
-      "open_interest": 4086086.34,
+      "last_price": 0.03,
+      "volume": 6756262.53,
+      "open_interest": 4166705.9,
       "status": "active",
-      "normalized_champ_pct": 2.37
+      "normalized_champ_pct": 2.42
+    },
+    "den": {
+      "team_id": "den",
+      "ticker": "KXNBA-27-DEN",
+      "title": "Denver",
+      "implied_prob": 0.025,
+      "kalshi_champ_pct": 2.5,
+      "yes_bid": 0.02,
+      "yes_ask": 0.03,
+      "last_price": 0.03,
+      "volume": 3154593.59,
+      "open_interest": 2696995.91,
+      "status": "active",
+      "normalized_champ_pct": 2.42
     },
     "tor": {
       "team_id": "tor",
@@ -607,24 +607,24 @@
       "yes_bid": 0.01,
       "yes_ask": 0.02,
       "last_price": 0.02,
-      "volume": 2522941.26,
-      "open_interest": 1880357.97,
+      "volume": 2527117.79,
+      "open_interest": 1882329.57,
       "status": "active",
-      "normalized_champ_pct": 1.42
+      "normalized_champ_pct": 1.45
     },
-    "den": {
-      "team_id": "den",
-      "ticker": "KXNBA-27-DEN",
-      "title": "Denver",
+    "por": {
+      "team_id": "por",
+      "ticker": "KXNBA-27-POR",
+      "title": "Portland",
       "implied_prob": 0.015,
       "kalshi_champ_pct": 1.5,
       "yes_bid": 0.01,
       "yes_ask": 0.02,
       "last_price": 0.02,
-      "volume": 2299370.12,
-      "open_interest": 1916678.11,
+      "volume": 4104658.88,
+      "open_interest": 3002708.3,
       "status": "active",
-      "normalized_champ_pct": 1.42
+      "normalized_champ_pct": 1.45
     },
     "dal": {
       "team_id": "dal",
@@ -635,10 +635,10 @@
       "yes_bid": 0.01,
       "yes_ask": 0.02,
       "last_price": 0.02,
-      "volume": 3777162.51,
-      "open_interest": 3345176.47,
+      "volume": 3819994.72,
+      "open_interest": 3362220.37,
       "status": "active",
-      "normalized_champ_pct": 1.42
+      "normalized_champ_pct": 1.45
     },
     "cle": {
       "team_id": "cle",
@@ -648,11 +648,11 @@
       "kalshi_champ_pct": 1.5,
       "yes_bid": 0.01,
       "yes_ask": 0.02,
-      "last_price": 0.02,
-      "volume": 2530565.09,
+      "last_price": 0.01,
+      "volume": 2535387.25,
       "open_interest": 1907809.81,
       "status": "active",
-      "normalized_champ_pct": 1.42
+      "normalized_champ_pct": 1.45
     },
     "atl": {
       "team_id": "atl",
@@ -663,10 +663,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.02,
       "last_price": 0.02,
-      "volume": 2527359.54,
-      "open_interest": 2182395.94,
+      "volume": 2544873.16,
+      "open_interest": 2192227.49,
       "status": "active",
-      "normalized_champ_pct": 0.95
+      "normalized_champ_pct": 0.97
     },
     "was": {
       "team_id": "was",
@@ -677,10 +677,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 1293432.27,
-      "open_interest": 1245824.27,
+      "volume": 1293900.79,
+      "open_interest": 1246292.79,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "uta": {
       "team_id": "uta",
@@ -691,10 +691,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 828507.65,
-      "open_interest": 815937.71,
+      "volume": 828564.69,
+      "open_interest": 815994.75,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "sac": {
       "team_id": "sac",
@@ -705,10 +705,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 123004.31,
-      "open_interest": 123004.31,
+      "volume": 123008.04,
+      "open_interest": 123008.04,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "phx": {
       "team_id": "phx",
@@ -719,10 +719,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 103082.9,
-      "open_interest": 103060.9,
+      "volume": 133903.94,
+      "open_interest": 133788.43,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "orl": {
       "team_id": "orl",
@@ -733,10 +733,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 1798662.61,
-      "open_interest": 1370456.81,
+      "volume": 1818407.9,
+      "open_interest": 1390202.1,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "nop": {
       "team_id": "nop",
@@ -747,10 +747,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 50571.9,
-      "open_interest": 50551.9,
+      "volume": 97331.46,
+      "open_interest": 97311.46,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "mil": {
       "team_id": "mil",
@@ -761,10 +761,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 75915.46,
-      "open_interest": 75390.62,
+      "volume": 76008.97,
+      "open_interest": 75484.13,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "mem": {
       "team_id": "mem",
@@ -775,10 +775,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 1519925.87,
-      "open_interest": 1506372.85,
+      "volume": 1541895.72,
+      "open_interest": 1528342.7,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "lac": {
       "team_id": "lac",
@@ -792,7 +792,7 @@
       "volume": 125743.3,
       "open_interest": 120625.36,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "ind": {
       "team_id": "ind",
@@ -803,10 +803,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 2546028.04,
-      "open_interest": 1977731.41,
+      "volume": 2557593.66,
+      "open_interest": 1989297.03,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "chi": {
       "team_id": "chi",
@@ -817,10 +817,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 171576.48,
-      "open_interest": 171576.48,
+      "volume": 173922.83,
+      "open_interest": 173922.83,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "cha": {
       "team_id": "cha",
@@ -831,10 +831,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 260475.83,
-      "open_interest": 249221.42,
+      "volume": 261093.05,
+      "open_interest": 249838.64,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     },
     "bkn": {
       "team_id": "bkn",
@@ -845,10 +845,10 @@
       "yes_bid": 0.0,
       "yes_ask": 0.01,
       "last_price": 0.01,
-      "volume": 23196.73,
-      "open_interest": 23185.73,
+      "volume": 23394.04,
+      "open_interest": 23383.04,
       "status": "active",
-      "normalized_champ_pct": 0.47
+      "normalized_champ_pct": 0.48
     }
   }
 }
