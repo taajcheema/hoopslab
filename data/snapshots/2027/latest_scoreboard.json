@@ -1,7 +1,153 @@
 {
   "schema_version": 1,
-  "date": "2026-12-24",
-  "updated_at": "2026-12-25T03:25:43.309515Z",
-  "games_count": 0,
-  "games": []
+  "date": "2026-12-25",
+  "updated_at": "2026-12-25T07:02:13.515885Z",
+  "games_count": 5,
+  "games": [
+    {
+      "event_id": "401909097",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T17:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/25 - 12:00 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "nyk",
+        "espn_id": "18",
+        "abbr": "NY",
+        "name": "New York Knicks",
+        "score": 0,
+        "record": "15-15",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "sas",
+        "espn_id": "24",
+        "abbr": "SA",
+        "name": "San Antonio Spurs",
+        "score": 0,
+        "record": "26-6",
+        "linescores": []
+      }
+    },
+    {
+      "event_id": "401909098",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T19:30Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/25 - 2:30 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "bos",
+        "espn_id": "2",
+        "abbr": "BOS",
+        "name": "Boston Celtics",
+        "score": 0,
+        "record": "22-8",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "mia",
+        "espn_id": "14",
+        "abbr": "MIA",
+        "name": "Miami Heat",
+        "score": 0,
+        "record": "20-10",
+        "linescores": []
+      }
+    },
+    {
+      "event_id": "401909099",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T22:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/25 - 5:00 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "lal",
+        "espn_id": "13",
+        "abbr": "LAL",
+        "name": "Los Angeles Lakers",
+        "score": 0,
+        "record": "23-7",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "phi",
+        "espn_id": "20",
+        "abbr": "PHI",
+        "name": "Philadelphia 76ers",
+        "score": 0,
+        "record": "19-11",
+        "linescores": []
+      }
+    },
+    {
+      "event_id": "401909100",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-26T01:00Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/25 - 8:00 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "min",
+        "espn_id": "16",
+        "abbr": "MIN",
+        "name": "Minnesota Timberwolves",
+        "score": 0,
+        "record": "21-10",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "okc",
+        "espn_id": "25",
+        "abbr": "OKC",
+        "name": "Oklahoma City Thunder",
+        "score": 0,
+        "record": "16-14",
+        "linescores": []
+      }
+    },
+    {
+      "event_id": "401909101",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-26T03:30Z",
+      "state": "pre",
+      "completed": false,
+      "status_detail": "12/25 - 10:30 PM EST",
+      "period": 0,
+      "display_clock": "0.0",
+      "neutral_site": false,
+      "home": {
+        "team_id": "gsw",
+        "espn_id": "9",
+        "abbr": "GS",
+        "name": "Golden State Warriors",
+        "score": 0,
+        "record": "15-15",
+        "linescores": []
+      },
+      "away": {
+        "team_id": "den",
+        "espn_id": "7",
+        "abbr": "DEN",
+        "name": "Denver Nuggets",
+        "score": 0,
+        "record": "16-12",
+        "linescores": []
+      }
+    }
+  ]
 }

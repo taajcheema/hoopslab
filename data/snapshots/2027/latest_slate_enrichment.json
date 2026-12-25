@@ -1,11 +1,3985 @@
 {
   "schema_version": 2,
   "season": 2027,
-  "date": "2026-12-24",
-  "updated_at": "2026-12-25T03:25:43.362414Z",
+  "date": "2026-12-25",
+  "updated_at": "2026-12-25T07:02:13.839396Z",
   "source": "espn_nba_summary_batch",
-  "games_count": 0,
-  "ok_count": 0,
-  "games": {},
-  "games_list": []
+  "games_count": 5,
+  "ok_count": 5,
+  "games": {
+    "401909097": {
+      "schema_version": 2,
+      "ok": true,
+      "event_id": "401909097",
+      "fetched_at": "2026-12-25T07:02:13.649636Z",
+      "source": "espn_nba_summary",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T17:00Z",
+      "state": "pre",
+      "completed": false,
+      "period": 0,
+      "display_clock": "0:00",
+      "clock_seconds": 0.0,
+      "status_detail": "12/25 - 12:00 PM EST",
+      "neutral_site": false,
+      "home_team": "nyk",
+      "away_team": "sas",
+      "home_score": 0,
+      "away_score": 0,
+      "broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "national_broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "is_national_tv": true,
+      "officials": [],
+      "odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "SA -5.5",
+        "spread_espn_home_line": 5.5,
+        "open_spread_espn_home_line": -1.5,
+        "home_team_spread": -5.5,
+        "open_home_team_spread": 1.5,
+        "over_under": 213.5,
+        "open_over_under": 229.5,
+        "over_odds": -106.0,
+        "under_odds": -115.0,
+        "home_moneyline": 171,
+        "away_moneyline": -205,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "raw_home_prob": 0.369004,
+        "raw_away_prob": 0.672131,
+        "implied_home_prob": 0.354424,
+        "implied_away_prob": 0.645576,
+        "vig_pct": 4.113,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261
+      },
+      "starters": {},
+      "inactive_dnp": {},
+      "game_injuries": {
+        "nyk": [
+          {
+            "player_id": "4431823",
+            "name": "Miles McBride",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Groin",
+            "body_part": "Left Groin",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T21:52Z"
+          },
+          {
+            "player_id": "3914044",
+            "name": "Landry Shamet",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Calf",
+            "body_part": "Right Calf",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T21:50Z"
+          },
+          {
+            "player_id": "2528426",
+            "name": "Jordan Clarkson",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Foot Plantar Fasciitis",
+            "body_part": "Right Foot Plantar Fasciitis",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T21:48Z"
+          },
+          {
+            "player_id": "5289900",
+            "name": "Mohamed Diawara",
+            "team_id": "nyk",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Calf Strain",
+            "body_part": "Left Calf Strain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-18T22:56Z"
+          }
+        ],
+        "sas": [
+          {
+            "player_id": "5105337",
+            "name": "Maliq Brown",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Left Lower Leg",
+            "body_part": "Left Lower Leg",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-22T16:11Z"
+          },
+          {
+            "player_id": "5101845",
+            "name": "Jayden Quaintance",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Knee Surgery",
+            "body_part": "Right Knee Surgery",
+            "return_date": "2027-01-01",
+            "updated_at": "2026-12-14T22:27Z"
+          },
+          {
+            "player_id": "4066259",
+            "name": "De'Aaron Fox",
+            "team_id": "sas",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Hamstring Strain",
+            "body_part": "Right Hamstring Strain",
+            "return_date": "2027-01-06",
+            "updated_at": "2026-12-14T17:28Z"
+          },
+          {
+            "player_id": "4395723",
+            "name": "Keldon Johnson",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Hamstring Strain",
+            "body_part": "Right Hamstring Strain",
+            "return_date": "2027-01-01",
+            "updated_at": "2026-12-10T16:22Z"
+          }
+        ]
+      },
+      "boxscore_players": {},
+      "on_court": {
+        "nyk": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        },
+        "sas": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        }
+      },
+      "timeouts": {
+        "nyk": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        },
+        "sas": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        }
+      },
+      "plays_count": 0,
+      "substitutions_count": 0,
+      "espn_win_probability": {
+        "available": false,
+        "points_count": 0,
+        "home_win_prob": null,
+        "away_win_prob": null,
+        "tie_prob": null,
+        "open_home_win_prob": null,
+        "latest_play_id": null
+      },
+      "effective_injuries": {
+        "nyk": {
+          "team_id": "nyk",
+          "effective_injuries": [
+            {
+              "player_id": "4431823",
+              "name": "Miles McBride",
+              "team_id": "nyk",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Groin",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T21:52Z"
+            },
+            {
+              "player_id": "3914044",
+              "name": "Landry Shamet",
+              "team_id": "nyk",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Calf",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T21:50Z"
+            },
+            {
+              "player_id": "2528426",
+              "name": "Jordan Clarkson",
+              "team_id": "nyk",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Foot Plantar Fasciitis",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T21:48Z"
+            },
+            {
+              "player_id": "5289900",
+              "name": "Mohamed Diawara",
+              "team_id": "nyk",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Left Calf Strain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-18T22:56Z"
+            }
+          ],
+          "out_players": [
+            "Miles McBride",
+            "Landry Shamet",
+            "Jordan Clarkson",
+            "Mohamed Diawara"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        },
+        "sas": {
+          "team_id": "sas",
+          "effective_injuries": [
+            {
+              "player_id": "5105337",
+              "name": "Maliq Brown",
+              "team_id": "sas",
+              "position": "F",
+              "injury_status": "Questionable",
+              "injury_note": "Left Lower Leg",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-22T16:11Z"
+            },
+            {
+              "player_id": "5101845",
+              "name": "Jayden Quaintance",
+              "team_id": "sas",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Right Knee Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-14T22:27Z"
+            },
+            {
+              "player_id": "4066259",
+              "name": "De'Aaron Fox",
+              "team_id": "sas",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Hamstring Strain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-14T17:28Z"
+            },
+            {
+              "player_id": "4395723",
+              "name": "Keldon Johnson",
+              "team_id": "sas",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Right Hamstring Strain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-10T16:22Z"
+            }
+          ],
+          "out_players": [
+            "Jayden Quaintance",
+            "De'Aaron Fox",
+            "Keldon Johnson"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        }
+      },
+      "pretip_odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "SA -5.5",
+        "spread_espn_home_line": 5.5,
+        "open_spread_espn_home_line": -1.5,
+        "home_team_spread": -5.5,
+        "open_home_team_spread": 1.5,
+        "over_under": 213.5,
+        "open_over_under": 229.5,
+        "over_odds": -106.0,
+        "under_odds": -115.0,
+        "home_moneyline": 171,
+        "away_moneyline": -205,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "raw_home_prob": 0.369004,
+        "raw_away_prob": 0.672131,
+        "implied_home_prob": 0.354424,
+        "implied_away_prob": 0.645576,
+        "vig_pct": 4.113,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261
+      },
+      "pretip_starters": {},
+      "pretip_game_injuries": {
+        "nyk": [
+          {
+            "player_id": "4431823",
+            "name": "Miles McBride",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Groin",
+            "body_part": "Left Groin",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T21:52Z"
+          },
+          {
+            "player_id": "3914044",
+            "name": "Landry Shamet",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Calf",
+            "body_part": "Right Calf",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T21:50Z"
+          },
+          {
+            "player_id": "2528426",
+            "name": "Jordan Clarkson",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Foot Plantar Fasciitis",
+            "body_part": "Right Foot Plantar Fasciitis",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T21:48Z"
+          },
+          {
+            "player_id": "5289900",
+            "name": "Mohamed Diawara",
+            "team_id": "nyk",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Calf Strain",
+            "body_part": "Left Calf Strain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-18T22:56Z"
+          }
+        ],
+        "sas": [
+          {
+            "player_id": "5105337",
+            "name": "Maliq Brown",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Left Lower Leg",
+            "body_part": "Left Lower Leg",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-22T16:11Z"
+          },
+          {
+            "player_id": "5101845",
+            "name": "Jayden Quaintance",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Knee Surgery",
+            "body_part": "Right Knee Surgery",
+            "return_date": "2027-01-01",
+            "updated_at": "2026-12-14T22:27Z"
+          },
+          {
+            "player_id": "4066259",
+            "name": "De'Aaron Fox",
+            "team_id": "sas",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Hamstring Strain",
+            "body_part": "Right Hamstring Strain",
+            "return_date": "2027-01-06",
+            "updated_at": "2026-12-14T17:28Z"
+          },
+          {
+            "player_id": "4395723",
+            "name": "Keldon Johnson",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Hamstring Strain",
+            "body_part": "Right Hamstring Strain",
+            "return_date": "2027-01-01",
+            "updated_at": "2026-12-10T16:22Z"
+          }
+        ]
+      },
+      "pretip_captured_at": "2026-12-25T07:02:13.649636Z"
+    },
+    "401909098": {
+      "schema_version": 2,
+      "ok": true,
+      "event_id": "401909098",
+      "fetched_at": "2026-12-25T07:02:13.725640Z",
+      "source": "espn_nba_summary",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T19:30Z",
+      "state": "pre",
+      "completed": false,
+      "period": 0,
+      "display_clock": "0:00",
+      "clock_seconds": 0.0,
+      "status_detail": "12/25 - 2:30 PM EST",
+      "neutral_site": false,
+      "home_team": "bos",
+      "away_team": "mia",
+      "home_score": 0,
+      "away_score": 0,
+      "broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "national_broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "is_national_tv": true,
+      "officials": [],
+      "odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "BOS -6.5",
+        "spread_espn_home_line": -6.5,
+        "open_spread_espn_home_line": -5.5,
+        "home_team_spread": 6.5,
+        "open_home_team_spread": 5.5,
+        "over_under": 226.5,
+        "open_over_under": 229.5,
+        "over_odds": -115.0,
+        "under_odds": -106.0,
+        "home_moneyline": -229,
+        "away_moneyline": 190,
+        "open_home_moneyline": -198,
+        "open_away_moneyline": 164,
+        "raw_home_prob": 0.696049,
+        "raw_away_prob": 0.344828,
+        "implied_home_prob": 0.668714,
+        "implied_away_prob": 0.331286,
+        "vig_pct": 4.088,
+        "open_implied_home_prob": 0.636904,
+        "open_implied_away_prob": 0.363096
+      },
+      "starters": {},
+      "inactive_dnp": {},
+      "game_injuries": {
+        "bos": [
+          {
+            "player_id": "4702745",
+            "name": "Amari Williams",
+            "team_id": "bos",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Teeth Surgery",
+            "body_part": "Teeth Surgery",
+            "return_date": "2026-12-28",
+            "updated_at": "2026-12-24T20:15Z"
+          }
+        ],
+        "mia": []
+      },
+      "boxscore_players": {},
+      "on_court": {
+        "bos": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        },
+        "mia": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        }
+      },
+      "timeouts": {
+        "bos": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        },
+        "mia": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        }
+      },
+      "plays_count": 0,
+      "substitutions_count": 0,
+      "espn_win_probability": {
+        "available": false,
+        "points_count": 0,
+        "home_win_prob": null,
+        "away_win_prob": null,
+        "tie_prob": null,
+        "open_home_win_prob": null,
+        "latest_play_id": null
+      },
+      "effective_injuries": {
+        "bos": {
+          "team_id": "bos",
+          "effective_injuries": [
+            {
+              "player_id": "4702745",
+              "name": "Amari Williams",
+              "team_id": "bos",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Teeth Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T20:15Z"
+            }
+          ],
+          "out_players": [
+            "Amari Williams"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        },
+        "mia": {
+          "team_id": "mia",
+          "effective_injuries": [],
+          "out_players": [],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        }
+      },
+      "pretip_odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "BOS -6.5",
+        "spread_espn_home_line": -6.5,
+        "open_spread_espn_home_line": -5.5,
+        "home_team_spread": 6.5,
+        "open_home_team_spread": 5.5,
+        "over_under": 226.5,
+        "open_over_under": 229.5,
+        "over_odds": -115.0,
+        "under_odds": -106.0,
+        "home_moneyline": -229,
+        "away_moneyline": 190,
+        "open_home_moneyline": -198,
+        "open_away_moneyline": 164,
+        "raw_home_prob": 0.696049,
+        "raw_away_prob": 0.344828,
+        "implied_home_prob": 0.668714,
+        "implied_away_prob": 0.331286,
+        "vig_pct": 4.088,
+        "open_implied_home_prob": 0.636904,
+        "open_implied_away_prob": 0.363096
+      },
+      "pretip_starters": {},
+      "pretip_game_injuries": {
+        "bos": [
+          {
+            "player_id": "4702745",
+            "name": "Amari Williams",
+            "team_id": "bos",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Teeth Surgery",
+            "body_part": "Teeth Surgery",
+            "return_date": "2026-12-28",
+            "updated_at": "2026-12-24T20:15Z"
+          }
+        ],
+        "mia": []
+      },
+      "pretip_captured_at": "2026-12-25T07:02:13.725640Z"
+    },
+    "401909099": {
+      "schema_version": 2,
+      "ok": true,
+      "event_id": "401909099",
+      "fetched_at": "2026-12-25T07:02:13.766964Z",
+      "source": "espn_nba_summary",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T22:00Z",
+      "state": "pre",
+      "completed": false,
+      "period": 0,
+      "display_clock": "0:00",
+      "clock_seconds": 0.0,
+      "status_detail": "12/25 - 5:00 PM EST",
+      "neutral_site": false,
+      "home_team": "lal",
+      "away_team": "phi",
+      "home_score": 0,
+      "away_score": 0,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "national_broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "is_national_tv": true,
+      "officials": [],
+      "odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "PHI -1.5",
+        "spread_espn_home_line": 1.5,
+        "open_spread_espn_home_line": -1.5,
+        "home_team_spread": -1.5,
+        "open_home_team_spread": 1.5,
+        "over_under": 219.5,
+        "open_over_under": 234.5,
+        "over_odds": -110.0,
+        "under_odds": -110.0,
+        "home_moneyline": -104,
+        "away_moneyline": -114,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "raw_home_prob": 0.509804,
+        "raw_away_prob": 0.53271,
+        "implied_home_prob": 0.489014,
+        "implied_away_prob": 0.510986,
+        "vig_pct": 4.251,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261
+      },
+      "starters": {},
+      "inactive_dnp": {},
+      "game_injuries": {
+        "lal": [
+          {
+            "player_id": "3945274",
+            "name": "Luka Doncic",
+            "team_id": "lal",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Quadriceps",
+            "body_part": "Right Quadriceps",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T01:17Z"
+          }
+        ],
+        "phi": [
+          {
+            "player_id": "5105637",
+            "name": "Adem Bona",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Right Hamstring Soreness",
+            "body_part": "Right Hamstring Soreness",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T01:23Z"
+          },
+          {
+            "player_id": "1966",
+            "name": "LeBron James",
+            "team_id": "phi",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Back",
+            "body_part": "Back",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T01:07Z"
+          },
+          {
+            "player_id": "3059318",
+            "name": "Joel Embiid",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Ankle Sprain",
+            "body_part": "Left Ankle Sprain",
+            "return_date": "2026-12-29",
+            "updated_at": "2026-12-20T22:08Z"
+          },
+          {
+            "player_id": "4871141",
+            "name": "Ariel Hukporti",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Achilles Surgery",
+            "body_part": "Right Achilles Surgery",
+            "return_date": "2027-10-01",
+            "updated_at": "2026-10-06T19:17Z"
+          }
+        ]
+      },
+      "boxscore_players": {},
+      "on_court": {
+        "lal": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        },
+        "phi": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        }
+      },
+      "timeouts": {
+        "lal": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        },
+        "phi": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        }
+      },
+      "plays_count": 0,
+      "substitutions_count": 0,
+      "espn_win_probability": {
+        "available": false,
+        "points_count": 0,
+        "home_win_prob": null,
+        "away_win_prob": null,
+        "tie_prob": null,
+        "open_home_win_prob": null,
+        "latest_play_id": null
+      },
+      "effective_injuries": {
+        "lal": {
+          "team_id": "lal",
+          "effective_injuries": [
+            {
+              "player_id": "3945274",
+              "name": "Luka Doncic",
+              "team_id": "lal",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Quadriceps",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T01:17Z"
+            }
+          ],
+          "out_players": [
+            "Luka Doncic"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        },
+        "phi": {
+          "team_id": "phi",
+          "effective_injuries": [
+            {
+              "player_id": "5105637",
+              "name": "Adem Bona",
+              "team_id": "phi",
+              "position": "C",
+              "injury_status": "Questionable",
+              "injury_note": "Right Hamstring Soreness",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T01:23Z"
+            },
+            {
+              "player_id": "1966",
+              "name": "LeBron James",
+              "team_id": "phi",
+              "position": "F",
+              "injury_status": "Questionable",
+              "injury_note": "Back",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T01:07Z"
+            },
+            {
+              "player_id": "3059318",
+              "name": "Joel Embiid",
+              "team_id": "phi",
+              "position": "C",
+              "injury_status": "Out",
+              "injury_note": "Left Ankle Sprain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-20T22:08Z"
+            },
+            {
+              "player_id": "4871141",
+              "name": "Ariel Hukporti",
+              "team_id": "phi",
+              "position": "C",
+              "injury_status": "Out",
+              "injury_note": "Right Achilles Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-10-06T19:17Z"
+            }
+          ],
+          "out_players": [
+            "Joel Embiid",
+            "Ariel Hukporti"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        }
+      },
+      "pretip_odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "PHI -1.5",
+        "spread_espn_home_line": 1.5,
+        "open_spread_espn_home_line": -1.5,
+        "home_team_spread": -1.5,
+        "open_home_team_spread": 1.5,
+        "over_under": 219.5,
+        "open_over_under": 234.5,
+        "over_odds": -110.0,
+        "under_odds": -110.0,
+        "home_moneyline": -104,
+        "away_moneyline": -114,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "raw_home_prob": 0.509804,
+        "raw_away_prob": 0.53271,
+        "implied_home_prob": 0.489014,
+        "implied_away_prob": 0.510986,
+        "vig_pct": 4.251,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261
+      },
+      "pretip_starters": {},
+      "pretip_game_injuries": {
+        "lal": [
+          {
+            "player_id": "3945274",
+            "name": "Luka Doncic",
+            "team_id": "lal",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Quadriceps",
+            "body_part": "Right Quadriceps",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T01:17Z"
+          }
+        ],
+        "phi": [
+          {
+            "player_id": "5105637",
+            "name": "Adem Bona",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Right Hamstring Soreness",
+            "body_part": "Right Hamstring Soreness",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T01:23Z"
+          },
+          {
+            "player_id": "1966",
+            "name": "LeBron James",
+            "team_id": "phi",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Back",
+            "body_part": "Back",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T01:07Z"
+          },
+          {
+            "player_id": "3059318",
+            "name": "Joel Embiid",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Ankle Sprain",
+            "body_part": "Left Ankle Sprain",
+            "return_date": "2026-12-29",
+            "updated_at": "2026-12-20T22:08Z"
+          },
+          {
+            "player_id": "4871141",
+            "name": "Ariel Hukporti",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Achilles Surgery",
+            "body_part": "Right Achilles Surgery",
+            "return_date": "2027-10-01",
+            "updated_at": "2026-10-06T19:17Z"
+          }
+        ]
+      },
+      "pretip_captured_at": "2026-12-25T07:02:13.766964Z"
+    },
+    "401909100": {
+      "schema_version": 2,
+      "ok": true,
+      "event_id": "401909100",
+      "fetched_at": "2026-12-25T07:02:13.818290Z",
+      "source": "espn_nba_summary",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-26T01:00Z",
+      "state": "pre",
+      "completed": false,
+      "period": 0,
+      "display_clock": "0:00",
+      "clock_seconds": 0.0,
+      "status_detail": "12/25 - 8:00 PM EST",
+      "neutral_site": false,
+      "home_team": "min",
+      "away_team": "okc",
+      "home_score": 0,
+      "away_score": 0,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "national_broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "is_national_tv": true,
+      "officials": [],
+      "odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "MIN -5.5",
+        "spread_espn_home_line": -5.5,
+        "open_spread_espn_home_line": 3.5,
+        "home_team_spread": 5.5,
+        "open_home_team_spread": -3.5,
+        "over_under": 223.5,
+        "open_over_under": 231.5,
+        "over_odds": -110.0,
+        "under_odds": -110.0,
+        "home_moneyline": -213,
+        "away_moneyline": 177,
+        "open_home_moneyline": 142,
+        "open_away_moneyline": -170,
+        "raw_home_prob": 0.680511,
+        "raw_away_prob": 0.361011,
+        "implied_home_prob": 0.653381,
+        "implied_away_prob": 0.346619,
+        "vig_pct": 4.152,
+        "open_implied_home_prob": 0.396243,
+        "open_implied_away_prob": 0.603757
+      },
+      "starters": {},
+      "inactive_dnp": {},
+      "game_injuries": {
+        "min": [
+          {
+            "player_id": "3934673",
+            "name": "Donte DiVincenzo",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Achilles Surgery",
+            "body_part": "Right Achilles Surgery",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T23:22Z"
+          },
+          {
+            "player_id": "4432847",
+            "name": "Terrence Shannon Jr.",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Wrist Bruise",
+            "body_part": "Left Wrist Bruise",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:12Z"
+          },
+          {
+            "player_id": "4592492",
+            "name": "Bones Hyland",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Ankle Sprain",
+            "body_part": "Right Ankle Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:09Z"
+          },
+          {
+            "player_id": "5279133",
+            "name": "Joan Beringer",
+            "team_id": "min",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Sprain",
+            "body_part": "Left Knee Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:06Z"
+          },
+          {
+            "player_id": "4433247",
+            "name": "Jonathan Kuminga",
+            "team_id": "min",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Foot",
+            "body_part": "Foot",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T23:06Z"
+          }
+        ],
+        "okc": [
+          {
+            "player_id": "4432823",
+            "name": "Jaylin Williams",
+            "team_id": "okc",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Illness",
+            "body_part": "Illness",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T22:04Z"
+          },
+          {
+            "player_id": "4900671",
+            "name": "Ajay Mitchell",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee",
+            "body_part": "Left Knee",
+            "return_date": "2027-10-01",
+            "updated_at": "2026-12-19T19:23Z"
+          },
+          {
+            "player_id": "4593803",
+            "name": "Jalen Williams",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Leg Fracture",
+            "body_part": "Left Leg Fracture",
+            "return_date": "2027-03-02",
+            "updated_at": "2026-11-23T18:43Z"
+          },
+          {
+            "player_id": "5061603",
+            "name": "Thomas Sorber",
+            "team_id": "okc",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Knee",
+            "body_part": "Knee",
+            "return_date": "2027-01-31",
+            "updated_at": "2026-11-18T00:01Z"
+          },
+          {
+            "player_id": "4683692",
+            "name": "Cason Wallace",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Shoulder Surgery",
+            "body_part": "Left Shoulder Surgery",
+            "return_date": "2027-03-02",
+            "updated_at": "2026-10-31T01:16Z"
+          }
+        ]
+      },
+      "boxscore_players": {},
+      "on_court": {
+        "min": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        },
+        "okc": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        }
+      },
+      "timeouts": {
+        "min": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        },
+        "okc": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        }
+      },
+      "plays_count": 0,
+      "substitutions_count": 0,
+      "espn_win_probability": {
+        "available": false,
+        "points_count": 0,
+        "home_win_prob": null,
+        "away_win_prob": null,
+        "tie_prob": null,
+        "open_home_win_prob": null,
+        "latest_play_id": null
+      },
+      "effective_injuries": {
+        "min": {
+          "team_id": "min",
+          "effective_injuries": [
+            {
+              "player_id": "3934673",
+              "name": "Donte DiVincenzo",
+              "team_id": "min",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Achilles Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:22Z"
+            },
+            {
+              "player_id": "4432847",
+              "name": "Terrence Shannon Jr.",
+              "team_id": "min",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Wrist Bruise",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:12Z"
+            },
+            {
+              "player_id": "4592492",
+              "name": "Bones Hyland",
+              "team_id": "min",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Ankle Sprain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:09Z"
+            },
+            {
+              "player_id": "5279133",
+              "name": "Joan Beringer",
+              "team_id": "min",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Left Knee Sprain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:06Z"
+            },
+            {
+              "player_id": "4433247",
+              "name": "Jonathan Kuminga",
+              "team_id": "min",
+              "position": "F",
+              "injury_status": "Questionable",
+              "injury_note": "Foot",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:06Z"
+            },
+            {
+              "player_id": "4594268",
+              "name": "Anthony Edwards",
+              "team_id": "min",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Edwards (knee) is aiming for a mid-to-late January return, Shams Charania of ESPN reports.",
+              "source": "espn_league_injuries",
+              "updated_at": "2026-12-24T19:06Z"
+            }
+          ],
+          "out_players": [
+            "Donte DiVincenzo",
+            "Terrence Shannon Jr.",
+            "Bones Hyland",
+            "Joan Beringer",
+            "Anthony Edwards"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        },
+        "okc": {
+          "team_id": "okc",
+          "effective_injuries": [
+            {
+              "player_id": "4432823",
+              "name": "Jaylin Williams",
+              "team_id": "okc",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Illness",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T22:04Z"
+            },
+            {
+              "player_id": "4900671",
+              "name": "Ajay Mitchell",
+              "team_id": "okc",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Knee",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-19T19:23Z"
+            },
+            {
+              "player_id": "4593803",
+              "name": "Jalen Williams",
+              "team_id": "okc",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Leg Fracture",
+              "source": "espn_game_summary",
+              "updated_at": "2026-11-23T18:43Z"
+            },
+            {
+              "player_id": "5061603",
+              "name": "Thomas Sorber",
+              "team_id": "okc",
+              "position": "C",
+              "injury_status": "Out",
+              "injury_note": "Knee",
+              "source": "espn_game_summary",
+              "updated_at": "2026-11-18T00:01Z"
+            },
+            {
+              "player_id": "4683692",
+              "name": "Cason Wallace",
+              "team_id": "okc",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Shoulder Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-10-31T01:16Z"
+            },
+            {
+              "player_id": "4433255",
+              "name": "Chet Holmgren",
+              "team_id": "okc",
+              "position": "C",
+              "injury_status": "Out",
+              "injury_note": "Holmgren underwent a biological treatment Friday to address a small patellar tendon tear and will miss at least 8-10 weeks, Nick Crain of Slam reports.",
+              "source": "espn_league_injuries",
+              "updated_at": "2026-10-31T01:02Z"
+            }
+          ],
+          "out_players": [
+            "Jaylin Williams",
+            "Ajay Mitchell",
+            "Jalen Williams",
+            "Thomas Sorber",
+            "Cason Wallace",
+            "Chet Holmgren"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        }
+      },
+      "pretip_odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "MIN -5.5",
+        "spread_espn_home_line": -5.5,
+        "open_spread_espn_home_line": 3.5,
+        "home_team_spread": 5.5,
+        "open_home_team_spread": -3.5,
+        "over_under": 223.5,
+        "open_over_under": 231.5,
+        "over_odds": -110.0,
+        "under_odds": -110.0,
+        "home_moneyline": -213,
+        "away_moneyline": 177,
+        "open_home_moneyline": 142,
+        "open_away_moneyline": -170,
+        "raw_home_prob": 0.680511,
+        "raw_away_prob": 0.361011,
+        "implied_home_prob": 0.653381,
+        "implied_away_prob": 0.346619,
+        "vig_pct": 4.152,
+        "open_implied_home_prob": 0.396243,
+        "open_implied_away_prob": 0.603757
+      },
+      "pretip_starters": {},
+      "pretip_game_injuries": {
+        "min": [
+          {
+            "player_id": "3934673",
+            "name": "Donte DiVincenzo",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Achilles Surgery",
+            "body_part": "Right Achilles Surgery",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T23:22Z"
+          },
+          {
+            "player_id": "4432847",
+            "name": "Terrence Shannon Jr.",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Wrist Bruise",
+            "body_part": "Left Wrist Bruise",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:12Z"
+          },
+          {
+            "player_id": "4592492",
+            "name": "Bones Hyland",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Ankle Sprain",
+            "body_part": "Right Ankle Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:09Z"
+          },
+          {
+            "player_id": "5279133",
+            "name": "Joan Beringer",
+            "team_id": "min",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Sprain",
+            "body_part": "Left Knee Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:06Z"
+          },
+          {
+            "player_id": "4433247",
+            "name": "Jonathan Kuminga",
+            "team_id": "min",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Foot",
+            "body_part": "Foot",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T23:06Z"
+          }
+        ],
+        "okc": [
+          {
+            "player_id": "4432823",
+            "name": "Jaylin Williams",
+            "team_id": "okc",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Illness",
+            "body_part": "Illness",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T22:04Z"
+          },
+          {
+            "player_id": "4900671",
+            "name": "Ajay Mitchell",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee",
+            "body_part": "Left Knee",
+            "return_date": "2027-10-01",
+            "updated_at": "2026-12-19T19:23Z"
+          },
+          {
+            "player_id": "4593803",
+            "name": "Jalen Williams",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Leg Fracture",
+            "body_part": "Left Leg Fracture",
+            "return_date": "2027-03-02",
+            "updated_at": "2026-11-23T18:43Z"
+          },
+          {
+            "player_id": "5061603",
+            "name": "Thomas Sorber",
+            "team_id": "okc",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Knee",
+            "body_part": "Knee",
+            "return_date": "2027-01-31",
+            "updated_at": "2026-11-18T00:01Z"
+          },
+          {
+            "player_id": "4683692",
+            "name": "Cason Wallace",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Shoulder Surgery",
+            "body_part": "Left Shoulder Surgery",
+            "return_date": "2027-03-02",
+            "updated_at": "2026-10-31T01:16Z"
+          }
+        ]
+      },
+      "pretip_captured_at": "2026-12-25T07:02:13.818290Z"
+    },
+    "401909101": {
+      "schema_version": 2,
+      "ok": true,
+      "event_id": "401909101",
+      "fetched_at": "2026-12-25T07:02:13.839189Z",
+      "source": "espn_nba_summary",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-26T03:30Z",
+      "state": "pre",
+      "completed": false,
+      "period": 0,
+      "display_clock": "0:00",
+      "clock_seconds": 0.0,
+      "status_detail": "12/25 - 10:30 PM EST",
+      "neutral_site": false,
+      "home_team": "gsw",
+      "away_team": "den",
+      "home_score": 0,
+      "away_score": 0,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "national_broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "is_national_tv": true,
+      "officials": [],
+      "odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "DEN -4.5",
+        "spread_espn_home_line": 4.5,
+        "open_spread_espn_home_line": 2.5,
+        "home_team_spread": -4.5,
+        "open_home_team_spread": -2.5,
+        "over_under": 233.5,
+        "open_over_under": 233.5,
+        "over_odds": -114.0,
+        "under_odds": -106.0,
+        "home_moneyline": 160,
+        "away_moneyline": -191,
+        "open_home_moneyline": 114,
+        "open_away_moneyline": -135,
+        "raw_home_prob": 0.384615,
+        "raw_away_prob": 0.656357,
+        "implied_home_prob": 0.369477,
+        "implied_away_prob": 0.630523,
+        "vig_pct": 4.097,
+        "open_implied_home_prob": 0.448559,
+        "open_implied_away_prob": 0.551441
+      },
+      "starters": {},
+      "inactive_dnp": {},
+      "game_injuries": {
+        "gsw": [
+          {
+            "player_id": "4066436",
+            "name": "De'Anthony Melton",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Soreness",
+            "body_part": "Left Knee Soreness",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T00:52Z"
+          },
+          {
+            "player_id": "6589",
+            "name": "Draymond Green",
+            "team_id": "gsw",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Abdomen",
+            "body_part": "Left Abdomen",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T00:48Z"
+          },
+          {
+            "player_id": "3975",
+            "name": "Stephen Curry",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Right Elbow",
+            "body_part": "Right Elbow",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T00:43Z"
+          },
+          {
+            "player_id": "4432171",
+            "name": "Moses Moody",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Surgery",
+            "body_part": "Left Knee Surgery",
+            "return_date": "2027-01-15",
+            "updated_at": "2026-12-11T01:09Z"
+          },
+          {
+            "player_id": "6430",
+            "name": "Jimmy Butler III",
+            "team_id": "gsw",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Knee Surgery",
+            "body_part": "Right Knee Surgery",
+            "return_date": "2027-01-15",
+            "updated_at": "2026-12-11T01:02Z"
+          }
+        ],
+        "den": [
+          {
+            "player_id": "4592427",
+            "name": "Spencer Jones",
+            "team_id": "den",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Thumb Sprain",
+            "body_part": "Left Thumb Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T01:03Z"
+          },
+          {
+            "player_id": "4698719",
+            "name": "Trevon Brazile",
+            "team_id": "den",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Thumb Sprain",
+            "body_part": "Right Thumb Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T00:53Z"
+          },
+          {
+            "player_id": "3978",
+            "name": "DeMar DeRozan",
+            "team_id": "den",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Personal",
+            "body_part": "Personal",
+            "return_date": "2027-01-02",
+            "updated_at": "2026-12-24T23:30Z"
+          }
+        ]
+      },
+      "boxscore_players": {},
+      "on_court": {
+        "gsw": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        },
+        "den": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        }
+      },
+      "timeouts": {
+        "gsw": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        },
+        "den": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        }
+      },
+      "plays_count": 0,
+      "substitutions_count": 0,
+      "espn_win_probability": {
+        "available": false,
+        "points_count": 0,
+        "home_win_prob": null,
+        "away_win_prob": null,
+        "tie_prob": null,
+        "open_home_win_prob": null,
+        "latest_play_id": null
+      },
+      "effective_injuries": {
+        "gsw": {
+          "team_id": "gsw",
+          "effective_injuries": [
+            {
+              "player_id": "4066436",
+              "name": "De'Anthony Melton",
+              "team_id": "gsw",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Knee Soreness",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T00:52Z"
+            },
+            {
+              "player_id": "6589",
+              "name": "Draymond Green",
+              "team_id": "gsw",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Left Abdomen",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T00:48Z"
+            },
+            {
+              "player_id": "3975",
+              "name": "Stephen Curry",
+              "team_id": "gsw",
+              "position": "G",
+              "injury_status": "Questionable",
+              "injury_note": "Right Elbow",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T00:43Z"
+            },
+            {
+              "player_id": "4432171",
+              "name": "Moses Moody",
+              "team_id": "gsw",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Knee Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-11T01:09Z"
+            },
+            {
+              "player_id": "6430",
+              "name": "Jimmy Butler III",
+              "team_id": "gsw",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Right Knee Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-11T01:02Z"
+            },
+            {
+              "player_id": "3102531",
+              "name": "Kristaps Porzingis",
+              "team_id": "gsw",
+              "position": "C",
+              "injury_status": "Out",
+              "injury_note": "Porzingis announced on his social media that he's stepping away from basketball.",
+              "source": "espn_league_injuries",
+              "updated_at": "2026-11-06T21:26Z"
+            }
+          ],
+          "out_players": [
+            "De'Anthony Melton",
+            "Draymond Green",
+            "Moses Moody",
+            "Jimmy Butler III",
+            "Kristaps Porzingis"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        },
+        "den": {
+          "team_id": "den",
+          "effective_injuries": [
+            {
+              "player_id": "4592427",
+              "name": "Spencer Jones",
+              "team_id": "den",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Left Thumb Sprain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T01:03Z"
+            },
+            {
+              "player_id": "4698719",
+              "name": "Trevon Brazile",
+              "team_id": "den",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Right Thumb Sprain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T00:53Z"
+            },
+            {
+              "player_id": "3978",
+              "name": "DeMar DeRozan",
+              "team_id": "den",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Personal",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:30Z"
+            }
+          ],
+          "out_players": [
+            "Spencer Jones",
+            "Trevon Brazile",
+            "DeMar DeRozan"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        }
+      },
+      "pretip_odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "DEN -4.5",
+        "spread_espn_home_line": 4.5,
+        "open_spread_espn_home_line": 2.5,
+        "home_team_spread": -4.5,
+        "open_home_team_spread": -2.5,
+        "over_under": 233.5,
+        "open_over_under": 233.5,
+        "over_odds": -114.0,
+        "under_odds": -106.0,
+        "home_moneyline": 160,
+        "away_moneyline": -191,
+        "open_home_moneyline": 114,
+        "open_away_moneyline": -135,
+        "raw_home_prob": 0.384615,
+        "raw_away_prob": 0.656357,
+        "implied_home_prob": 0.369477,
+        "implied_away_prob": 0.630523,
+        "vig_pct": 4.097,
+        "open_implied_home_prob": 0.448559,
+        "open_implied_away_prob": 0.551441
+      },
+      "pretip_starters": {},
+      "pretip_game_injuries": {
+        "gsw": [
+          {
+            "player_id": "4066436",
+            "name": "De'Anthony Melton",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Soreness",
+            "body_part": "Left Knee Soreness",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T00:52Z"
+          },
+          {
+            "player_id": "6589",
+            "name": "Draymond Green",
+            "team_id": "gsw",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Abdomen",
+            "body_part": "Left Abdomen",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T00:48Z"
+          },
+          {
+            "player_id": "3975",
+            "name": "Stephen Curry",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Right Elbow",
+            "body_part": "Right Elbow",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T00:43Z"
+          },
+          {
+            "player_id": "4432171",
+            "name": "Moses Moody",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Surgery",
+            "body_part": "Left Knee Surgery",
+            "return_date": "2027-01-15",
+            "updated_at": "2026-12-11T01:09Z"
+          },
+          {
+            "player_id": "6430",
+            "name": "Jimmy Butler III",
+            "team_id": "gsw",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Knee Surgery",
+            "body_part": "Right Knee Surgery",
+            "return_date": "2027-01-15",
+            "updated_at": "2026-12-11T01:02Z"
+          }
+        ],
+        "den": [
+          {
+            "player_id": "4592427",
+            "name": "Spencer Jones",
+            "team_id": "den",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Thumb Sprain",
+            "body_part": "Left Thumb Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T01:03Z"
+          },
+          {
+            "player_id": "4698719",
+            "name": "Trevon Brazile",
+            "team_id": "den",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Thumb Sprain",
+            "body_part": "Right Thumb Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T00:53Z"
+          },
+          {
+            "player_id": "3978",
+            "name": "DeMar DeRozan",
+            "team_id": "den",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Personal",
+            "body_part": "Personal",
+            "return_date": "2027-01-02",
+            "updated_at": "2026-12-24T23:30Z"
+          }
+        ]
+      },
+      "pretip_captured_at": "2026-12-25T07:02:13.839189Z"
+    }
+  },
+  "games_list": [
+    {
+      "schema_version": 2,
+      "ok": true,
+      "event_id": "401909097",
+      "fetched_at": "2026-12-25T07:02:13.649636Z",
+      "source": "espn_nba_summary",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T17:00Z",
+      "state": "pre",
+      "completed": false,
+      "period": 0,
+      "display_clock": "0:00",
+      "clock_seconds": 0.0,
+      "status_detail": "12/25 - 12:00 PM EST",
+      "neutral_site": false,
+      "home_team": "nyk",
+      "away_team": "sas",
+      "home_score": 0,
+      "away_score": 0,
+      "broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "national_broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "is_national_tv": true,
+      "officials": [],
+      "odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "SA -5.5",
+        "spread_espn_home_line": 5.5,
+        "open_spread_espn_home_line": -1.5,
+        "home_team_spread": -5.5,
+        "open_home_team_spread": 1.5,
+        "over_under": 213.5,
+        "open_over_under": 229.5,
+        "over_odds": -106.0,
+        "under_odds": -115.0,
+        "home_moneyline": 171,
+        "away_moneyline": -205,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "raw_home_prob": 0.369004,
+        "raw_away_prob": 0.672131,
+        "implied_home_prob": 0.354424,
+        "implied_away_prob": 0.645576,
+        "vig_pct": 4.113,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261
+      },
+      "starters": {},
+      "inactive_dnp": {},
+      "game_injuries": {
+        "nyk": [
+          {
+            "player_id": "4431823",
+            "name": "Miles McBride",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Groin",
+            "body_part": "Left Groin",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T21:52Z"
+          },
+          {
+            "player_id": "3914044",
+            "name": "Landry Shamet",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Calf",
+            "body_part": "Right Calf",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T21:50Z"
+          },
+          {
+            "player_id": "2528426",
+            "name": "Jordan Clarkson",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Foot Plantar Fasciitis",
+            "body_part": "Right Foot Plantar Fasciitis",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T21:48Z"
+          },
+          {
+            "player_id": "5289900",
+            "name": "Mohamed Diawara",
+            "team_id": "nyk",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Calf Strain",
+            "body_part": "Left Calf Strain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-18T22:56Z"
+          }
+        ],
+        "sas": [
+          {
+            "player_id": "5105337",
+            "name": "Maliq Brown",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Left Lower Leg",
+            "body_part": "Left Lower Leg",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-22T16:11Z"
+          },
+          {
+            "player_id": "5101845",
+            "name": "Jayden Quaintance",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Knee Surgery",
+            "body_part": "Right Knee Surgery",
+            "return_date": "2027-01-01",
+            "updated_at": "2026-12-14T22:27Z"
+          },
+          {
+            "player_id": "4066259",
+            "name": "De'Aaron Fox",
+            "team_id": "sas",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Hamstring Strain",
+            "body_part": "Right Hamstring Strain",
+            "return_date": "2027-01-06",
+            "updated_at": "2026-12-14T17:28Z"
+          },
+          {
+            "player_id": "4395723",
+            "name": "Keldon Johnson",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Hamstring Strain",
+            "body_part": "Right Hamstring Strain",
+            "return_date": "2027-01-01",
+            "updated_at": "2026-12-10T16:22Z"
+          }
+        ]
+      },
+      "boxscore_players": {},
+      "on_court": {
+        "nyk": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        },
+        "sas": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        }
+      },
+      "timeouts": {
+        "nyk": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        },
+        "sas": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        }
+      },
+      "plays_count": 0,
+      "substitutions_count": 0,
+      "espn_win_probability": {
+        "available": false,
+        "points_count": 0,
+        "home_win_prob": null,
+        "away_win_prob": null,
+        "tie_prob": null,
+        "open_home_win_prob": null,
+        "latest_play_id": null
+      },
+      "effective_injuries": {
+        "nyk": {
+          "team_id": "nyk",
+          "effective_injuries": [
+            {
+              "player_id": "4431823",
+              "name": "Miles McBride",
+              "team_id": "nyk",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Groin",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T21:52Z"
+            },
+            {
+              "player_id": "3914044",
+              "name": "Landry Shamet",
+              "team_id": "nyk",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Calf",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T21:50Z"
+            },
+            {
+              "player_id": "2528426",
+              "name": "Jordan Clarkson",
+              "team_id": "nyk",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Foot Plantar Fasciitis",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T21:48Z"
+            },
+            {
+              "player_id": "5289900",
+              "name": "Mohamed Diawara",
+              "team_id": "nyk",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Left Calf Strain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-18T22:56Z"
+            }
+          ],
+          "out_players": [
+            "Miles McBride",
+            "Landry Shamet",
+            "Jordan Clarkson",
+            "Mohamed Diawara"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        },
+        "sas": {
+          "team_id": "sas",
+          "effective_injuries": [
+            {
+              "player_id": "5105337",
+              "name": "Maliq Brown",
+              "team_id": "sas",
+              "position": "F",
+              "injury_status": "Questionable",
+              "injury_note": "Left Lower Leg",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-22T16:11Z"
+            },
+            {
+              "player_id": "5101845",
+              "name": "Jayden Quaintance",
+              "team_id": "sas",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Right Knee Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-14T22:27Z"
+            },
+            {
+              "player_id": "4066259",
+              "name": "De'Aaron Fox",
+              "team_id": "sas",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Hamstring Strain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-14T17:28Z"
+            },
+            {
+              "player_id": "4395723",
+              "name": "Keldon Johnson",
+              "team_id": "sas",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Right Hamstring Strain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-10T16:22Z"
+            }
+          ],
+          "out_players": [
+            "Jayden Quaintance",
+            "De'Aaron Fox",
+            "Keldon Johnson"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        }
+      },
+      "pretip_odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "SA -5.5",
+        "spread_espn_home_line": 5.5,
+        "open_spread_espn_home_line": -1.5,
+        "home_team_spread": -5.5,
+        "open_home_team_spread": 1.5,
+        "over_under": 213.5,
+        "open_over_under": 229.5,
+        "over_odds": -106.0,
+        "under_odds": -115.0,
+        "home_moneyline": 171,
+        "away_moneyline": -205,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "raw_home_prob": 0.369004,
+        "raw_away_prob": 0.672131,
+        "implied_home_prob": 0.354424,
+        "implied_away_prob": 0.645576,
+        "vig_pct": 4.113,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261
+      },
+      "pretip_starters": {},
+      "pretip_game_injuries": {
+        "nyk": [
+          {
+            "player_id": "4431823",
+            "name": "Miles McBride",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Groin",
+            "body_part": "Left Groin",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T21:52Z"
+          },
+          {
+            "player_id": "3914044",
+            "name": "Landry Shamet",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Calf",
+            "body_part": "Right Calf",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T21:50Z"
+          },
+          {
+            "player_id": "2528426",
+            "name": "Jordan Clarkson",
+            "team_id": "nyk",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Foot Plantar Fasciitis",
+            "body_part": "Right Foot Plantar Fasciitis",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T21:48Z"
+          },
+          {
+            "player_id": "5289900",
+            "name": "Mohamed Diawara",
+            "team_id": "nyk",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Calf Strain",
+            "body_part": "Left Calf Strain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-18T22:56Z"
+          }
+        ],
+        "sas": [
+          {
+            "player_id": "5105337",
+            "name": "Maliq Brown",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Left Lower Leg",
+            "body_part": "Left Lower Leg",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-22T16:11Z"
+          },
+          {
+            "player_id": "5101845",
+            "name": "Jayden Quaintance",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Knee Surgery",
+            "body_part": "Right Knee Surgery",
+            "return_date": "2027-01-01",
+            "updated_at": "2026-12-14T22:27Z"
+          },
+          {
+            "player_id": "4066259",
+            "name": "De'Aaron Fox",
+            "team_id": "sas",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Hamstring Strain",
+            "body_part": "Right Hamstring Strain",
+            "return_date": "2027-01-06",
+            "updated_at": "2026-12-14T17:28Z"
+          },
+          {
+            "player_id": "4395723",
+            "name": "Keldon Johnson",
+            "team_id": "sas",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Hamstring Strain",
+            "body_part": "Right Hamstring Strain",
+            "return_date": "2027-01-01",
+            "updated_at": "2026-12-10T16:22Z"
+          }
+        ]
+      },
+      "pretip_captured_at": "2026-12-25T07:02:13.649636Z"
+    },
+    {
+      "schema_version": 2,
+      "ok": true,
+      "event_id": "401909098",
+      "fetched_at": "2026-12-25T07:02:13.725640Z",
+      "source": "espn_nba_summary",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T19:30Z",
+      "state": "pre",
+      "completed": false,
+      "period": 0,
+      "display_clock": "0:00",
+      "clock_seconds": 0.0,
+      "status_detail": "12/25 - 2:30 PM EST",
+      "neutral_site": false,
+      "home_team": "bos",
+      "away_team": "mia",
+      "home_score": 0,
+      "away_score": 0,
+      "broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "national_broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "is_national_tv": true,
+      "officials": [],
+      "odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "BOS -6.5",
+        "spread_espn_home_line": -6.5,
+        "open_spread_espn_home_line": -5.5,
+        "home_team_spread": 6.5,
+        "open_home_team_spread": 5.5,
+        "over_under": 226.5,
+        "open_over_under": 229.5,
+        "over_odds": -115.0,
+        "under_odds": -106.0,
+        "home_moneyline": -229,
+        "away_moneyline": 190,
+        "open_home_moneyline": -198,
+        "open_away_moneyline": 164,
+        "raw_home_prob": 0.696049,
+        "raw_away_prob": 0.344828,
+        "implied_home_prob": 0.668714,
+        "implied_away_prob": 0.331286,
+        "vig_pct": 4.088,
+        "open_implied_home_prob": 0.636904,
+        "open_implied_away_prob": 0.363096
+      },
+      "starters": {},
+      "inactive_dnp": {},
+      "game_injuries": {
+        "bos": [
+          {
+            "player_id": "4702745",
+            "name": "Amari Williams",
+            "team_id": "bos",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Teeth Surgery",
+            "body_part": "Teeth Surgery",
+            "return_date": "2026-12-28",
+            "updated_at": "2026-12-24T20:15Z"
+          }
+        ],
+        "mia": []
+      },
+      "boxscore_players": {},
+      "on_court": {
+        "bos": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        },
+        "mia": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        }
+      },
+      "timeouts": {
+        "bos": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        },
+        "mia": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        }
+      },
+      "plays_count": 0,
+      "substitutions_count": 0,
+      "espn_win_probability": {
+        "available": false,
+        "points_count": 0,
+        "home_win_prob": null,
+        "away_win_prob": null,
+        "tie_prob": null,
+        "open_home_win_prob": null,
+        "latest_play_id": null
+      },
+      "effective_injuries": {
+        "bos": {
+          "team_id": "bos",
+          "effective_injuries": [
+            {
+              "player_id": "4702745",
+              "name": "Amari Williams",
+              "team_id": "bos",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Teeth Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T20:15Z"
+            }
+          ],
+          "out_players": [
+            "Amari Williams"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        },
+        "mia": {
+          "team_id": "mia",
+          "effective_injuries": [],
+          "out_players": [],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        }
+      },
+      "pretip_odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "BOS -6.5",
+        "spread_espn_home_line": -6.5,
+        "open_spread_espn_home_line": -5.5,
+        "home_team_spread": 6.5,
+        "open_home_team_spread": 5.5,
+        "over_under": 226.5,
+        "open_over_under": 229.5,
+        "over_odds": -115.0,
+        "under_odds": -106.0,
+        "home_moneyline": -229,
+        "away_moneyline": 190,
+        "open_home_moneyline": -198,
+        "open_away_moneyline": 164,
+        "raw_home_prob": 0.696049,
+        "raw_away_prob": 0.344828,
+        "implied_home_prob": 0.668714,
+        "implied_away_prob": 0.331286,
+        "vig_pct": 4.088,
+        "open_implied_home_prob": 0.636904,
+        "open_implied_away_prob": 0.363096
+      },
+      "pretip_starters": {},
+      "pretip_game_injuries": {
+        "bos": [
+          {
+            "player_id": "4702745",
+            "name": "Amari Williams",
+            "team_id": "bos",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Teeth Surgery",
+            "body_part": "Teeth Surgery",
+            "return_date": "2026-12-28",
+            "updated_at": "2026-12-24T20:15Z"
+          }
+        ],
+        "mia": []
+      },
+      "pretip_captured_at": "2026-12-25T07:02:13.725640Z"
+    },
+    {
+      "schema_version": 2,
+      "ok": true,
+      "event_id": "401909099",
+      "fetched_at": "2026-12-25T07:02:13.766964Z",
+      "source": "espn_nba_summary",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T22:00Z",
+      "state": "pre",
+      "completed": false,
+      "period": 0,
+      "display_clock": "0:00",
+      "clock_seconds": 0.0,
+      "status_detail": "12/25 - 5:00 PM EST",
+      "neutral_site": false,
+      "home_team": "lal",
+      "away_team": "phi",
+      "home_score": 0,
+      "away_score": 0,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "national_broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "is_national_tv": true,
+      "officials": [],
+      "odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "PHI -1.5",
+        "spread_espn_home_line": 1.5,
+        "open_spread_espn_home_line": -1.5,
+        "home_team_spread": -1.5,
+        "open_home_team_spread": 1.5,
+        "over_under": 219.5,
+        "open_over_under": 234.5,
+        "over_odds": -110.0,
+        "under_odds": -110.0,
+        "home_moneyline": -104,
+        "away_moneyline": -114,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "raw_home_prob": 0.509804,
+        "raw_away_prob": 0.53271,
+        "implied_home_prob": 0.489014,
+        "implied_away_prob": 0.510986,
+        "vig_pct": 4.251,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261
+      },
+      "starters": {},
+      "inactive_dnp": {},
+      "game_injuries": {
+        "lal": [
+          {
+            "player_id": "3945274",
+            "name": "Luka Doncic",
+            "team_id": "lal",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Quadriceps",
+            "body_part": "Right Quadriceps",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T01:17Z"
+          }
+        ],
+        "phi": [
+          {
+            "player_id": "5105637",
+            "name": "Adem Bona",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Right Hamstring Soreness",
+            "body_part": "Right Hamstring Soreness",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T01:23Z"
+          },
+          {
+            "player_id": "1966",
+            "name": "LeBron James",
+            "team_id": "phi",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Back",
+            "body_part": "Back",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T01:07Z"
+          },
+          {
+            "player_id": "3059318",
+            "name": "Joel Embiid",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Ankle Sprain",
+            "body_part": "Left Ankle Sprain",
+            "return_date": "2026-12-29",
+            "updated_at": "2026-12-20T22:08Z"
+          },
+          {
+            "player_id": "4871141",
+            "name": "Ariel Hukporti",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Achilles Surgery",
+            "body_part": "Right Achilles Surgery",
+            "return_date": "2027-10-01",
+            "updated_at": "2026-10-06T19:17Z"
+          }
+        ]
+      },
+      "boxscore_players": {},
+      "on_court": {
+        "lal": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        },
+        "phi": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        }
+      },
+      "timeouts": {
+        "lal": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        },
+        "phi": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        }
+      },
+      "plays_count": 0,
+      "substitutions_count": 0,
+      "espn_win_probability": {
+        "available": false,
+        "points_count": 0,
+        "home_win_prob": null,
+        "away_win_prob": null,
+        "tie_prob": null,
+        "open_home_win_prob": null,
+        "latest_play_id": null
+      },
+      "effective_injuries": {
+        "lal": {
+          "team_id": "lal",
+          "effective_injuries": [
+            {
+              "player_id": "3945274",
+              "name": "Luka Doncic",
+              "team_id": "lal",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Quadriceps",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T01:17Z"
+            }
+          ],
+          "out_players": [
+            "Luka Doncic"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        },
+        "phi": {
+          "team_id": "phi",
+          "effective_injuries": [
+            {
+              "player_id": "5105637",
+              "name": "Adem Bona",
+              "team_id": "phi",
+              "position": "C",
+              "injury_status": "Questionable",
+              "injury_note": "Right Hamstring Soreness",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T01:23Z"
+            },
+            {
+              "player_id": "1966",
+              "name": "LeBron James",
+              "team_id": "phi",
+              "position": "F",
+              "injury_status": "Questionable",
+              "injury_note": "Back",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T01:07Z"
+            },
+            {
+              "player_id": "3059318",
+              "name": "Joel Embiid",
+              "team_id": "phi",
+              "position": "C",
+              "injury_status": "Out",
+              "injury_note": "Left Ankle Sprain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-20T22:08Z"
+            },
+            {
+              "player_id": "4871141",
+              "name": "Ariel Hukporti",
+              "team_id": "phi",
+              "position": "C",
+              "injury_status": "Out",
+              "injury_note": "Right Achilles Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-10-06T19:17Z"
+            }
+          ],
+          "out_players": [
+            "Joel Embiid",
+            "Ariel Hukporti"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        }
+      },
+      "pretip_odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "PHI -1.5",
+        "spread_espn_home_line": 1.5,
+        "open_spread_espn_home_line": -1.5,
+        "home_team_spread": -1.5,
+        "open_home_team_spread": 1.5,
+        "over_under": 219.5,
+        "open_over_under": 234.5,
+        "over_odds": -110.0,
+        "under_odds": -110.0,
+        "home_moneyline": -104,
+        "away_moneyline": -114,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "raw_home_prob": 0.509804,
+        "raw_away_prob": 0.53271,
+        "implied_home_prob": 0.489014,
+        "implied_away_prob": 0.510986,
+        "vig_pct": 4.251,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261
+      },
+      "pretip_starters": {},
+      "pretip_game_injuries": {
+        "lal": [
+          {
+            "player_id": "3945274",
+            "name": "Luka Doncic",
+            "team_id": "lal",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Quadriceps",
+            "body_part": "Right Quadriceps",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T01:17Z"
+          }
+        ],
+        "phi": [
+          {
+            "player_id": "5105637",
+            "name": "Adem Bona",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Right Hamstring Soreness",
+            "body_part": "Right Hamstring Soreness",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T01:23Z"
+          },
+          {
+            "player_id": "1966",
+            "name": "LeBron James",
+            "team_id": "phi",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Back",
+            "body_part": "Back",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T01:07Z"
+          },
+          {
+            "player_id": "3059318",
+            "name": "Joel Embiid",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Ankle Sprain",
+            "body_part": "Left Ankle Sprain",
+            "return_date": "2026-12-29",
+            "updated_at": "2026-12-20T22:08Z"
+          },
+          {
+            "player_id": "4871141",
+            "name": "Ariel Hukporti",
+            "team_id": "phi",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Achilles Surgery",
+            "body_part": "Right Achilles Surgery",
+            "return_date": "2027-10-01",
+            "updated_at": "2026-10-06T19:17Z"
+          }
+        ]
+      },
+      "pretip_captured_at": "2026-12-25T07:02:13.766964Z"
+    },
+    {
+      "schema_version": 2,
+      "ok": true,
+      "event_id": "401909100",
+      "fetched_at": "2026-12-25T07:02:13.818290Z",
+      "source": "espn_nba_summary",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-26T01:00Z",
+      "state": "pre",
+      "completed": false,
+      "period": 0,
+      "display_clock": "0:00",
+      "clock_seconds": 0.0,
+      "status_detail": "12/25 - 8:00 PM EST",
+      "neutral_site": false,
+      "home_team": "min",
+      "away_team": "okc",
+      "home_score": 0,
+      "away_score": 0,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "national_broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "is_national_tv": true,
+      "officials": [],
+      "odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "MIN -5.5",
+        "spread_espn_home_line": -5.5,
+        "open_spread_espn_home_line": 3.5,
+        "home_team_spread": 5.5,
+        "open_home_team_spread": -3.5,
+        "over_under": 223.5,
+        "open_over_under": 231.5,
+        "over_odds": -110.0,
+        "under_odds": -110.0,
+        "home_moneyline": -213,
+        "away_moneyline": 177,
+        "open_home_moneyline": 142,
+        "open_away_moneyline": -170,
+        "raw_home_prob": 0.680511,
+        "raw_away_prob": 0.361011,
+        "implied_home_prob": 0.653381,
+        "implied_away_prob": 0.346619,
+        "vig_pct": 4.152,
+        "open_implied_home_prob": 0.396243,
+        "open_implied_away_prob": 0.603757
+      },
+      "starters": {},
+      "inactive_dnp": {},
+      "game_injuries": {
+        "min": [
+          {
+            "player_id": "3934673",
+            "name": "Donte DiVincenzo",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Achilles Surgery",
+            "body_part": "Right Achilles Surgery",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T23:22Z"
+          },
+          {
+            "player_id": "4432847",
+            "name": "Terrence Shannon Jr.",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Wrist Bruise",
+            "body_part": "Left Wrist Bruise",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:12Z"
+          },
+          {
+            "player_id": "4592492",
+            "name": "Bones Hyland",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Ankle Sprain",
+            "body_part": "Right Ankle Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:09Z"
+          },
+          {
+            "player_id": "5279133",
+            "name": "Joan Beringer",
+            "team_id": "min",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Sprain",
+            "body_part": "Left Knee Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:06Z"
+          },
+          {
+            "player_id": "4433247",
+            "name": "Jonathan Kuminga",
+            "team_id": "min",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Foot",
+            "body_part": "Foot",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T23:06Z"
+          }
+        ],
+        "okc": [
+          {
+            "player_id": "4432823",
+            "name": "Jaylin Williams",
+            "team_id": "okc",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Illness",
+            "body_part": "Illness",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T22:04Z"
+          },
+          {
+            "player_id": "4900671",
+            "name": "Ajay Mitchell",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee",
+            "body_part": "Left Knee",
+            "return_date": "2027-10-01",
+            "updated_at": "2026-12-19T19:23Z"
+          },
+          {
+            "player_id": "4593803",
+            "name": "Jalen Williams",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Leg Fracture",
+            "body_part": "Left Leg Fracture",
+            "return_date": "2027-03-02",
+            "updated_at": "2026-11-23T18:43Z"
+          },
+          {
+            "player_id": "5061603",
+            "name": "Thomas Sorber",
+            "team_id": "okc",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Knee",
+            "body_part": "Knee",
+            "return_date": "2027-01-31",
+            "updated_at": "2026-11-18T00:01Z"
+          },
+          {
+            "player_id": "4683692",
+            "name": "Cason Wallace",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Shoulder Surgery",
+            "body_part": "Left Shoulder Surgery",
+            "return_date": "2027-03-02",
+            "updated_at": "2026-10-31T01:16Z"
+          }
+        ]
+      },
+      "boxscore_players": {},
+      "on_court": {
+        "min": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        },
+        "okc": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        }
+      },
+      "timeouts": {
+        "min": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        },
+        "okc": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        }
+      },
+      "plays_count": 0,
+      "substitutions_count": 0,
+      "espn_win_probability": {
+        "available": false,
+        "points_count": 0,
+        "home_win_prob": null,
+        "away_win_prob": null,
+        "tie_prob": null,
+        "open_home_win_prob": null,
+        "latest_play_id": null
+      },
+      "effective_injuries": {
+        "min": {
+          "team_id": "min",
+          "effective_injuries": [
+            {
+              "player_id": "3934673",
+              "name": "Donte DiVincenzo",
+              "team_id": "min",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Achilles Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:22Z"
+            },
+            {
+              "player_id": "4432847",
+              "name": "Terrence Shannon Jr.",
+              "team_id": "min",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Wrist Bruise",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:12Z"
+            },
+            {
+              "player_id": "4592492",
+              "name": "Bones Hyland",
+              "team_id": "min",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Right Ankle Sprain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:09Z"
+            },
+            {
+              "player_id": "5279133",
+              "name": "Joan Beringer",
+              "team_id": "min",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Left Knee Sprain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:06Z"
+            },
+            {
+              "player_id": "4433247",
+              "name": "Jonathan Kuminga",
+              "team_id": "min",
+              "position": "F",
+              "injury_status": "Questionable",
+              "injury_note": "Foot",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:06Z"
+            },
+            {
+              "player_id": "4594268",
+              "name": "Anthony Edwards",
+              "team_id": "min",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Edwards (knee) is aiming for a mid-to-late January return, Shams Charania of ESPN reports.",
+              "source": "espn_league_injuries",
+              "updated_at": "2026-12-24T19:06Z"
+            }
+          ],
+          "out_players": [
+            "Donte DiVincenzo",
+            "Terrence Shannon Jr.",
+            "Bones Hyland",
+            "Joan Beringer",
+            "Anthony Edwards"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        },
+        "okc": {
+          "team_id": "okc",
+          "effective_injuries": [
+            {
+              "player_id": "4432823",
+              "name": "Jaylin Williams",
+              "team_id": "okc",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Illness",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T22:04Z"
+            },
+            {
+              "player_id": "4900671",
+              "name": "Ajay Mitchell",
+              "team_id": "okc",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Knee",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-19T19:23Z"
+            },
+            {
+              "player_id": "4593803",
+              "name": "Jalen Williams",
+              "team_id": "okc",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Leg Fracture",
+              "source": "espn_game_summary",
+              "updated_at": "2026-11-23T18:43Z"
+            },
+            {
+              "player_id": "5061603",
+              "name": "Thomas Sorber",
+              "team_id": "okc",
+              "position": "C",
+              "injury_status": "Out",
+              "injury_note": "Knee",
+              "source": "espn_game_summary",
+              "updated_at": "2026-11-18T00:01Z"
+            },
+            {
+              "player_id": "4683692",
+              "name": "Cason Wallace",
+              "team_id": "okc",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Shoulder Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-10-31T01:16Z"
+            },
+            {
+              "player_id": "4433255",
+              "name": "Chet Holmgren",
+              "team_id": "okc",
+              "position": "C",
+              "injury_status": "Out",
+              "injury_note": "Holmgren underwent a biological treatment Friday to address a small patellar tendon tear and will miss at least 8-10 weeks, Nick Crain of Slam reports.",
+              "source": "espn_league_injuries",
+              "updated_at": "2026-10-31T01:02Z"
+            }
+          ],
+          "out_players": [
+            "Jaylin Williams",
+            "Ajay Mitchell",
+            "Jalen Williams",
+            "Thomas Sorber",
+            "Cason Wallace",
+            "Chet Holmgren"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        }
+      },
+      "pretip_odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "MIN -5.5",
+        "spread_espn_home_line": -5.5,
+        "open_spread_espn_home_line": 3.5,
+        "home_team_spread": 5.5,
+        "open_home_team_spread": -3.5,
+        "over_under": 223.5,
+        "open_over_under": 231.5,
+        "over_odds": -110.0,
+        "under_odds": -110.0,
+        "home_moneyline": -213,
+        "away_moneyline": 177,
+        "open_home_moneyline": 142,
+        "open_away_moneyline": -170,
+        "raw_home_prob": 0.680511,
+        "raw_away_prob": 0.361011,
+        "implied_home_prob": 0.653381,
+        "implied_away_prob": 0.346619,
+        "vig_pct": 4.152,
+        "open_implied_home_prob": 0.396243,
+        "open_implied_away_prob": 0.603757
+      },
+      "pretip_starters": {},
+      "pretip_game_injuries": {
+        "min": [
+          {
+            "player_id": "3934673",
+            "name": "Donte DiVincenzo",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Achilles Surgery",
+            "body_part": "Right Achilles Surgery",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T23:22Z"
+          },
+          {
+            "player_id": "4432847",
+            "name": "Terrence Shannon Jr.",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Wrist Bruise",
+            "body_part": "Left Wrist Bruise",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:12Z"
+          },
+          {
+            "player_id": "4592492",
+            "name": "Bones Hyland",
+            "team_id": "min",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Ankle Sprain",
+            "body_part": "Right Ankle Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:09Z"
+          },
+          {
+            "player_id": "5279133",
+            "name": "Joan Beringer",
+            "team_id": "min",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Sprain",
+            "body_part": "Left Knee Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T23:06Z"
+          },
+          {
+            "player_id": "4433247",
+            "name": "Jonathan Kuminga",
+            "team_id": "min",
+            "position": "F",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Foot",
+            "body_part": "Foot",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-24T23:06Z"
+          }
+        ],
+        "okc": [
+          {
+            "player_id": "4432823",
+            "name": "Jaylin Williams",
+            "team_id": "okc",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Illness",
+            "body_part": "Illness",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-24T22:04Z"
+          },
+          {
+            "player_id": "4900671",
+            "name": "Ajay Mitchell",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee",
+            "body_part": "Left Knee",
+            "return_date": "2027-10-01",
+            "updated_at": "2026-12-19T19:23Z"
+          },
+          {
+            "player_id": "4593803",
+            "name": "Jalen Williams",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Leg Fracture",
+            "body_part": "Left Leg Fracture",
+            "return_date": "2027-03-02",
+            "updated_at": "2026-11-23T18:43Z"
+          },
+          {
+            "player_id": "5061603",
+            "name": "Thomas Sorber",
+            "team_id": "okc",
+            "position": "C",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Knee",
+            "body_part": "Knee",
+            "return_date": "2027-01-31",
+            "updated_at": "2026-11-18T00:01Z"
+          },
+          {
+            "player_id": "4683692",
+            "name": "Cason Wallace",
+            "team_id": "okc",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Shoulder Surgery",
+            "body_part": "Left Shoulder Surgery",
+            "return_date": "2027-03-02",
+            "updated_at": "2026-10-31T01:16Z"
+          }
+        ]
+      },
+      "pretip_captured_at": "2026-12-25T07:02:13.818290Z"
+    },
+    {
+      "schema_version": 2,
+      "ok": true,
+      "event_id": "401909101",
+      "fetched_at": "2026-12-25T07:02:13.839189Z",
+      "source": "espn_nba_summary",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-26T03:30Z",
+      "state": "pre",
+      "completed": false,
+      "period": 0,
+      "display_clock": "0:00",
+      "clock_seconds": 0.0,
+      "status_detail": "12/25 - 10:30 PM EST",
+      "neutral_site": false,
+      "home_team": "gsw",
+      "away_team": "den",
+      "home_score": 0,
+      "away_score": 0,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "national_broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "is_national_tv": true,
+      "officials": [],
+      "odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "DEN -4.5",
+        "spread_espn_home_line": 4.5,
+        "open_spread_espn_home_line": 2.5,
+        "home_team_spread": -4.5,
+        "open_home_team_spread": -2.5,
+        "over_under": 233.5,
+        "open_over_under": 233.5,
+        "over_odds": -114.0,
+        "under_odds": -106.0,
+        "home_moneyline": 160,
+        "away_moneyline": -191,
+        "open_home_moneyline": 114,
+        "open_away_moneyline": -135,
+        "raw_home_prob": 0.384615,
+        "raw_away_prob": 0.656357,
+        "implied_home_prob": 0.369477,
+        "implied_away_prob": 0.630523,
+        "vig_pct": 4.097,
+        "open_implied_home_prob": 0.448559,
+        "open_implied_away_prob": 0.551441
+      },
+      "starters": {},
+      "inactive_dnp": {},
+      "game_injuries": {
+        "gsw": [
+          {
+            "player_id": "4066436",
+            "name": "De'Anthony Melton",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Soreness",
+            "body_part": "Left Knee Soreness",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T00:52Z"
+          },
+          {
+            "player_id": "6589",
+            "name": "Draymond Green",
+            "team_id": "gsw",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Abdomen",
+            "body_part": "Left Abdomen",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T00:48Z"
+          },
+          {
+            "player_id": "3975",
+            "name": "Stephen Curry",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Right Elbow",
+            "body_part": "Right Elbow",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T00:43Z"
+          },
+          {
+            "player_id": "4432171",
+            "name": "Moses Moody",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Surgery",
+            "body_part": "Left Knee Surgery",
+            "return_date": "2027-01-15",
+            "updated_at": "2026-12-11T01:09Z"
+          },
+          {
+            "player_id": "6430",
+            "name": "Jimmy Butler III",
+            "team_id": "gsw",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Knee Surgery",
+            "body_part": "Right Knee Surgery",
+            "return_date": "2027-01-15",
+            "updated_at": "2026-12-11T01:02Z"
+          }
+        ],
+        "den": [
+          {
+            "player_id": "4592427",
+            "name": "Spencer Jones",
+            "team_id": "den",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Thumb Sprain",
+            "body_part": "Left Thumb Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T01:03Z"
+          },
+          {
+            "player_id": "4698719",
+            "name": "Trevon Brazile",
+            "team_id": "den",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Thumb Sprain",
+            "body_part": "Right Thumb Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T00:53Z"
+          },
+          {
+            "player_id": "3978",
+            "name": "DeMar DeRozan",
+            "team_id": "den",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Personal",
+            "body_part": "Personal",
+            "return_date": "2027-01-02",
+            "updated_at": "2026-12-24T23:30Z"
+          }
+        ]
+      },
+      "boxscore_players": {},
+      "on_court": {
+        "gsw": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        },
+        "den": {
+          "player_ids": [],
+          "reconstructed_ids": [],
+          "boxscore_active_ids": [],
+          "matches_boxscore_active": false,
+          "source": "unavailable",
+          "players": []
+        }
+      },
+      "timeouts": {
+        "gsw": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        },
+        "den": {
+          "remaining": 7,
+          "used_total": 0,
+          "used_q4": 0,
+          "used_ot": 0,
+          "challenges_overturned": 0
+        }
+      },
+      "plays_count": 0,
+      "substitutions_count": 0,
+      "espn_win_probability": {
+        "available": false,
+        "points_count": 0,
+        "home_win_prob": null,
+        "away_win_prob": null,
+        "tie_prob": null,
+        "open_home_win_prob": null,
+        "latest_play_id": null
+      },
+      "effective_injuries": {
+        "gsw": {
+          "team_id": "gsw",
+          "effective_injuries": [
+            {
+              "player_id": "4066436",
+              "name": "De'Anthony Melton",
+              "team_id": "gsw",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Knee Soreness",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T00:52Z"
+            },
+            {
+              "player_id": "6589",
+              "name": "Draymond Green",
+              "team_id": "gsw",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Left Abdomen",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T00:48Z"
+            },
+            {
+              "player_id": "3975",
+              "name": "Stephen Curry",
+              "team_id": "gsw",
+              "position": "G",
+              "injury_status": "Questionable",
+              "injury_note": "Right Elbow",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T00:43Z"
+            },
+            {
+              "player_id": "4432171",
+              "name": "Moses Moody",
+              "team_id": "gsw",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Left Knee Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-11T01:09Z"
+            },
+            {
+              "player_id": "6430",
+              "name": "Jimmy Butler III",
+              "team_id": "gsw",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Right Knee Surgery",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-11T01:02Z"
+            },
+            {
+              "player_id": "3102531",
+              "name": "Kristaps Porzingis",
+              "team_id": "gsw",
+              "position": "C",
+              "injury_status": "Out",
+              "injury_note": "Porzingis announced on his social media that he's stepping away from basketball.",
+              "source": "espn_league_injuries",
+              "updated_at": "2026-11-06T21:26Z"
+            }
+          ],
+          "out_players": [
+            "De'Anthony Melton",
+            "Draymond Green",
+            "Moses Moody",
+            "Jimmy Butler III",
+            "Kristaps Porzingis"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        },
+        "den": {
+          "team_id": "den",
+          "effective_injuries": [
+            {
+              "player_id": "4592427",
+              "name": "Spencer Jones",
+              "team_id": "den",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Left Thumb Sprain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T01:03Z"
+            },
+            {
+              "player_id": "4698719",
+              "name": "Trevon Brazile",
+              "team_id": "den",
+              "position": "F",
+              "injury_status": "Out",
+              "injury_note": "Right Thumb Sprain",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-25T00:53Z"
+            },
+            {
+              "player_id": "3978",
+              "name": "DeMar DeRozan",
+              "team_id": "den",
+              "position": "G",
+              "injury_status": "Out",
+              "injury_note": "Personal",
+              "source": "espn_game_summary",
+              "updated_at": "2026-12-24T23:30Z"
+            }
+          ],
+          "out_players": [
+            "Spencer Jones",
+            "Trevon Brazile",
+            "DeMar DeRozan"
+          ],
+          "confirmed_starters": [],
+          "confirmed_active": [],
+          "active_overrides": [],
+          "late_scratches": []
+        }
+      },
+      "pretip_odds": {
+        "available": true,
+        "provider": "Draft Kings",
+        "provider_id": "100",
+        "details": "DEN -4.5",
+        "spread_espn_home_line": 4.5,
+        "open_spread_espn_home_line": 2.5,
+        "home_team_spread": -4.5,
+        "open_home_team_spread": -2.5,
+        "over_under": 233.5,
+        "open_over_under": 233.5,
+        "over_odds": -114.0,
+        "under_odds": -106.0,
+        "home_moneyline": 160,
+        "away_moneyline": -191,
+        "open_home_moneyline": 114,
+        "open_away_moneyline": -135,
+        "raw_home_prob": 0.384615,
+        "raw_away_prob": 0.656357,
+        "implied_home_prob": 0.369477,
+        "implied_away_prob": 0.630523,
+        "vig_pct": 4.097,
+        "open_implied_home_prob": 0.448559,
+        "open_implied_away_prob": 0.551441
+      },
+      "pretip_starters": {},
+      "pretip_game_injuries": {
+        "gsw": [
+          {
+            "player_id": "4066436",
+            "name": "De'Anthony Melton",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Soreness",
+            "body_part": "Left Knee Soreness",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T00:52Z"
+          },
+          {
+            "player_id": "6589",
+            "name": "Draymond Green",
+            "team_id": "gsw",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Abdomen",
+            "body_part": "Left Abdomen",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T00:48Z"
+          },
+          {
+            "player_id": "3975",
+            "name": "Stephen Curry",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Questionable",
+            "raw_status": "Day-To-Day",
+            "injury_note": "Right Elbow",
+            "body_part": "Right Elbow",
+            "return_date": "2026-12-25",
+            "updated_at": "2026-12-25T00:43Z"
+          },
+          {
+            "player_id": "4432171",
+            "name": "Moses Moody",
+            "team_id": "gsw",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Knee Surgery",
+            "body_part": "Left Knee Surgery",
+            "return_date": "2027-01-15",
+            "updated_at": "2026-12-11T01:09Z"
+          },
+          {
+            "player_id": "6430",
+            "name": "Jimmy Butler III",
+            "team_id": "gsw",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Knee Surgery",
+            "body_part": "Right Knee Surgery",
+            "return_date": "2027-01-15",
+            "updated_at": "2026-12-11T01:02Z"
+          }
+        ],
+        "den": [
+          {
+            "player_id": "4592427",
+            "name": "Spencer Jones",
+            "team_id": "den",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Left Thumb Sprain",
+            "body_part": "Left Thumb Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T01:03Z"
+          },
+          {
+            "player_id": "4698719",
+            "name": "Trevon Brazile",
+            "team_id": "den",
+            "position": "F",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Right Thumb Sprain",
+            "body_part": "Right Thumb Sprain",
+            "return_date": "2026-12-27",
+            "updated_at": "2026-12-25T00:53Z"
+          },
+          {
+            "player_id": "3978",
+            "name": "DeMar DeRozan",
+            "team_id": "den",
+            "position": "G",
+            "injury_status": "Out",
+            "raw_status": "Out",
+            "injury_note": "Personal",
+            "body_part": "Personal",
+            "return_date": "2027-01-02",
+            "updated_at": "2026-12-24T23:30Z"
+          }
+        ]
+      },
+      "pretip_captured_at": "2026-12-25T07:02:13.839189Z"
+    }
+  ]
 }

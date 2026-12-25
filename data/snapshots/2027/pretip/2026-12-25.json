@@ -1,0 +1,4265 @@
+{
+  "schema_version": 1,
+  "season": 2027,
+  "date": "2026-12-25",
+  "updated_at": "2026-12-25T07:02:38.817858Z",
+  "games_count": 5,
+  "updated_count": 5,
+  "preserved_locked_count": 0,
+  "games": {
+    "401909097": {
+      "event_id": "401909097",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T17:00Z",
+      "home_team": "nyk",
+      "away_team": "sas",
+      "home_abbr": "NYK",
+      "away_abbr": "SAS",
+      "neutral_site": false,
+      "pretip_locked": true,
+      "state_at_freeze": "pre",
+      "late_freeze": false,
+      "first_frozen_at": "2026-12-25T07:02:38.817858Z",
+      "frozen_at": "2026-12-25T07:02:38.817858Z",
+      "updates_count": 1,
+      "home_rest_days": 1,
+      "away_rest_days": 1,
+      "home_b2b": false,
+      "away_b2b": false,
+      "is_national_tv": true,
+      "broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "officials": [],
+      "confirmed_starters": {
+        "nyk": [],
+        "sas": []
+      },
+      "effective_injuries": {
+        "nyk": [
+          {
+            "player_id": "3914044",
+            "name": "Landry Shamet",
+            "team_id": "nyk",
+            "position": "G",
+            "mpg": 29.1,
+            "gp": 27,
+            "bpm_pit": 0.59,
+            "par_pts": 2.73,
+            "injury_status": "Out",
+            "injury_note": "Shamet (calf) won't play Friday against the Spurs."
+          },
+          {
+            "player_id": "4431823",
+            "name": "Miles McBride",
+            "team_id": "nyk",
+            "position": "G",
+            "mpg": 18.3,
+            "gp": 21,
+            "bpm_pit": -0.13,
+            "par_pts": 1.45,
+            "injury_status": "Out",
+            "injury_note": "McBride (groin) won't play in Friday's game against the Spurs."
+          },
+          {
+            "player_id": "5289900",
+            "name": "Mohamed Diawara",
+            "team_id": "nyk",
+            "position": "F",
+            "mpg": 11.3,
+            "gp": 16,
+            "bpm_pit": -2.06,
+            "par_pts": 0.45,
+            "injury_status": "Out",
+            "injury_note": "Diawara (calf) will miss at least one week, Kristian Winfield of the New York Daily News reports."
+          },
+          {
+            "player_id": "2528426",
+            "name": "Jordan Clarkson",
+            "team_id": "nyk",
+            "position": "G",
+            "mpg": 8.7,
+            "gp": 13,
+            "bpm_pit": -2.02,
+            "par_pts": 0.35,
+            "injury_status": "Out",
+            "injury_note": "Clarkson (right plantar fasciitis) is questionable for Friday's game against the Spurs."
+          }
+        ],
+        "sas": [
+          {
+            "player_id": "4066259",
+            "name": "De'Aaron Fox",
+            "team_id": "sas",
+            "position": "G",
+            "mpg": 29.2,
+            "gp": 23,
+            "bpm_pit": 1.9,
+            "par_pts": 3.61,
+            "injury_status": "Out",
+            "injury_note": "Fox is expected to miss several weeks due to a right hamstring strain, Shams Charania of ESPN reports."
+          },
+          {
+            "player_id": "4395723",
+            "name": "Keldon Johnson",
+            "team_id": "sas",
+            "position": "F",
+            "mpg": 22.7,
+            "gp": 25,
+            "bpm_pit": -0.23,
+            "par_pts": 1.8,
+            "injury_status": "Out",
+            "injury_note": "Johnson will miss at least a few weeks due to a right hamstring strain, Shams Charania of ESPN reports."
+          },
+          {
+            "player_id": "5105337",
+            "name": "Maliq Brown",
+            "team_id": "sas",
+            "position": "F",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Questionable",
+            "injury_note": "Brown (back) scored eight points (3-3 FG, 2-2 3Pt) and added a rebound across 10 minutes off the bench in Saturday's 102-98 preseason loss to the Suns."
+          },
+          {
+            "player_id": "5101845",
+            "name": "Jayden Quaintance",
+            "team_id": "sas",
+            "position": "F",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Quaintance (knee) has been ruled out for Tuesday's game against the Cavaliers, Matt Guzman of SI.com reports."
+          }
+        ],
+        "active_overrides": {
+          "nyk": [],
+          "sas": []
+        },
+        "extra_out_overrides": {
+          "nyk": [],
+          "sas": []
+        }
+      },
+      "draftkings": {
+        "available": true,
+        "provider": "Draft Kings",
+        "details": "SA -5.5",
+        "open_spread_home": 1.5,
+        "close_spread_home": -5.5,
+        "open_spread_espn_home_line": -1.5,
+        "close_spread_espn_home_line": 5.5,
+        "open_over_under": 229.5,
+        "close_over_under": 213.5,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "close_home_moneyline": 171,
+        "close_away_moneyline": -205,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261,
+        "close_implied_home_prob": 0.354424,
+        "close_implied_away_prob": 0.645576,
+        "vig_pct": 4.113
+      },
+      "kalshi": {
+        "available": true,
+        "event_ticker": "KXNBAGAME-26DEC25SASNYK",
+        "ticker": "KXNBAGAME-26DEC25SASNYK-NYK",
+        "opening_home_prob": 0.345,
+        "pretip_home_prob": 0.3515,
+        "pretip_away_prob": 0.6485,
+        "delta_pp": 0.65,
+        "severity": "none",
+        "has_alert": false,
+        "snapshots_count": 4,
+        "updated_at": "2026-12-25T07:02:38.721086Z"
+      },
+      "predictions": {
+        "v10": {
+          "model_version": "nba_regseason_v10:10.0.0",
+          "win_prob_home": 0.434179,
+          "win_prob_away": 0.565821,
+          "fair_spread_home": -1.91,
+          "sigma_margin": 13.073,
+          "sigma_ratio": 0.9669,
+          "injury_adj_pts": 1.74,
+          "rest_travel_adj_pts": 0.13,
+          "hca_pts": 2.28,
+          "combined_missing_par": 11.59
+        },
+        "v10_market": {
+          "model_version": "nba_regseason_v10_market:10.0.0",
+          "win_prob_home": 0.389611,
+          "win_prob_away": 0.610389,
+          "fair_spread_home": -3.39,
+          "sigma_margin": 13.073,
+          "sigma_ratio": 0.9669,
+          "market_home_prob_used": 0.3515,
+          "market_prob_source": "kalshi_pretip",
+          "props_auto_applied": false
+        },
+        "totals": {
+          "predicted_total": 211.77,
+          "sigma_total": 18.31,
+          "market_ou": 213.5,
+          "open_ou": 229.5,
+          "market_hybrid_total": 211.17,
+          "over_prob": 0.4625,
+          "under_prob": 0.5375,
+          "edge_vs_market": -1.73,
+          "ou_pick": "PASS",
+          "ou_tier": "PASS",
+          "ref_crew_fta_resid": 0.0,
+          "model_version": "nba_totals_v1:1.0.0"
+        },
+        "first_half": {
+          "win_prob_home": 0.452225,
+          "win_prob_away": 0.547775,
+          "fair_margin_home": -1.21,
+          "sigma_margin": 10.94,
+          "tie_prob_est": 0.0362,
+          "tier": "PASS",
+          "pick_team": "SAS",
+          "model_version": "nba_first_half_v2:2.0.0"
+        },
+        "first_quarter": {
+          "win_prob_home": 0.48741,
+          "win_prob_away": 0.51259,
+          "fair_margin_home": -0.23,
+          "sigma_margin": 8.26,
+          "tie_prob_est": 0.0482,
+          "tier": "PASS",
+          "pick_team": "SAS",
+          "model_version": "nba_first_quarter_v1:1.0.0"
+        },
+        "props_oracle": {
+          "available": true,
+          "props_count": 52,
+          "props_par_adjustment_pts": 0.0,
+          "props_implied_total_signal": -9.95,
+          "soft_scratches": [],
+          "minutes_restrictions": [],
+          "usage_bumps": [],
+          "auto_applied": false,
+          "applied_adjustments": []
+        },
+        "v7": {
+          "model_version": "nba_regseason_v7:7.0.0",
+          "win_prob_home": 0.516542,
+          "win_prob_away": 0.483458,
+          "fair_spread_home": 0.48,
+          "sigma_margin": 13.079,
+          "sigma_ratio": 0.9674,
+          "injury_adj_pts": 1.74,
+          "rest_travel_adj_pts": 0.13,
+          "hca_pts": 2.37
+        },
+        "v7_market": {
+          "model_version": "nba_regseason_v7_market:7.0.0",
+          "win_prob_home": 0.410226,
+          "win_prob_away": 0.589774,
+          "fair_spread_home": -2.64,
+          "sigma_margin": 12.998,
+          "sigma_ratio": 0.9614,
+          "market_home_prob_used": 0.3515,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "v6": {
+          "model_version": "nba_regseason_v6:6.0.0",
+          "win_prob_home": 0.512437,
+          "win_prob_away": 0.487563,
+          "fair_spread_home": 0.36,
+          "sigma_margin": 13.521,
+          "injury_adj_pts": 1.74,
+          "rest_travel_adj_pts": 0.13,
+          "hca_pts": 2.37
+        },
+        "v6_market": {
+          "model_version": "nba_regseason_v6_market:6.0.0",
+          "win_prob_home": 0.405166,
+          "win_prob_away": 0.594834,
+          "fair_spread_home": -2.82,
+          "sigma_margin": 13.521,
+          "market_home_prob_used": 0.3515,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "sigma_margin": 13.073,
+        "decision_tier_track_a": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "NYK",
+          "pick_team_id": "nyk",
+          "pick_side": "home",
+          "confidence": 0.5165,
+          "win_prob_pick": 0.5165,
+          "conf_sigma": 0.517,
+          "sigma_i": 13.0792,
+          "sigma_ratio": 0.94905,
+          "expected_oot_acc_pct": 56.0,
+          "track": "fundamental",
+          "rules_revision": 2,
+          "tree_prob": 0.6,
+          "tree_p_correct": 0.6,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6804",
+            "conf_main<=0.5901",
+            "total_missing_par>9.6313"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees",
+            "darko_240_disagrees",
+            "ff_skill_disagrees",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "Low-\u03c3 boost",
+          "description": "PASS (Pure Fundamental)",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": false,
+            "ff_skill_agrees": false,
+            "model_market_agree": true,
+            "panel_unanimous": false,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": true
+          }
+        },
+        "decision_tier_track_b": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "SAS",
+          "pick_team_id": "sas",
+          "pick_side": "away",
+          "confidence": 0.5898,
+          "win_prob_pick": 0.5898,
+          "conf_sigma": 0.5918,
+          "sigma_i": 12.9977,
+          "sigma_ratio": 0.95566,
+          "expected_oot_acc_pct": 54.62,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "model_market_disagree",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [
+            "LEAN_66:model_market_disagree"
+          ],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Low-\u03c3 boost",
+          "description": "PASS (Market-Aware)",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": false,
+            "panel_unanimous": false,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": true
+          }
+        },
+        "decision_tier": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "SAS",
+          "pick_team_id": "sas",
+          "pick_side": "away",
+          "confidence": 0.5898,
+          "win_prob_pick": 0.5898,
+          "conf_sigma": 0.5918,
+          "sigma_i": 12.9977,
+          "sigma_ratio": 0.95566,
+          "expected_oot_acc_pct": 54.62,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "model_market_disagree",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [
+            "LEAN_66:model_market_disagree"
+          ],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Low-\u03c3 boost",
+          "description": "PASS (Market-Aware)",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": false,
+            "panel_unanimous": false,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": true
+          }
+        }
+      }
+    },
+    "401909098": {
+      "event_id": "401909098",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T19:30Z",
+      "home_team": "bos",
+      "away_team": "mia",
+      "home_abbr": "BOS",
+      "away_abbr": "MIA",
+      "neutral_site": false,
+      "pretip_locked": true,
+      "state_at_freeze": "pre",
+      "late_freeze": false,
+      "first_frozen_at": "2026-12-25T07:02:38.817858Z",
+      "frozen_at": "2026-12-25T07:02:38.817858Z",
+      "updates_count": 1,
+      "home_rest_days": 1,
+      "away_rest_days": 1,
+      "home_b2b": false,
+      "away_b2b": false,
+      "is_national_tv": true,
+      "broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "officials": [],
+      "confirmed_starters": {
+        "bos": [],
+        "mia": []
+      },
+      "effective_injuries": {
+        "bos": [
+          {
+            "player_id": "4702745",
+            "name": "Amari Williams",
+            "team_id": "bos",
+            "position": "F",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Williams (teeth) is out for Friday's game against the Heat, Bobby Krivitsky of Forbes.com reports."
+          }
+        ],
+        "mia": [],
+        "active_overrides": {
+          "bos": [],
+          "mia": []
+        },
+        "extra_out_overrides": {
+          "bos": [],
+          "mia": []
+        }
+      },
+      "draftkings": {
+        "available": true,
+        "provider": "Draft Kings",
+        "details": "BOS -6.5",
+        "open_spread_home": 5.5,
+        "close_spread_home": 6.5,
+        "open_spread_espn_home_line": -5.5,
+        "close_spread_espn_home_line": -6.5,
+        "open_over_under": 229.5,
+        "close_over_under": 226.5,
+        "open_home_moneyline": -198,
+        "open_away_moneyline": 164,
+        "close_home_moneyline": -229,
+        "close_away_moneyline": 190,
+        "open_implied_home_prob": 0.636904,
+        "open_implied_away_prob": 0.363096,
+        "close_implied_home_prob": 0.668714,
+        "close_implied_away_prob": 0.331286,
+        "vig_pct": 4.088
+      },
+      "kalshi": {
+        "available": true,
+        "event_ticker": "KXNBAGAME-26DEC25MIABOS",
+        "ticker": "KXNBAGAME-26DEC25MIABOS-BOS",
+        "opening_home_prob": 0.675,
+        "pretip_home_prob": 0.675,
+        "pretip_away_prob": 0.325,
+        "delta_pp": 0.0,
+        "severity": "none",
+        "has_alert": false,
+        "snapshots_count": 4,
+        "updated_at": "2026-12-25T07:02:38.721086Z"
+      },
+      "predictions": {
+        "v10": {
+          "model_version": "nba_regseason_v10:10.0.0",
+          "win_prob_home": 0.710166,
+          "win_prob_away": 0.289834,
+          "fair_spread_home": 6.47,
+          "sigma_margin": 13.866,
+          "sigma_ratio": 1.0256,
+          "injury_adj_pts": -1.02,
+          "rest_travel_adj_pts": 0.02,
+          "hca_pts": 2.28,
+          "combined_missing_par": 1.2
+        },
+        "v10_market": {
+          "model_version": "nba_regseason_v10_market:10.0.0",
+          "win_prob_home": 0.695468,
+          "win_prob_away": 0.304532,
+          "fair_spread_home": 6.12,
+          "sigma_margin": 13.866,
+          "sigma_ratio": 1.0256,
+          "market_home_prob_used": 0.675,
+          "market_prob_source": "kalshi_pretip",
+          "props_auto_applied": true
+        },
+        "totals": {
+          "predicted_total": 225.64,
+          "sigma_total": 18.31,
+          "market_ou": 226.5,
+          "open_ou": 229.5,
+          "market_hybrid_total": 225.73,
+          "over_prob": 0.4814,
+          "under_prob": 0.5186,
+          "edge_vs_market": -0.86,
+          "ou_pick": "PASS",
+          "ou_tier": "PASS",
+          "ref_crew_fta_resid": 0.0,
+          "model_version": "nba_totals_v1:1.0.0"
+        },
+        "first_half": {
+          "win_prob_home": 0.619822,
+          "win_prob_away": 0.380178,
+          "fair_margin_home": 3.08,
+          "sigma_margin": 10.94,
+          "tie_prob_est": 0.035,
+          "tier": "LEAN_66",
+          "pick_team": "BOS",
+          "model_version": "nba_first_half_v2:2.0.0"
+        },
+        "first_quarter": {
+          "win_prob_home": 0.576243,
+          "win_prob_away": 0.423757,
+          "fair_margin_home": 1.42,
+          "sigma_margin": 8.26,
+          "tie_prob_est": 0.0475,
+          "tier": "PASS",
+          "pick_team": "BOS",
+          "model_version": "nba_first_quarter_v1:1.0.0"
+        },
+        "props_oracle": {
+          "available": true,
+          "props_count": 50,
+          "props_par_adjustment_pts": 0.14,
+          "props_implied_total_signal": -2.5,
+          "soft_scratches": [
+            {
+              "team_id": "mia",
+              "player_id": "3059319",
+              "name": "Andrew Wiggins",
+              "injury_status": "Active",
+              "season_mpg": 22.2,
+              "par_pts": 1.4,
+              "team_posted_pts_props": 5,
+              "suggested_miss_prob": 0.45,
+              "incremental_miss_prob": 0.45,
+              "soft_scratch_par_delta": -0.63
+            }
+          ],
+          "minutes_restrictions": [
+            {
+              "team_id": "bos",
+              "player_id": "4593841",
+              "name": "Baylor Scheierman",
+              "injury_status": "Active",
+              "season_mpg": 21.1,
+              "implied_minutes": 15.91,
+              "minutes_ratio": 0.754,
+              "prop_pts": 5.5,
+              "prop_pra": null,
+              "par_pts": 1.89,
+              "effective_par_scale": 0.754,
+              "minutes_par_delta": -0.465
+            }
+          ],
+          "usage_bumps": [],
+          "auto_applied": true,
+          "applied_adjustments": [
+            {
+              "team_id": "mia",
+              "name": "Andrew Wiggins",
+              "kind": "SOFT_SCRATCH",
+              "miss_weight": 0.45,
+              "detail": "Missing DK pts prop (45% sit wt)"
+            },
+            {
+              "team_id": "bos",
+              "name": "Baylor Scheierman",
+              "kind": "MINUTES_CAP",
+              "miss_weight": 0.246,
+              "detail": "15.9m vs 21.1m"
+            }
+          ]
+        },
+        "v7": {
+          "model_version": "nba_regseason_v7:7.0.0",
+          "win_prob_home": 0.661038,
+          "win_prob_away": 0.338962,
+          "fair_spread_home": 4.86,
+          "sigma_margin": 13.86,
+          "sigma_ratio": 1.0251,
+          "injury_adj_pts": -1.02,
+          "rest_travel_adj_pts": 0.02,
+          "hca_pts": 2.37
+        },
+        "v7_market": {
+          "model_version": "nba_regseason_v7_market:7.0.0",
+          "win_prob_home": 0.669903,
+          "win_prob_away": 0.330097,
+          "fair_spread_home": 5.15,
+          "sigma_margin": 13.595,
+          "sigma_ratio": 1.0055,
+          "market_home_prob_used": 0.675,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "v6": {
+          "model_version": "nba_regseason_v6:6.0.0",
+          "win_prob_home": 0.662156,
+          "win_prob_away": 0.337844,
+          "fair_spread_home": 4.94,
+          "sigma_margin": 13.521,
+          "injury_adj_pts": -1.02,
+          "rest_travel_adj_pts": 0.02,
+          "hca_pts": 2.37
+        },
+        "v6_market": {
+          "model_version": "nba_regseason_v6_market:6.0.0",
+          "win_prob_home": 0.670597,
+          "win_prob_away": 0.329403,
+          "fair_spread_home": 5.21,
+          "sigma_margin": 13.521,
+          "market_home_prob_used": 0.675,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "sigma_margin": 13.866,
+        "decision_tier_track_a": {
+          "tier": "STRONG_74",
+          "label": "STRONG 74%+",
+          "pick_team": "BOS",
+          "pick_team_id": "bos",
+          "pick_side": "home",
+          "confidence": 0.661,
+          "win_prob_pick": 0.661,
+          "conf_sigma": 0.6606,
+          "sigma_i": 13.8597,
+          "sigma_ratio": 1.00568,
+          "expected_oot_acc_pct": 76.69,
+          "track": "fundamental",
+          "rules_revision": 2,
+          "tree_prob": 0.5794,
+          "tree_p_correct": 0.5794,
+          "tree_leaf_id": 6,
+          "tree_path": [
+            "conf_sigma<=0.6804",
+            "conf_main>0.5901",
+            "total_missing_par<=6.3768"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees \u00b7 Panel \u03c3=2.7pp",
+          "description": "Pure-fundamental >= 74% strong tier",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier_track_b": {
+          "tier": "STRONG_74",
+          "label": "STRONG 74%+",
+          "pick_team": "BOS",
+          "pick_team_id": "bos",
+          "pick_side": "home",
+          "confidence": 0.6715,
+          "win_prob_pick": 0.6715,
+          "conf_sigma": 0.6716,
+          "sigma_i": 13.595,
+          "sigma_ratio": 0.99957,
+          "expected_oot_acc_pct": 76.12,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.6182,
+          "tree_p_correct": 0.6182,
+          "tree_leaf_id": 6,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma>0.6179",
+            "total_missing_par<=6.8984"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees \u00b7 v7 + Market agree \u00b7 Panel \u03c3=2.6pp",
+          "description": "Market-aware >= 74% strong tier",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier": {
+          "tier": "STRONG_74",
+          "label": "STRONG 74%+",
+          "pick_team": "BOS",
+          "pick_team_id": "bos",
+          "pick_side": "home",
+          "confidence": 0.6715,
+          "win_prob_pick": 0.6715,
+          "conf_sigma": 0.6716,
+          "sigma_i": 13.595,
+          "sigma_ratio": 0.99957,
+          "expected_oot_acc_pct": 76.12,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.6182,
+          "tree_p_correct": 0.6182,
+          "tree_leaf_id": 6,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma>0.6179",
+            "total_missing_par<=6.8984"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees \u00b7 v7 + Market agree \u00b7 Panel \u03c3=2.6pp",
+          "description": "Market-aware >= 74% strong tier",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        }
+      }
+    },
+    "401909099": {
+      "event_id": "401909099",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T22:00Z",
+      "home_team": "lal",
+      "away_team": "phi",
+      "home_abbr": "LAL",
+      "away_abbr": "PHI",
+      "neutral_site": false,
+      "pretip_locked": true,
+      "state_at_freeze": "pre",
+      "late_freeze": false,
+      "first_frozen_at": "2026-12-25T07:02:38.817858Z",
+      "frozen_at": "2026-12-25T07:02:38.817858Z",
+      "updates_count": 1,
+      "home_rest_days": 1,
+      "away_rest_days": 1,
+      "home_b2b": false,
+      "away_b2b": false,
+      "is_national_tv": true,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "officials": [],
+      "confirmed_starters": {
+        "lal": [],
+        "phi": []
+      },
+      "effective_injuries": {
+        "lal": [
+          {
+            "player_id": "3945274",
+            "name": "Luka Doncic",
+            "team_id": "lal",
+            "position": "G",
+            "mpg": 35.5,
+            "gp": 25,
+            "bpm_pit": 4.51,
+            "par_pts": 6.32,
+            "injury_status": "Out",
+            "injury_note": "Doncic (quadriceps) has been ruled out for Friday's game against the 76ers."
+          }
+        ],
+        "phi": [
+          {
+            "player_id": "1966",
+            "name": "LeBron James",
+            "team_id": "phi",
+            "position": "F",
+            "mpg": 33.1,
+            "gp": 23,
+            "bpm_pit": 1.47,
+            "par_pts": 3.76,
+            "injury_status": "Probable",
+            "injury_note": "James (back) is probable for Friday's game against the Lakers."
+          },
+          {
+            "player_id": "3059318",
+            "name": "Joel Embiid",
+            "team_id": "phi",
+            "position": "C",
+            "mpg": 31.7,
+            "gp": 21,
+            "bpm_pit": 1.24,
+            "par_pts": 3.45,
+            "injury_status": "Out",
+            "injury_note": "Embiid will be re-evaluated in one week due to a left ankle sprain/bone bruise, Kris Rhim of ESPN reports."
+          },
+          {
+            "player_id": "4871141",
+            "name": "Ariel Hukporti",
+            "team_id": "phi",
+            "position": "C",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Hukporti has sustained a season-ending ruptured right Achilles tendon, per Shams Charania of ESPN."
+          },
+          {
+            "player_id": "5105637",
+            "name": "Adem Bona",
+            "team_id": "phi",
+            "position": "C",
+            "mpg": 14.7,
+            "gp": 22,
+            "bpm_pit": -2.04,
+            "par_pts": 0.6,
+            "injury_status": "Probable",
+            "injury_note": "Bona (hamstring) is probable for Friday's game against the Lakers."
+          }
+        ],
+        "active_overrides": {
+          "lal": [],
+          "phi": []
+        },
+        "extra_out_overrides": {
+          "lal": [],
+          "phi": []
+        }
+      },
+      "draftkings": {
+        "available": true,
+        "provider": "Draft Kings",
+        "details": "PHI -1.5",
+        "open_spread_home": 1.5,
+        "close_spread_home": -1.5,
+        "open_spread_espn_home_line": -1.5,
+        "close_spread_espn_home_line": 1.5,
+        "open_over_under": 234.5,
+        "close_over_under": 219.5,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "close_home_moneyline": -104,
+        "close_away_moneyline": -114,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261,
+        "close_implied_home_prob": 0.489014,
+        "close_implied_away_prob": 0.510986,
+        "vig_pct": 4.251
+      },
+      "kalshi": {
+        "available": true,
+        "event_ticker": "KXNBAGAME-26DEC25PHILAL",
+        "ticker": "KXNBAGAME-26DEC25PHILAL-LAL",
+        "opening_home_prob": 0.4798,
+        "pretip_home_prob": 0.4901,
+        "pretip_away_prob": 0.5099,
+        "delta_pp": 1.03,
+        "severity": "none",
+        "has_alert": false,
+        "snapshots_count": 4,
+        "updated_at": "2026-12-25T07:02:38.721086Z"
+      },
+      "predictions": {
+        "v10": {
+          "model_version": "nba_regseason_v10:10.0.0",
+          "win_prob_home": 0.625877,
+          "win_prob_away": 0.374123,
+          "fair_spread_home": 3.72,
+          "sigma_margin": 13.391,
+          "sigma_ratio": 0.9904,
+          "injury_adj_pts": -1.05,
+          "rest_travel_adj_pts": 0.82,
+          "hca_pts": 2.28,
+          "combined_missing_par": 10.97
+        },
+        "v10_market": {
+          "model_version": "nba_regseason_v10_market:10.0.0",
+          "win_prob_home": 0.566215,
+          "win_prob_away": 0.433785,
+          "fair_spread_home": 1.91,
+          "sigma_margin": 13.391,
+          "sigma_ratio": 0.9904,
+          "market_home_prob_used": 0.4901,
+          "market_prob_source": "kalshi_pretip",
+          "props_auto_applied": true
+        },
+        "totals": {
+          "predicted_total": 222.4,
+          "sigma_total": 18.31,
+          "market_ou": 219.5,
+          "open_ou": 234.5,
+          "market_hybrid_total": 218.19,
+          "over_prob": 0.563,
+          "under_prob": 0.437,
+          "edge_vs_market": 2.9,
+          "ou_pick": "OVER",
+          "ou_tier": "LEAN_OVER",
+          "ref_crew_fta_resid": 0.0,
+          "model_version": "nba_totals_v1:1.0.0"
+        },
+        "first_half": {
+          "win_prob_home": 0.574155,
+          "win_prob_away": 0.425845,
+          "fair_margin_home": 1.89,
+          "sigma_margin": 10.94,
+          "tie_prob_est": 0.0359,
+          "tier": "PASS",
+          "pick_team": "LAL",
+          "model_version": "nba_first_half_v2:2.0.0"
+        },
+        "first_quarter": {
+          "win_prob_home": 0.552709,
+          "win_prob_away": 0.447291,
+          "fair_margin_home": 0.98,
+          "sigma_margin": 8.26,
+          "tie_prob_est": 0.0479,
+          "tier": "PASS",
+          "pick_team": "LAL",
+          "model_version": "nba_first_quarter_v1:1.0.0"
+        },
+        "props_oracle": {
+          "available": true,
+          "props_count": 54,
+          "props_par_adjustment_pts": 1.138,
+          "props_implied_total_signal": 10.32,
+          "soft_scratches": [],
+          "minutes_restrictions": [
+            {
+              "team_id": "phi",
+              "player_id": "3912848",
+              "name": "Dean Wade",
+              "injury_status": "Active",
+              "season_mpg": 25.7,
+              "implied_minutes": 15.67,
+              "minutes_ratio": 0.6097,
+              "prop_pts": 3.5,
+              "prop_pra": null,
+              "par_pts": 2.25,
+              "effective_par_scale": 0.6097,
+              "minutes_par_delta": -0.878
+            },
+            {
+              "team_id": "phi",
+              "player_id": "4351851",
+              "name": "Anfernee Simons",
+              "injury_status": "Active",
+              "season_mpg": 21.3,
+              "implied_minutes": 13.8,
+              "minutes_ratio": 0.6479,
+              "prop_pts": 6.5,
+              "prop_pra": null,
+              "par_pts": 1.31,
+              "effective_par_scale": 0.6479,
+              "minutes_par_delta": -0.461
+            }
+          ],
+          "usage_bumps": [
+            {
+              "team_id": "phi",
+              "player_id": "5105637",
+              "name": "Adem Bona",
+              "injury_status": "Probable",
+              "season_mpg": 14.7,
+              "implied_minutes": 21.14,
+              "minutes_ratio": 1.4381,
+              "prop_pts": 5.5,
+              "prop_pra": null,
+              "par_pts": 0.6
+            },
+            {
+              "team_id": "lal",
+              "player_id": "4397014",
+              "name": "Quentin Grimes",
+              "injury_status": "Active",
+              "season_mpg": 29.0,
+              "implied_minutes": 39.41,
+              "minutes_ratio": 1.359,
+              "prop_pts": 17.5,
+              "prop_pra": 25.5,
+              "par_pts": 2.36
+            },
+            {
+              "team_id": "lal",
+              "player_id": "4277811",
+              "name": "Collin Sexton",
+              "injury_status": "Active",
+              "season_mpg": 16.8,
+              "implied_minutes": 22.5,
+              "minutes_ratio": 1.3393,
+              "prop_pts": 13.5,
+              "prop_pra": 19.5,
+              "par_pts": 0.84
+            }
+          ],
+          "auto_applied": true,
+          "applied_adjustments": [
+            {
+              "team_id": "phi",
+              "name": "Dean Wade",
+              "kind": "MINUTES_CAP",
+              "miss_weight": 0.39,
+              "detail": "15.7m vs 25.7m"
+            },
+            {
+              "team_id": "phi",
+              "name": "Anfernee Simons",
+              "kind": "MINUTES_CAP",
+              "miss_weight": 0.352,
+              "detail": "13.8m vs 21.3m"
+            }
+          ]
+        },
+        "v7": {
+          "model_version": "nba_regseason_v7:7.0.0",
+          "win_prob_home": 0.590451,
+          "win_prob_away": 0.409549,
+          "fair_spread_home": 2.66,
+          "sigma_margin": 13.392,
+          "sigma_ratio": 0.9905,
+          "injury_adj_pts": -1.05,
+          "rest_travel_adj_pts": 0.82,
+          "hca_pts": 2.37
+        },
+        "v7_market": {
+          "model_version": "nba_regseason_v7_market:7.0.0",
+          "win_prob_home": 0.527324,
+          "win_prob_away": 0.472676,
+          "fair_spread_home": 0.8,
+          "sigma_margin": 13.236,
+          "sigma_ratio": 0.979,
+          "market_home_prob_used": 0.4901,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "v6": {
+          "model_version": "nba_regseason_v6:6.0.0",
+          "win_prob_home": 0.597237,
+          "win_prob_away": 0.402763,
+          "fair_spread_home": 2.89,
+          "sigma_margin": 13.521,
+          "injury_adj_pts": -1.05,
+          "rest_travel_adj_pts": 0.82,
+          "hca_pts": 2.37
+        },
+        "v6_market": {
+          "model_version": "nba_regseason_v6_market:6.0.0",
+          "win_prob_home": 0.527467,
+          "win_prob_away": 0.472533,
+          "fair_spread_home": 0.81,
+          "sigma_margin": 13.521,
+          "market_home_prob_used": 0.4901,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "sigma_margin": 13.391,
+        "decision_tier_track_a": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "LAL",
+          "pick_team_id": "lal",
+          "pick_side": "home",
+          "confidence": 0.5905,
+          "win_prob_pick": 0.5905,
+          "conf_sigma": 0.5917,
+          "sigma_i": 13.3917,
+          "sigma_ratio": 0.97172,
+          "expected_oot_acc_pct": 71.64,
+          "track": "fundamental",
+          "rules_revision": 2,
+          "tree_prob": 0.674,
+          "tree_p_correct": 0.674,
+          "tree_leaf_id": 7,
+          "tree_path": [
+            "conf_sigma<=0.6804",
+            "conf_main>0.5901",
+            "total_missing_par>6.3768"
+          ],
+          "trap_flags": [],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Panel \u03c3=3.0pp",
+          "description": "Pure-fundamental >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier_track_b": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "LAL",
+          "pick_team_id": "lal",
+          "pick_side": "home",
+          "confidence": 0.543,
+          "win_prob_pick": 0.543,
+          "conf_sigma": 0.5436,
+          "sigma_i": 13.2363,
+          "sigma_ratio": 0.9732,
+          "expected_oot_acc_pct": 54.62,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "model_market_disagree"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Panel \u03c3=2.2pp",
+          "description": "PASS (Market-Aware)",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": false,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "LAL",
+          "pick_team_id": "lal",
+          "pick_side": "home",
+          "confidence": 0.543,
+          "win_prob_pick": 0.543,
+          "conf_sigma": 0.5436,
+          "sigma_i": 13.2363,
+          "sigma_ratio": 0.9732,
+          "expected_oot_acc_pct": 54.62,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "model_market_disagree"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Panel \u03c3=2.2pp",
+          "description": "PASS (Market-Aware)",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": false,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        }
+      }
+    },
+    "401909100": {
+      "event_id": "401909100",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-26T01:00Z",
+      "home_team": "min",
+      "away_team": "okc",
+      "home_abbr": "MIN",
+      "away_abbr": "OKC",
+      "neutral_site": false,
+      "pretip_locked": true,
+      "state_at_freeze": "pre",
+      "late_freeze": false,
+      "first_frozen_at": "2026-12-25T07:02:38.817858Z",
+      "frozen_at": "2026-12-25T07:02:38.817858Z",
+      "updates_count": 1,
+      "home_rest_days": 1,
+      "away_rest_days": 1,
+      "home_b2b": false,
+      "away_b2b": false,
+      "is_national_tv": true,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "officials": [],
+      "confirmed_starters": {
+        "min": [],
+        "okc": []
+      },
+      "effective_injuries": {
+        "min": [
+          {
+            "player_id": "4594268",
+            "name": "Anthony Edwards",
+            "team_id": "min",
+            "position": "G",
+            "mpg": 33.7,
+            "gp": 4,
+            "bpm_pit": 1.27,
+            "par_pts": 3.78,
+            "injury_status": "Out",
+            "injury_note": "Edwards (knee) is aiming for a mid-to-late January return, Shams Charania of ESPN reports."
+          },
+          {
+            "player_id": "4433247",
+            "name": "Jonathan Kuminga",
+            "team_id": "min",
+            "position": "F",
+            "mpg": 32.5,
+            "gp": 30,
+            "bpm_pit": -0.09,
+            "par_pts": 2.7,
+            "injury_status": "Questionable",
+            "injury_note": "Kuminga (right foot / heel injury management) is questionable for Friday's game against the Thunder."
+          },
+          {
+            "player_id": "4592492",
+            "name": "Bones Hyland",
+            "team_id": "min",
+            "position": "G",
+            "mpg": 19.5,
+            "gp": 29,
+            "bpm_pit": 0.61,
+            "par_pts": 1.91,
+            "injury_status": "Out",
+            "injury_note": "Hyland (right ankle sprain) is out for Friday's game against the Thunder."
+          },
+          {
+            "player_id": "5279133",
+            "name": "Joan Beringer",
+            "team_id": "min",
+            "position": "F",
+            "mpg": 17.7,
+            "gp": 25,
+            "bpm_pit": -0.09,
+            "par_pts": 1.47,
+            "injury_status": "Out",
+            "injury_note": "Beringer (knee) has been ruled out for Friday's game against Oklahoma City."
+          },
+          {
+            "player_id": "4432847",
+            "name": "Terrence Shannon Jr.",
+            "team_id": "min",
+            "position": "G",
+            "mpg": 23.1,
+            "gp": 23,
+            "bpm_pit": -1.28,
+            "par_pts": 1.34,
+            "injury_status": "Out",
+            "injury_note": "Shannon (wrist) has been ruled out for Friday's game against Oklahoma City."
+          },
+          {
+            "player_id": "3934673",
+            "name": "Donte DiVincenzo",
+            "team_id": "min",
+            "position": "G",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "DiVincenzo (Achilles) is listed as questionable for Friday's game against Oklahoma City."
+          }
+        ],
+        "okc": [
+          {
+            "player_id": "4433255",
+            "name": "Chet Holmgren",
+            "team_id": "okc",
+            "position": "C",
+            "mpg": 29.9,
+            "gp": 3,
+            "bpm_pit": 2.96,
+            "par_pts": 4.34,
+            "injury_status": "Out",
+            "injury_note": "Holmgren underwent a biological treatment Friday to address a small patellar tendon tear and will miss at least 8-10 weeks, Nick Crain of Slam reports."
+          },
+          {
+            "player_id": "4900671",
+            "name": "Ajay Mitchell",
+            "team_id": "okc",
+            "position": "G",
+            "mpg": 28.9,
+            "gp": 25,
+            "bpm_pit": 2.0,
+            "par_pts": 3.61,
+            "injury_status": "Out",
+            "injury_note": "The Thunder announced that Mitchell suffered a torn ACL and MCL in his left knee and will miss the remainder of the season, Shams Charania of ESPN reports."
+          },
+          {
+            "player_id": "4593803",
+            "name": "Jalen Williams",
+            "team_id": "okc",
+            "position": "G",
+            "mpg": 31.1,
+            "gp": 3,
+            "bpm_pit": 0.57,
+            "par_pts": 2.96,
+            "injury_status": "Out",
+            "injury_note": "Williams (ankle) has been ruled out for Monday's game against the Pacers, according to the NBA's official injury report."
+          },
+          {
+            "player_id": "4683692",
+            "name": "Cason Wallace",
+            "team_id": "okc",
+            "position": "G",
+            "mpg": 17.8,
+            "gp": 3,
+            "bpm_pit": 1.09,
+            "par_pts": 1.89,
+            "injury_status": "Out",
+            "injury_note": "Wallace underwent surgery Friday to repair a torn labrum in his left shoulder and will be re-evaluated before the end of the regular season, Clemente Almanza of USA Today reports."
+          },
+          {
+            "player_id": "4432823",
+            "name": "Jaylin Williams",
+            "team_id": "okc",
+            "position": "F",
+            "mpg": 17.3,
+            "gp": 12,
+            "bpm_pit": -0.09,
+            "par_pts": 1.41,
+            "injury_status": "Out",
+            "injury_note": "Williams (illness) is out for Friday's game against the Timberwolves, per Clemente Almanza of USA Today."
+          },
+          {
+            "player_id": "5061603",
+            "name": "Thomas Sorber",
+            "team_id": "okc",
+            "position": "C",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Sorber underwent an arthroscopic knee procedure Tuesday to address inflammation at the patellofemoral joint in his right knee, and he's expected to return to on-court activities in 6-8 weeks, Steve McGehee of News 9 Oklahoma City reports."
+          }
+        ],
+        "active_overrides": {
+          "min": [],
+          "okc": []
+        },
+        "extra_out_overrides": {
+          "min": [],
+          "okc": []
+        }
+      },
+      "draftkings": {
+        "available": true,
+        "provider": "Draft Kings",
+        "details": "MIN -5.5",
+        "open_spread_home": -3.5,
+        "close_spread_home": 5.5,
+        "open_spread_espn_home_line": 3.5,
+        "close_spread_espn_home_line": -5.5,
+        "open_over_under": 231.5,
+        "close_over_under": 223.5,
+        "open_home_moneyline": 142,
+        "open_away_moneyline": -170,
+        "close_home_moneyline": -213,
+        "close_away_moneyline": 177,
+        "open_implied_home_prob": 0.396243,
+        "open_implied_away_prob": 0.603757,
+        "close_implied_home_prob": 0.653381,
+        "close_implied_away_prob": 0.346619,
+        "vig_pct": 4.152
+      },
+      "kalshi": {
+        "available": true,
+        "event_ticker": "KXNBAGAME-26DEC25OKCMIN",
+        "ticker": "KXNBAGAME-26DEC25OKCMIN-MIN",
+        "opening_home_prob": 0.6386,
+        "pretip_home_prob": 0.645,
+        "pretip_away_prob": 0.355,
+        "delta_pp": 0.64,
+        "severity": "none",
+        "has_alert": false,
+        "snapshots_count": 4,
+        "updated_at": "2026-12-25T07:02:38.721086Z"
+      },
+      "predictions": {
+        "v10": {
+          "model_version": "nba_regseason_v10:10.0.0",
+          "win_prob_home": 0.583447,
+          "win_prob_away": 0.416553,
+          "fair_spread_home": 2.43,
+          "sigma_margin": 13.518,
+          "sigma_ratio": 0.9998,
+          "injury_adj_pts": 4.05,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.28,
+          "combined_missing_par": 25.11
+        },
+        "v10_market": {
+          "model_version": "nba_regseason_v10_market:10.0.0",
+          "win_prob_home": 0.618614,
+          "win_prob_away": 0.381386,
+          "fair_spread_home": 3.65,
+          "sigma_margin": 13.518,
+          "sigma_ratio": 0.9998,
+          "market_home_prob_used": 0.645,
+          "market_prob_source": "kalshi_pretip",
+          "props_auto_applied": false
+        },
+        "totals": {
+          "predicted_total": 220.18,
+          "sigma_total": 18.31,
+          "market_ou": 223.5,
+          "open_ou": 231.5,
+          "market_hybrid_total": 221.21,
+          "over_prob": 0.4282,
+          "under_prob": 0.5718,
+          "edge_vs_market": -3.32,
+          "ou_pick": "UNDER",
+          "ou_tier": "LEAN_UNDER",
+          "ref_crew_fta_resid": 0.0,
+          "model_version": "nba_totals_v1:1.0.0"
+        },
+        "first_half": {
+          "win_prob_home": 0.553311,
+          "win_prob_away": 0.446689,
+          "fair_margin_home": 1.35,
+          "sigma_margin": 10.94,
+          "tie_prob_est": 0.0362,
+          "tier": "PASS",
+          "pick_team": "MIN",
+          "model_version": "nba_first_half_v2:2.0.0"
+        },
+        "first_quarter": {
+          "win_prob_home": 0.526713,
+          "win_prob_away": 0.473287,
+          "fair_margin_home": 0.49,
+          "sigma_margin": 8.26,
+          "tie_prob_est": 0.0482,
+          "tier": "PASS",
+          "pick_team": "MIN",
+          "model_version": "nba_first_quarter_v1:1.0.0"
+        },
+        "props_oracle": {
+          "available": true,
+          "props_count": 57,
+          "props_par_adjustment_pts": 0.0,
+          "props_implied_total_signal": 6.87,
+          "soft_scratches": [],
+          "minutes_restrictions": [],
+          "usage_bumps": [],
+          "auto_applied": false,
+          "applied_adjustments": []
+        },
+        "v7": {
+          "model_version": "nba_regseason_v7:7.0.0",
+          "win_prob_home": 0.510986,
+          "win_prob_away": 0.489014,
+          "fair_spread_home": 0.32,
+          "sigma_margin": 13.518,
+          "sigma_ratio": 0.9999,
+          "injury_adj_pts": 4.05,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.37
+        },
+        "v7_market": {
+          "model_version": "nba_regseason_v7_market:7.0.0",
+          "win_prob_home": 0.597203,
+          "win_prob_away": 0.402797,
+          "fair_spread_home": 2.87,
+          "sigma_margin": 13.346,
+          "sigma_ratio": 0.9871,
+          "market_home_prob_used": 0.645,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "v6": {
+          "model_version": "nba_regseason_v6:6.0.0",
+          "win_prob_home": 0.525639,
+          "win_prob_away": 0.474361,
+          "fair_spread_home": 0.75,
+          "sigma_margin": 13.521,
+          "injury_adj_pts": 4.05,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.37
+        },
+        "v6_market": {
+          "model_version": "nba_regseason_v6_market:6.0.0",
+          "win_prob_home": 0.605046,
+          "win_prob_away": 0.394954,
+          "fair_spread_home": 3.13,
+          "sigma_margin": 13.521,
+          "market_home_prob_used": 0.645,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "sigma_margin": 13.518,
+        "decision_tier_track_a": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "MIN",
+          "pick_team_id": "min",
+          "pick_side": "home",
+          "confidence": 0.511,
+          "win_prob_pick": 0.511,
+          "conf_sigma": 0.5111,
+          "sigma_i": 13.5181,
+          "sigma_ratio": 0.9809,
+          "expected_oot_acc_pct": 56.0,
+          "track": "fundamental",
+          "rules_revision": 2,
+          "tree_prob": 0.6,
+          "tree_p_correct": 0.6,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6804",
+            "conf_main<=0.5901",
+            "total_missing_par>9.6313"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees",
+            "injury_chaos_trap",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees",
+          "description": "PASS (Pure Fundamental)",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": true,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier_track_b": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "MIN",
+          "pick_team_id": "min",
+          "pick_side": "home",
+          "confidence": 0.5972,
+          "win_prob_pick": 0.5972,
+          "conf_sigma": 0.5981,
+          "sigma_i": 13.3462,
+          "sigma_ratio": 0.98128,
+          "expected_oot_acc_pct": 72.11,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees",
+            "injury_chaos_trap",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees \u00b7 v7 + Market agree",
+          "description": "Market-aware >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": true,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "MIN",
+          "pick_team_id": "min",
+          "pick_side": "home",
+          "confidence": 0.5972,
+          "win_prob_pick": 0.5972,
+          "conf_sigma": 0.5981,
+          "sigma_i": 13.3462,
+          "sigma_ratio": 0.98128,
+          "expected_oot_acc_pct": 72.11,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees",
+            "injury_chaos_trap",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees \u00b7 v7 + Market agree",
+          "description": "Market-aware >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": true,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        }
+      }
+    },
+    "401909101": {
+      "event_id": "401909101",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-26T03:30Z",
+      "home_team": "gsw",
+      "away_team": "den",
+      "home_abbr": "GSW",
+      "away_abbr": "DEN",
+      "neutral_site": false,
+      "pretip_locked": true,
+      "state_at_freeze": "pre",
+      "late_freeze": false,
+      "first_frozen_at": "2026-12-25T07:02:38.817858Z",
+      "frozen_at": "2026-12-25T07:02:38.817858Z",
+      "updates_count": 1,
+      "home_rest_days": 1,
+      "away_rest_days": 1,
+      "home_b2b": false,
+      "away_b2b": false,
+      "is_national_tv": true,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "officials": [],
+      "confirmed_starters": {
+        "gsw": [],
+        "den": []
+      },
+      "effective_injuries": {
+        "gsw": [
+          {
+            "player_id": "3975",
+            "name": "Stephen Curry",
+            "team_id": "gsw",
+            "position": "G",
+            "mpg": 28.7,
+            "gp": 17,
+            "bpm_pit": 4.39,
+            "par_pts": 5.06,
+            "injury_status": "Questionable",
+            "injury_note": "Curry (elbow) is questionable for Friday's game against Denver."
+          },
+          {
+            "player_id": "4066436",
+            "name": "De'Anthony Melton",
+            "team_id": "gsw",
+            "position": "G",
+            "mpg": 23.6,
+            "gp": 24,
+            "bpm_pit": -0.63,
+            "par_pts": 1.67,
+            "injury_status": "Out",
+            "injury_note": "Melton (knee) has been ruled out for Friday's game against Denver."
+          },
+          {
+            "player_id": "6589",
+            "name": "Draymond Green",
+            "team_id": "gsw",
+            "position": "F",
+            "mpg": 24.1,
+            "gp": 22,
+            "bpm_pit": -1.45,
+            "par_pts": 1.29,
+            "injury_status": "Out",
+            "injury_note": "Green (abdomen) is probable for Friday's game against the Nuggets."
+          },
+          {
+            "player_id": "4432171",
+            "name": "Moses Moody",
+            "team_id": "gsw",
+            "position": "G",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Moody (knee) participated in parts of Wednesday's practice and will continue to increase his on-court workload during practice in the coming weeks."
+          },
+          {
+            "player_id": "6430",
+            "name": "Jimmy Butler III",
+            "team_id": "gsw",
+            "position": "F",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Butler (knee) has been gradually increasing the intensity of his on-court workouts and could be cleared for certain periods of team practice within the next few weeks."
+          },
+          {
+            "player_id": "3102531",
+            "name": "Kristaps Porzingis",
+            "team_id": "gsw",
+            "position": "C",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Porzingis announced on his social media that he's stepping away from basketball."
+          }
+        ],
+        "den": [
+          {
+            "player_id": "3978",
+            "name": "DeMar DeRozan",
+            "team_id": "den",
+            "position": "G",
+            "mpg": 19.7,
+            "gp": 26,
+            "bpm_pit": -1.9,
+            "par_pts": 0.88,
+            "injury_status": "Out",
+            "injury_note": "DeRozan will be away from the Nuggets while both sides work through a potential separation, Shams Charania of ESPN reports."
+          },
+          {
+            "player_id": "4698719",
+            "name": "Trevon Brazile",
+            "team_id": "den",
+            "position": "F",
+            "mpg": 18.5,
+            "gp": 25,
+            "bpm_pit": -2.0,
+            "par_pts": 0.78,
+            "injury_status": "Out",
+            "injury_note": "Brazile (thumb) has been ruled out for Friday's game against Golden State."
+          },
+          {
+            "player_id": "4592427",
+            "name": "Spencer Jones",
+            "team_id": "den",
+            "position": "F",
+            "mpg": 16.5,
+            "gp": 13,
+            "bpm_pit": -2.43,
+            "par_pts": 0.55,
+            "injury_status": "Out",
+            "injury_note": "Jones (thumb) has been ruled out for Friday's game against Golden State."
+          }
+        ],
+        "active_overrides": {
+          "gsw": [],
+          "den": []
+        },
+        "extra_out_overrides": {
+          "gsw": [],
+          "den": []
+        }
+      },
+      "draftkings": {
+        "available": true,
+        "provider": "Draft Kings",
+        "details": "DEN -4.5",
+        "open_spread_home": -2.5,
+        "close_spread_home": -4.5,
+        "open_spread_espn_home_line": 2.5,
+        "close_spread_espn_home_line": 4.5,
+        "open_over_under": 233.5,
+        "close_over_under": 233.5,
+        "open_home_moneyline": 114,
+        "open_away_moneyline": -135,
+        "close_home_moneyline": 160,
+        "close_away_moneyline": -191,
+        "open_implied_home_prob": 0.448559,
+        "open_implied_away_prob": 0.551441,
+        "close_implied_home_prob": 0.369477,
+        "close_implied_away_prob": 0.630523,
+        "vig_pct": 4.097
+      },
+      "kalshi": {
+        "available": true,
+        "event_ticker": "KXNBAGAME-26DEC25DENGSW",
+        "ticker": "KXNBAGAME-26DEC25DENGSW-GSW",
+        "opening_home_prob": 0.3582,
+        "pretip_home_prob": 0.3713,
+        "pretip_away_prob": 0.6287,
+        "delta_pp": 1.31,
+        "severity": "none",
+        "has_alert": false,
+        "snapshots_count": 4,
+        "updated_at": "2026-12-25T07:02:38.721086Z"
+      },
+      "predictions": {
+        "v10": {
+          "model_version": "nba_regseason_v10:10.0.0",
+          "win_prob_home": 0.364248,
+          "win_prob_away": 0.635752,
+          "fair_spread_home": -4.02,
+          "sigma_margin": 13.947,
+          "sigma_ratio": 1.0316,
+          "injury_adj_pts": -5.2,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.28,
+          "combined_missing_par": 8.77
+        },
+        "v10_market": {
+          "model_version": "nba_regseason_v10_market:10.0.0",
+          "win_prob_home": 0.36771,
+          "win_prob_away": 0.63229,
+          "fair_spread_home": -4.03,
+          "sigma_margin": 13.947,
+          "sigma_ratio": 1.0316,
+          "market_home_prob_used": 0.3713,
+          "market_prob_source": "kalshi_pretip",
+          "props_auto_applied": false
+        },
+        "totals": {
+          "predicted_total": 230.5,
+          "sigma_total": 18.31,
+          "market_ou": 233.5,
+          "open_ou": 233.5,
+          "market_hybrid_total": 232.84,
+          "over_prob": 0.4349,
+          "under_prob": 0.5651,
+          "edge_vs_market": -3.0,
+          "ou_pick": "UNDER",
+          "ou_tier": "LEAN_UNDER",
+          "ref_crew_fta_resid": 0.0,
+          "model_version": "nba_totals_v1:1.0.0"
+        },
+        "first_half": {
+          "win_prob_home": 0.388416,
+          "win_prob_away": 0.611584,
+          "fair_margin_home": -2.87,
+          "sigma_margin": 10.94,
+          "tie_prob_est": 0.0352,
+          "tier": "LEAN_66",
+          "pick_team": "DEN",
+          "model_version": "nba_first_half_v2:2.0.0"
+        },
+        "first_quarter": {
+          "win_prob_home": 0.395042,
+          "win_prob_away": 0.604958,
+          "fair_margin_home": -1.96,
+          "sigma_margin": 8.26,
+          "tie_prob_est": 0.0469,
+          "tier": "LEAN_66",
+          "pick_team": "DEN",
+          "model_version": "nba_first_quarter_v1:1.0.0"
+        },
+        "props_oracle": {
+          "available": true,
+          "props_count": 52,
+          "props_par_adjustment_pts": 0.0,
+          "props_implied_total_signal": -4.59,
+          "soft_scratches": [],
+          "minutes_restrictions": [],
+          "usage_bumps": [],
+          "auto_applied": false,
+          "applied_adjustments": []
+        },
+        "v7": {
+          "model_version": "nba_regseason_v7:7.0.0",
+          "win_prob_home": 0.344218,
+          "win_prob_away": 0.655782,
+          "fair_spread_home": -4.69,
+          "sigma_margin": 13.939,
+          "sigma_ratio": 1.031,
+          "injury_adj_pts": -5.2,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.37
+        },
+        "v7_market": {
+          "model_version": "nba_regseason_v7_market:7.0.0",
+          "win_prob_home": 0.361242,
+          "win_prob_away": 0.638758,
+          "fair_spread_home": -4.15,
+          "sigma_margin": 13.647,
+          "sigma_ratio": 1.0094,
+          "market_home_prob_used": 0.3713,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "v6": {
+          "model_version": "nba_regseason_v6:6.0.0",
+          "win_prob_home": 0.344295,
+          "win_prob_away": 0.655705,
+          "fair_spread_home": -4.73,
+          "sigma_margin": 13.521,
+          "injury_adj_pts": -5.2,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.37
+        },
+        "v6_market": {
+          "model_version": "nba_regseason_v6_market:6.0.0",
+          "win_prob_home": 0.361882,
+          "win_prob_away": 0.638118,
+          "fair_spread_home": -4.16,
+          "sigma_margin": 13.521,
+          "market_home_prob_used": 0.3713,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "sigma_margin": 13.947,
+        "decision_tier_track_a": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "DEN",
+          "pick_team_id": "den",
+          "pick_side": "away",
+          "confidence": 0.6558,
+          "win_prob_pick": 0.6558,
+          "conf_sigma": 0.655,
+          "sigma_i": 13.9389,
+          "sigma_ratio": 1.01143,
+          "expected_oot_acc_pct": 71.64,
+          "track": "fundamental",
+          "rules_revision": 2,
+          "tree_prob": 0.674,
+          "tree_p_correct": 0.674,
+          "tree_leaf_id": 7,
+          "tree_path": [
+            "conf_sigma<=0.6804",
+            "conf_main>0.5901",
+            "total_missing_par>6.3768"
+          ],
+          "trap_flags": [],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Panel \u03c3=1.3pp",
+          "description": "Pure-fundamental >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier_track_b": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "DEN",
+          "pick_team_id": "den",
+          "pick_side": "away",
+          "confidence": 0.6388,
+          "win_prob_pick": 0.6388,
+          "conf_sigma": 0.6385,
+          "sigma_i": 13.6467,
+          "sigma_ratio": 1.00337,
+          "expected_oot_acc_pct": 72.11,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.6784,
+          "tree_p_correct": 0.6784,
+          "tree_leaf_id": 7,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma>0.6179",
+            "total_missing_par>6.8984"
+          ],
+          "trap_flags": [],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 v7 + Market agree \u00b7 Panel \u03c3=1.3pp",
+          "description": "Market-aware >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "DEN",
+          "pick_team_id": "den",
+          "pick_side": "away",
+          "confidence": 0.6388,
+          "win_prob_pick": 0.6388,
+          "conf_sigma": 0.6385,
+          "sigma_i": 13.6467,
+          "sigma_ratio": 1.00337,
+          "expected_oot_acc_pct": 72.11,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.6784,
+          "tree_p_correct": 0.6784,
+          "tree_leaf_id": 7,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma>0.6179",
+            "total_missing_par>6.8984"
+          ],
+          "trap_flags": [],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 v7 + Market agree \u00b7 Panel \u03c3=1.3pp",
+          "description": "Market-aware >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        }
+      }
+    }
+  },
+  "games_list": [
+    {
+      "event_id": "401909097",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T17:00Z",
+      "home_team": "nyk",
+      "away_team": "sas",
+      "home_abbr": "NYK",
+      "away_abbr": "SAS",
+      "neutral_site": false,
+      "pretip_locked": true,
+      "state_at_freeze": "pre",
+      "late_freeze": false,
+      "first_frozen_at": "2026-12-25T07:02:38.817858Z",
+      "frozen_at": "2026-12-25T07:02:38.817858Z",
+      "updates_count": 1,
+      "home_rest_days": 1,
+      "away_rest_days": 1,
+      "home_b2b": false,
+      "away_b2b": false,
+      "is_national_tv": true,
+      "broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "officials": [],
+      "confirmed_starters": {
+        "nyk": [],
+        "sas": []
+      },
+      "effective_injuries": {
+        "nyk": [
+          {
+            "player_id": "3914044",
+            "name": "Landry Shamet",
+            "team_id": "nyk",
+            "position": "G",
+            "mpg": 29.1,
+            "gp": 27,
+            "bpm_pit": 0.59,
+            "par_pts": 2.73,
+            "injury_status": "Out",
+            "injury_note": "Shamet (calf) won't play Friday against the Spurs."
+          },
+          {
+            "player_id": "4431823",
+            "name": "Miles McBride",
+            "team_id": "nyk",
+            "position": "G",
+            "mpg": 18.3,
+            "gp": 21,
+            "bpm_pit": -0.13,
+            "par_pts": 1.45,
+            "injury_status": "Out",
+            "injury_note": "McBride (groin) won't play in Friday's game against the Spurs."
+          },
+          {
+            "player_id": "5289900",
+            "name": "Mohamed Diawara",
+            "team_id": "nyk",
+            "position": "F",
+            "mpg": 11.3,
+            "gp": 16,
+            "bpm_pit": -2.06,
+            "par_pts": 0.45,
+            "injury_status": "Out",
+            "injury_note": "Diawara (calf) will miss at least one week, Kristian Winfield of the New York Daily News reports."
+          },
+          {
+            "player_id": "2528426",
+            "name": "Jordan Clarkson",
+            "team_id": "nyk",
+            "position": "G",
+            "mpg": 8.7,
+            "gp": 13,
+            "bpm_pit": -2.02,
+            "par_pts": 0.35,
+            "injury_status": "Out",
+            "injury_note": "Clarkson (right plantar fasciitis) is questionable for Friday's game against the Spurs."
+          }
+        ],
+        "sas": [
+          {
+            "player_id": "4066259",
+            "name": "De'Aaron Fox",
+            "team_id": "sas",
+            "position": "G",
+            "mpg": 29.2,
+            "gp": 23,
+            "bpm_pit": 1.9,
+            "par_pts": 3.61,
+            "injury_status": "Out",
+            "injury_note": "Fox is expected to miss several weeks due to a right hamstring strain, Shams Charania of ESPN reports."
+          },
+          {
+            "player_id": "4395723",
+            "name": "Keldon Johnson",
+            "team_id": "sas",
+            "position": "F",
+            "mpg": 22.7,
+            "gp": 25,
+            "bpm_pit": -0.23,
+            "par_pts": 1.8,
+            "injury_status": "Out",
+            "injury_note": "Johnson will miss at least a few weeks due to a right hamstring strain, Shams Charania of ESPN reports."
+          },
+          {
+            "player_id": "5105337",
+            "name": "Maliq Brown",
+            "team_id": "sas",
+            "position": "F",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Questionable",
+            "injury_note": "Brown (back) scored eight points (3-3 FG, 2-2 3Pt) and added a rebound across 10 minutes off the bench in Saturday's 102-98 preseason loss to the Suns."
+          },
+          {
+            "player_id": "5101845",
+            "name": "Jayden Quaintance",
+            "team_id": "sas",
+            "position": "F",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Quaintance (knee) has been ruled out for Tuesday's game against the Cavaliers, Matt Guzman of SI.com reports."
+          }
+        ],
+        "active_overrides": {
+          "nyk": [],
+          "sas": []
+        },
+        "extra_out_overrides": {
+          "nyk": [],
+          "sas": []
+        }
+      },
+      "draftkings": {
+        "available": true,
+        "provider": "Draft Kings",
+        "details": "SA -5.5",
+        "open_spread_home": 1.5,
+        "close_spread_home": -5.5,
+        "open_spread_espn_home_line": -1.5,
+        "close_spread_espn_home_line": 5.5,
+        "open_over_under": 229.5,
+        "close_over_under": 213.5,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "close_home_moneyline": 171,
+        "close_away_moneyline": -205,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261,
+        "close_implied_home_prob": 0.354424,
+        "close_implied_away_prob": 0.645576,
+        "vig_pct": 4.113
+      },
+      "kalshi": {
+        "available": true,
+        "event_ticker": "KXNBAGAME-26DEC25SASNYK",
+        "ticker": "KXNBAGAME-26DEC25SASNYK-NYK",
+        "opening_home_prob": 0.345,
+        "pretip_home_prob": 0.3515,
+        "pretip_away_prob": 0.6485,
+        "delta_pp": 0.65,
+        "severity": "none",
+        "has_alert": false,
+        "snapshots_count": 4,
+        "updated_at": "2026-12-25T07:02:38.721086Z"
+      },
+      "predictions": {
+        "v10": {
+          "model_version": "nba_regseason_v10:10.0.0",
+          "win_prob_home": 0.434179,
+          "win_prob_away": 0.565821,
+          "fair_spread_home": -1.91,
+          "sigma_margin": 13.073,
+          "sigma_ratio": 0.9669,
+          "injury_adj_pts": 1.74,
+          "rest_travel_adj_pts": 0.13,
+          "hca_pts": 2.28,
+          "combined_missing_par": 11.59
+        },
+        "v10_market": {
+          "model_version": "nba_regseason_v10_market:10.0.0",
+          "win_prob_home": 0.389611,
+          "win_prob_away": 0.610389,
+          "fair_spread_home": -3.39,
+          "sigma_margin": 13.073,
+          "sigma_ratio": 0.9669,
+          "market_home_prob_used": 0.3515,
+          "market_prob_source": "kalshi_pretip",
+          "props_auto_applied": false
+        },
+        "totals": {
+          "predicted_total": 211.77,
+          "sigma_total": 18.31,
+          "market_ou": 213.5,
+          "open_ou": 229.5,
+          "market_hybrid_total": 211.17,
+          "over_prob": 0.4625,
+          "under_prob": 0.5375,
+          "edge_vs_market": -1.73,
+          "ou_pick": "PASS",
+          "ou_tier": "PASS",
+          "ref_crew_fta_resid": 0.0,
+          "model_version": "nba_totals_v1:1.0.0"
+        },
+        "first_half": {
+          "win_prob_home": 0.452225,
+          "win_prob_away": 0.547775,
+          "fair_margin_home": -1.21,
+          "sigma_margin": 10.94,
+          "tie_prob_est": 0.0362,
+          "tier": "PASS",
+          "pick_team": "SAS",
+          "model_version": "nba_first_half_v2:2.0.0"
+        },
+        "first_quarter": {
+          "win_prob_home": 0.48741,
+          "win_prob_away": 0.51259,
+          "fair_margin_home": -0.23,
+          "sigma_margin": 8.26,
+          "tie_prob_est": 0.0482,
+          "tier": "PASS",
+          "pick_team": "SAS",
+          "model_version": "nba_first_quarter_v1:1.0.0"
+        },
+        "props_oracle": {
+          "available": true,
+          "props_count": 52,
+          "props_par_adjustment_pts": 0.0,
+          "props_implied_total_signal": -9.95,
+          "soft_scratches": [],
+          "minutes_restrictions": [],
+          "usage_bumps": [],
+          "auto_applied": false,
+          "applied_adjustments": []
+        },
+        "v7": {
+          "model_version": "nba_regseason_v7:7.0.0",
+          "win_prob_home": 0.516542,
+          "win_prob_away": 0.483458,
+          "fair_spread_home": 0.48,
+          "sigma_margin": 13.079,
+          "sigma_ratio": 0.9674,
+          "injury_adj_pts": 1.74,
+          "rest_travel_adj_pts": 0.13,
+          "hca_pts": 2.37
+        },
+        "v7_market": {
+          "model_version": "nba_regseason_v7_market:7.0.0",
+          "win_prob_home": 0.410226,
+          "win_prob_away": 0.589774,
+          "fair_spread_home": -2.64,
+          "sigma_margin": 12.998,
+          "sigma_ratio": 0.9614,
+          "market_home_prob_used": 0.3515,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "v6": {
+          "model_version": "nba_regseason_v6:6.0.0",
+          "win_prob_home": 0.512437,
+          "win_prob_away": 0.487563,
+          "fair_spread_home": 0.36,
+          "sigma_margin": 13.521,
+          "injury_adj_pts": 1.74,
+          "rest_travel_adj_pts": 0.13,
+          "hca_pts": 2.37
+        },
+        "v6_market": {
+          "model_version": "nba_regseason_v6_market:6.0.0",
+          "win_prob_home": 0.405166,
+          "win_prob_away": 0.594834,
+          "fair_spread_home": -2.82,
+          "sigma_margin": 13.521,
+          "market_home_prob_used": 0.3515,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "sigma_margin": 13.073,
+        "decision_tier_track_a": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "NYK",
+          "pick_team_id": "nyk",
+          "pick_side": "home",
+          "confidence": 0.5165,
+          "win_prob_pick": 0.5165,
+          "conf_sigma": 0.517,
+          "sigma_i": 13.0792,
+          "sigma_ratio": 0.94905,
+          "expected_oot_acc_pct": 56.0,
+          "track": "fundamental",
+          "rules_revision": 2,
+          "tree_prob": 0.6,
+          "tree_p_correct": 0.6,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6804",
+            "conf_main<=0.5901",
+            "total_missing_par>9.6313"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees",
+            "darko_240_disagrees",
+            "ff_skill_disagrees",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "Low-\u03c3 boost",
+          "description": "PASS (Pure Fundamental)",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": false,
+            "ff_skill_agrees": false,
+            "model_market_agree": true,
+            "panel_unanimous": false,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": true
+          }
+        },
+        "decision_tier_track_b": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "SAS",
+          "pick_team_id": "sas",
+          "pick_side": "away",
+          "confidence": 0.5898,
+          "win_prob_pick": 0.5898,
+          "conf_sigma": 0.5918,
+          "sigma_i": 12.9977,
+          "sigma_ratio": 0.95566,
+          "expected_oot_acc_pct": 54.62,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "model_market_disagree",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [
+            "LEAN_66:model_market_disagree"
+          ],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Low-\u03c3 boost",
+          "description": "PASS (Market-Aware)",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": false,
+            "panel_unanimous": false,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": true
+          }
+        },
+        "decision_tier": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "SAS",
+          "pick_team_id": "sas",
+          "pick_side": "away",
+          "confidence": 0.5898,
+          "win_prob_pick": 0.5898,
+          "conf_sigma": 0.5918,
+          "sigma_i": 12.9977,
+          "sigma_ratio": 0.95566,
+          "expected_oot_acc_pct": 54.62,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "model_market_disagree",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [
+            "LEAN_66:model_market_disagree"
+          ],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Low-\u03c3 boost",
+          "description": "PASS (Market-Aware)",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": false,
+            "panel_unanimous": false,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": true
+          }
+        }
+      }
+    },
+    {
+      "event_id": "401909098",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T19:30Z",
+      "home_team": "bos",
+      "away_team": "mia",
+      "home_abbr": "BOS",
+      "away_abbr": "MIA",
+      "neutral_site": false,
+      "pretip_locked": true,
+      "state_at_freeze": "pre",
+      "late_freeze": false,
+      "first_frozen_at": "2026-12-25T07:02:38.817858Z",
+      "frozen_at": "2026-12-25T07:02:38.817858Z",
+      "updates_count": 1,
+      "home_rest_days": 1,
+      "away_rest_days": 1,
+      "home_b2b": false,
+      "away_b2b": false,
+      "is_national_tv": true,
+      "broadcasts": [
+        "ABC",
+        "ERADM",
+        "ESPN",
+        "ESPN Radio",
+        "13715732"
+      ],
+      "officials": [],
+      "confirmed_starters": {
+        "bos": [],
+        "mia": []
+      },
+      "effective_injuries": {
+        "bos": [
+          {
+            "player_id": "4702745",
+            "name": "Amari Williams",
+            "team_id": "bos",
+            "position": "F",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Williams (teeth) is out for Friday's game against the Heat, Bobby Krivitsky of Forbes.com reports."
+          }
+        ],
+        "mia": [],
+        "active_overrides": {
+          "bos": [],
+          "mia": []
+        },
+        "extra_out_overrides": {
+          "bos": [],
+          "mia": []
+        }
+      },
+      "draftkings": {
+        "available": true,
+        "provider": "Draft Kings",
+        "details": "BOS -6.5",
+        "open_spread_home": 5.5,
+        "close_spread_home": 6.5,
+        "open_spread_espn_home_line": -5.5,
+        "close_spread_espn_home_line": -6.5,
+        "open_over_under": 229.5,
+        "close_over_under": 226.5,
+        "open_home_moneyline": -198,
+        "open_away_moneyline": 164,
+        "close_home_moneyline": -229,
+        "close_away_moneyline": 190,
+        "open_implied_home_prob": 0.636904,
+        "open_implied_away_prob": 0.363096,
+        "close_implied_home_prob": 0.668714,
+        "close_implied_away_prob": 0.331286,
+        "vig_pct": 4.088
+      },
+      "kalshi": {
+        "available": true,
+        "event_ticker": "KXNBAGAME-26DEC25MIABOS",
+        "ticker": "KXNBAGAME-26DEC25MIABOS-BOS",
+        "opening_home_prob": 0.675,
+        "pretip_home_prob": 0.675,
+        "pretip_away_prob": 0.325,
+        "delta_pp": 0.0,
+        "severity": "none",
+        "has_alert": false,
+        "snapshots_count": 4,
+        "updated_at": "2026-12-25T07:02:38.721086Z"
+      },
+      "predictions": {
+        "v10": {
+          "model_version": "nba_regseason_v10:10.0.0",
+          "win_prob_home": 0.710166,
+          "win_prob_away": 0.289834,
+          "fair_spread_home": 6.47,
+          "sigma_margin": 13.866,
+          "sigma_ratio": 1.0256,
+          "injury_adj_pts": -1.02,
+          "rest_travel_adj_pts": 0.02,
+          "hca_pts": 2.28,
+          "combined_missing_par": 1.2
+        },
+        "v10_market": {
+          "model_version": "nba_regseason_v10_market:10.0.0",
+          "win_prob_home": 0.695468,
+          "win_prob_away": 0.304532,
+          "fair_spread_home": 6.12,
+          "sigma_margin": 13.866,
+          "sigma_ratio": 1.0256,
+          "market_home_prob_used": 0.675,
+          "market_prob_source": "kalshi_pretip",
+          "props_auto_applied": true
+        },
+        "totals": {
+          "predicted_total": 225.64,
+          "sigma_total": 18.31,
+          "market_ou": 226.5,
+          "open_ou": 229.5,
+          "market_hybrid_total": 225.73,
+          "over_prob": 0.4814,
+          "under_prob": 0.5186,
+          "edge_vs_market": -0.86,
+          "ou_pick": "PASS",
+          "ou_tier": "PASS",
+          "ref_crew_fta_resid": 0.0,
+          "model_version": "nba_totals_v1:1.0.0"
+        },
+        "first_half": {
+          "win_prob_home": 0.619822,
+          "win_prob_away": 0.380178,
+          "fair_margin_home": 3.08,
+          "sigma_margin": 10.94,
+          "tie_prob_est": 0.035,
+          "tier": "LEAN_66",
+          "pick_team": "BOS",
+          "model_version": "nba_first_half_v2:2.0.0"
+        },
+        "first_quarter": {
+          "win_prob_home": 0.576243,
+          "win_prob_away": 0.423757,
+          "fair_margin_home": 1.42,
+          "sigma_margin": 8.26,
+          "tie_prob_est": 0.0475,
+          "tier": "PASS",
+          "pick_team": "BOS",
+          "model_version": "nba_first_quarter_v1:1.0.0"
+        },
+        "props_oracle": {
+          "available": true,
+          "props_count": 50,
+          "props_par_adjustment_pts": 0.14,
+          "props_implied_total_signal": -2.5,
+          "soft_scratches": [
+            {
+              "team_id": "mia",
+              "player_id": "3059319",
+              "name": "Andrew Wiggins",
+              "injury_status": "Active",
+              "season_mpg": 22.2,
+              "par_pts": 1.4,
+              "team_posted_pts_props": 5,
+              "suggested_miss_prob": 0.45,
+              "incremental_miss_prob": 0.45,
+              "soft_scratch_par_delta": -0.63
+            }
+          ],
+          "minutes_restrictions": [
+            {
+              "team_id": "bos",
+              "player_id": "4593841",
+              "name": "Baylor Scheierman",
+              "injury_status": "Active",
+              "season_mpg": 21.1,
+              "implied_minutes": 15.91,
+              "minutes_ratio": 0.754,
+              "prop_pts": 5.5,
+              "prop_pra": null,
+              "par_pts": 1.89,
+              "effective_par_scale": 0.754,
+              "minutes_par_delta": -0.465
+            }
+          ],
+          "usage_bumps": [],
+          "auto_applied": true,
+          "applied_adjustments": [
+            {
+              "team_id": "mia",
+              "name": "Andrew Wiggins",
+              "kind": "SOFT_SCRATCH",
+              "miss_weight": 0.45,
+              "detail": "Missing DK pts prop (45% sit wt)"
+            },
+            {
+              "team_id": "bos",
+              "name": "Baylor Scheierman",
+              "kind": "MINUTES_CAP",
+              "miss_weight": 0.246,
+              "detail": "15.9m vs 21.1m"
+            }
+          ]
+        },
+        "v7": {
+          "model_version": "nba_regseason_v7:7.0.0",
+          "win_prob_home": 0.661038,
+          "win_prob_away": 0.338962,
+          "fair_spread_home": 4.86,
+          "sigma_margin": 13.86,
+          "sigma_ratio": 1.0251,
+          "injury_adj_pts": -1.02,
+          "rest_travel_adj_pts": 0.02,
+          "hca_pts": 2.37
+        },
+        "v7_market": {
+          "model_version": "nba_regseason_v7_market:7.0.0",
+          "win_prob_home": 0.669903,
+          "win_prob_away": 0.330097,
+          "fair_spread_home": 5.15,
+          "sigma_margin": 13.595,
+          "sigma_ratio": 1.0055,
+          "market_home_prob_used": 0.675,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "v6": {
+          "model_version": "nba_regseason_v6:6.0.0",
+          "win_prob_home": 0.662156,
+          "win_prob_away": 0.337844,
+          "fair_spread_home": 4.94,
+          "sigma_margin": 13.521,
+          "injury_adj_pts": -1.02,
+          "rest_travel_adj_pts": 0.02,
+          "hca_pts": 2.37
+        },
+        "v6_market": {
+          "model_version": "nba_regseason_v6_market:6.0.0",
+          "win_prob_home": 0.670597,
+          "win_prob_away": 0.329403,
+          "fair_spread_home": 5.21,
+          "sigma_margin": 13.521,
+          "market_home_prob_used": 0.675,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "sigma_margin": 13.866,
+        "decision_tier_track_a": {
+          "tier": "STRONG_74",
+          "label": "STRONG 74%+",
+          "pick_team": "BOS",
+          "pick_team_id": "bos",
+          "pick_side": "home",
+          "confidence": 0.661,
+          "win_prob_pick": 0.661,
+          "conf_sigma": 0.6606,
+          "sigma_i": 13.8597,
+          "sigma_ratio": 1.00568,
+          "expected_oot_acc_pct": 76.69,
+          "track": "fundamental",
+          "rules_revision": 2,
+          "tree_prob": 0.5794,
+          "tree_p_correct": 0.5794,
+          "tree_leaf_id": 6,
+          "tree_path": [
+            "conf_sigma<=0.6804",
+            "conf_main>0.5901",
+            "total_missing_par<=6.3768"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees \u00b7 Panel \u03c3=2.7pp",
+          "description": "Pure-fundamental >= 74% strong tier",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier_track_b": {
+          "tier": "STRONG_74",
+          "label": "STRONG 74%+",
+          "pick_team": "BOS",
+          "pick_team_id": "bos",
+          "pick_side": "home",
+          "confidence": 0.6715,
+          "win_prob_pick": 0.6715,
+          "conf_sigma": 0.6716,
+          "sigma_i": 13.595,
+          "sigma_ratio": 0.99957,
+          "expected_oot_acc_pct": 76.12,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.6182,
+          "tree_p_correct": 0.6182,
+          "tree_leaf_id": 6,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma>0.6179",
+            "total_missing_par<=6.8984"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees \u00b7 v7 + Market agree \u00b7 Panel \u03c3=2.6pp",
+          "description": "Market-aware >= 74% strong tier",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier": {
+          "tier": "STRONG_74",
+          "label": "STRONG 74%+",
+          "pick_team": "BOS",
+          "pick_team_id": "bos",
+          "pick_side": "home",
+          "confidence": 0.6715,
+          "win_prob_pick": 0.6715,
+          "conf_sigma": 0.6716,
+          "sigma_i": 13.595,
+          "sigma_ratio": 0.99957,
+          "expected_oot_acc_pct": 76.12,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.6182,
+          "tree_p_correct": 0.6182,
+          "tree_leaf_id": 6,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma>0.6179",
+            "total_missing_par<=6.8984"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees \u00b7 v7 + Market agree \u00b7 Panel \u03c3=2.6pp",
+          "description": "Market-aware >= 74% strong tier",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        }
+      }
+    },
+    {
+      "event_id": "401909099",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-25T22:00Z",
+      "home_team": "lal",
+      "away_team": "phi",
+      "home_abbr": "LAL",
+      "away_abbr": "PHI",
+      "neutral_site": false,
+      "pretip_locked": true,
+      "state_at_freeze": "pre",
+      "late_freeze": false,
+      "first_frozen_at": "2026-12-25T07:02:38.817858Z",
+      "frozen_at": "2026-12-25T07:02:38.817858Z",
+      "updates_count": 1,
+      "home_rest_days": 1,
+      "away_rest_days": 1,
+      "home_b2b": false,
+      "away_b2b": false,
+      "is_national_tv": true,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "officials": [],
+      "confirmed_starters": {
+        "lal": [],
+        "phi": []
+      },
+      "effective_injuries": {
+        "lal": [
+          {
+            "player_id": "3945274",
+            "name": "Luka Doncic",
+            "team_id": "lal",
+            "position": "G",
+            "mpg": 35.5,
+            "gp": 25,
+            "bpm_pit": 4.51,
+            "par_pts": 6.32,
+            "injury_status": "Out",
+            "injury_note": "Doncic (quadriceps) has been ruled out for Friday's game against the 76ers."
+          }
+        ],
+        "phi": [
+          {
+            "player_id": "1966",
+            "name": "LeBron James",
+            "team_id": "phi",
+            "position": "F",
+            "mpg": 33.1,
+            "gp": 23,
+            "bpm_pit": 1.47,
+            "par_pts": 3.76,
+            "injury_status": "Probable",
+            "injury_note": "James (back) is probable for Friday's game against the Lakers."
+          },
+          {
+            "player_id": "3059318",
+            "name": "Joel Embiid",
+            "team_id": "phi",
+            "position": "C",
+            "mpg": 31.7,
+            "gp": 21,
+            "bpm_pit": 1.24,
+            "par_pts": 3.45,
+            "injury_status": "Out",
+            "injury_note": "Embiid will be re-evaluated in one week due to a left ankle sprain/bone bruise, Kris Rhim of ESPN reports."
+          },
+          {
+            "player_id": "4871141",
+            "name": "Ariel Hukporti",
+            "team_id": "phi",
+            "position": "C",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Hukporti has sustained a season-ending ruptured right Achilles tendon, per Shams Charania of ESPN."
+          },
+          {
+            "player_id": "5105637",
+            "name": "Adem Bona",
+            "team_id": "phi",
+            "position": "C",
+            "mpg": 14.7,
+            "gp": 22,
+            "bpm_pit": -2.04,
+            "par_pts": 0.6,
+            "injury_status": "Probable",
+            "injury_note": "Bona (hamstring) is probable for Friday's game against the Lakers."
+          }
+        ],
+        "active_overrides": {
+          "lal": [],
+          "phi": []
+        },
+        "extra_out_overrides": {
+          "lal": [],
+          "phi": []
+        }
+      },
+      "draftkings": {
+        "available": true,
+        "provider": "Draft Kings",
+        "details": "PHI -1.5",
+        "open_spread_home": 1.5,
+        "close_spread_home": -1.5,
+        "open_spread_espn_home_line": -1.5,
+        "close_spread_espn_home_line": 1.5,
+        "open_over_under": 234.5,
+        "close_over_under": 219.5,
+        "open_home_moneyline": -120,
+        "open_away_moneyline": 100,
+        "close_home_moneyline": -104,
+        "close_away_moneyline": -114,
+        "open_implied_home_prob": 0.521739,
+        "open_implied_away_prob": 0.478261,
+        "close_implied_home_prob": 0.489014,
+        "close_implied_away_prob": 0.510986,
+        "vig_pct": 4.251
+      },
+      "kalshi": {
+        "available": true,
+        "event_ticker": "KXNBAGAME-26DEC25PHILAL",
+        "ticker": "KXNBAGAME-26DEC25PHILAL-LAL",
+        "opening_home_prob": 0.4798,
+        "pretip_home_prob": 0.4901,
+        "pretip_away_prob": 0.5099,
+        "delta_pp": 1.03,
+        "severity": "none",
+        "has_alert": false,
+        "snapshots_count": 4,
+        "updated_at": "2026-12-25T07:02:38.721086Z"
+      },
+      "predictions": {
+        "v10": {
+          "model_version": "nba_regseason_v10:10.0.0",
+          "win_prob_home": 0.625877,
+          "win_prob_away": 0.374123,
+          "fair_spread_home": 3.72,
+          "sigma_margin": 13.391,
+          "sigma_ratio": 0.9904,
+          "injury_adj_pts": -1.05,
+          "rest_travel_adj_pts": 0.82,
+          "hca_pts": 2.28,
+          "combined_missing_par": 10.97
+        },
+        "v10_market": {
+          "model_version": "nba_regseason_v10_market:10.0.0",
+          "win_prob_home": 0.566215,
+          "win_prob_away": 0.433785,
+          "fair_spread_home": 1.91,
+          "sigma_margin": 13.391,
+          "sigma_ratio": 0.9904,
+          "market_home_prob_used": 0.4901,
+          "market_prob_source": "kalshi_pretip",
+          "props_auto_applied": true
+        },
+        "totals": {
+          "predicted_total": 222.4,
+          "sigma_total": 18.31,
+          "market_ou": 219.5,
+          "open_ou": 234.5,
+          "market_hybrid_total": 218.19,
+          "over_prob": 0.563,
+          "under_prob": 0.437,
+          "edge_vs_market": 2.9,
+          "ou_pick": "OVER",
+          "ou_tier": "LEAN_OVER",
+          "ref_crew_fta_resid": 0.0,
+          "model_version": "nba_totals_v1:1.0.0"
+        },
+        "first_half": {
+          "win_prob_home": 0.574155,
+          "win_prob_away": 0.425845,
+          "fair_margin_home": 1.89,
+          "sigma_margin": 10.94,
+          "tie_prob_est": 0.0359,
+          "tier": "PASS",
+          "pick_team": "LAL",
+          "model_version": "nba_first_half_v2:2.0.0"
+        },
+        "first_quarter": {
+          "win_prob_home": 0.552709,
+          "win_prob_away": 0.447291,
+          "fair_margin_home": 0.98,
+          "sigma_margin": 8.26,
+          "tie_prob_est": 0.0479,
+          "tier": "PASS",
+          "pick_team": "LAL",
+          "model_version": "nba_first_quarter_v1:1.0.0"
+        },
+        "props_oracle": {
+          "available": true,
+          "props_count": 54,
+          "props_par_adjustment_pts": 1.138,
+          "props_implied_total_signal": 10.32,
+          "soft_scratches": [],
+          "minutes_restrictions": [
+            {
+              "team_id": "phi",
+              "player_id": "3912848",
+              "name": "Dean Wade",
+              "injury_status": "Active",
+              "season_mpg": 25.7,
+              "implied_minutes": 15.67,
+              "minutes_ratio": 0.6097,
+              "prop_pts": 3.5,
+              "prop_pra": null,
+              "par_pts": 2.25,
+              "effective_par_scale": 0.6097,
+              "minutes_par_delta": -0.878
+            },
+            {
+              "team_id": "phi",
+              "player_id": "4351851",
+              "name": "Anfernee Simons",
+              "injury_status": "Active",
+              "season_mpg": 21.3,
+              "implied_minutes": 13.8,
+              "minutes_ratio": 0.6479,
+              "prop_pts": 6.5,
+              "prop_pra": null,
+              "par_pts": 1.31,
+              "effective_par_scale": 0.6479,
+              "minutes_par_delta": -0.461
+            }
+          ],
+          "usage_bumps": [
+            {
+              "team_id": "phi",
+              "player_id": "5105637",
+              "name": "Adem Bona",
+              "injury_status": "Probable",
+              "season_mpg": 14.7,
+              "implied_minutes": 21.14,
+              "minutes_ratio": 1.4381,
+              "prop_pts": 5.5,
+              "prop_pra": null,
+              "par_pts": 0.6
+            },
+            {
+              "team_id": "lal",
+              "player_id": "4397014",
+              "name": "Quentin Grimes",
+              "injury_status": "Active",
+              "season_mpg": 29.0,
+              "implied_minutes": 39.41,
+              "minutes_ratio": 1.359,
+              "prop_pts": 17.5,
+              "prop_pra": 25.5,
+              "par_pts": 2.36
+            },
+            {
+              "team_id": "lal",
+              "player_id": "4277811",
+              "name": "Collin Sexton",
+              "injury_status": "Active",
+              "season_mpg": 16.8,
+              "implied_minutes": 22.5,
+              "minutes_ratio": 1.3393,
+              "prop_pts": 13.5,
+              "prop_pra": 19.5,
+              "par_pts": 0.84
+            }
+          ],
+          "auto_applied": true,
+          "applied_adjustments": [
+            {
+              "team_id": "phi",
+              "name": "Dean Wade",
+              "kind": "MINUTES_CAP",
+              "miss_weight": 0.39,
+              "detail": "15.7m vs 25.7m"
+            },
+            {
+              "team_id": "phi",
+              "name": "Anfernee Simons",
+              "kind": "MINUTES_CAP",
+              "miss_weight": 0.352,
+              "detail": "13.8m vs 21.3m"
+            }
+          ]
+        },
+        "v7": {
+          "model_version": "nba_regseason_v7:7.0.0",
+          "win_prob_home": 0.590451,
+          "win_prob_away": 0.409549,
+          "fair_spread_home": 2.66,
+          "sigma_margin": 13.392,
+          "sigma_ratio": 0.9905,
+          "injury_adj_pts": -1.05,
+          "rest_travel_adj_pts": 0.82,
+          "hca_pts": 2.37
+        },
+        "v7_market": {
+          "model_version": "nba_regseason_v7_market:7.0.0",
+          "win_prob_home": 0.527324,
+          "win_prob_away": 0.472676,
+          "fair_spread_home": 0.8,
+          "sigma_margin": 13.236,
+          "sigma_ratio": 0.979,
+          "market_home_prob_used": 0.4901,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "v6": {
+          "model_version": "nba_regseason_v6:6.0.0",
+          "win_prob_home": 0.597237,
+          "win_prob_away": 0.402763,
+          "fair_spread_home": 2.89,
+          "sigma_margin": 13.521,
+          "injury_adj_pts": -1.05,
+          "rest_travel_adj_pts": 0.82,
+          "hca_pts": 2.37
+        },
+        "v6_market": {
+          "model_version": "nba_regseason_v6_market:6.0.0",
+          "win_prob_home": 0.527467,
+          "win_prob_away": 0.472533,
+          "fair_spread_home": 0.81,
+          "sigma_margin": 13.521,
+          "market_home_prob_used": 0.4901,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "sigma_margin": 13.391,
+        "decision_tier_track_a": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "LAL",
+          "pick_team_id": "lal",
+          "pick_side": "home",
+          "confidence": 0.5905,
+          "win_prob_pick": 0.5905,
+          "conf_sigma": 0.5917,
+          "sigma_i": 13.3917,
+          "sigma_ratio": 0.97172,
+          "expected_oot_acc_pct": 71.64,
+          "track": "fundamental",
+          "rules_revision": 2,
+          "tree_prob": 0.674,
+          "tree_p_correct": 0.674,
+          "tree_leaf_id": 7,
+          "tree_path": [
+            "conf_sigma<=0.6804",
+            "conf_main>0.5901",
+            "total_missing_par>6.3768"
+          ],
+          "trap_flags": [],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Panel \u03c3=3.0pp",
+          "description": "Pure-fundamental >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier_track_b": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "LAL",
+          "pick_team_id": "lal",
+          "pick_side": "home",
+          "confidence": 0.543,
+          "win_prob_pick": 0.543,
+          "conf_sigma": 0.5436,
+          "sigma_i": 13.2363,
+          "sigma_ratio": 0.9732,
+          "expected_oot_acc_pct": 54.62,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "model_market_disagree"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Panel \u03c3=2.2pp",
+          "description": "PASS (Market-Aware)",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": false,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "LAL",
+          "pick_team_id": "lal",
+          "pick_side": "home",
+          "confidence": 0.543,
+          "win_prob_pick": 0.543,
+          "conf_sigma": 0.5436,
+          "sigma_i": 13.2363,
+          "sigma_ratio": 0.9732,
+          "expected_oot_acc_pct": 54.62,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "model_market_disagree"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Panel \u03c3=2.2pp",
+          "description": "PASS (Market-Aware)",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": false,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        }
+      }
+    },
+    {
+      "event_id": "401909100",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-26T01:00Z",
+      "home_team": "min",
+      "away_team": "okc",
+      "home_abbr": "MIN",
+      "away_abbr": "OKC",
+      "neutral_site": false,
+      "pretip_locked": true,
+      "state_at_freeze": "pre",
+      "late_freeze": false,
+      "first_frozen_at": "2026-12-25T07:02:38.817858Z",
+      "frozen_at": "2026-12-25T07:02:38.817858Z",
+      "updates_count": 1,
+      "home_rest_days": 1,
+      "away_rest_days": 1,
+      "home_b2b": false,
+      "away_b2b": false,
+      "is_national_tv": true,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "officials": [],
+      "confirmed_starters": {
+        "min": [],
+        "okc": []
+      },
+      "effective_injuries": {
+        "min": [
+          {
+            "player_id": "4594268",
+            "name": "Anthony Edwards",
+            "team_id": "min",
+            "position": "G",
+            "mpg": 33.7,
+            "gp": 4,
+            "bpm_pit": 1.27,
+            "par_pts": 3.78,
+            "injury_status": "Out",
+            "injury_note": "Edwards (knee) is aiming for a mid-to-late January return, Shams Charania of ESPN reports."
+          },
+          {
+            "player_id": "4433247",
+            "name": "Jonathan Kuminga",
+            "team_id": "min",
+            "position": "F",
+            "mpg": 32.5,
+            "gp": 30,
+            "bpm_pit": -0.09,
+            "par_pts": 2.7,
+            "injury_status": "Questionable",
+            "injury_note": "Kuminga (right foot / heel injury management) is questionable for Friday's game against the Thunder."
+          },
+          {
+            "player_id": "4592492",
+            "name": "Bones Hyland",
+            "team_id": "min",
+            "position": "G",
+            "mpg": 19.5,
+            "gp": 29,
+            "bpm_pit": 0.61,
+            "par_pts": 1.91,
+            "injury_status": "Out",
+            "injury_note": "Hyland (right ankle sprain) is out for Friday's game against the Thunder."
+          },
+          {
+            "player_id": "5279133",
+            "name": "Joan Beringer",
+            "team_id": "min",
+            "position": "F",
+            "mpg": 17.7,
+            "gp": 25,
+            "bpm_pit": -0.09,
+            "par_pts": 1.47,
+            "injury_status": "Out",
+            "injury_note": "Beringer (knee) has been ruled out for Friday's game against Oklahoma City."
+          },
+          {
+            "player_id": "4432847",
+            "name": "Terrence Shannon Jr.",
+            "team_id": "min",
+            "position": "G",
+            "mpg": 23.1,
+            "gp": 23,
+            "bpm_pit": -1.28,
+            "par_pts": 1.34,
+            "injury_status": "Out",
+            "injury_note": "Shannon (wrist) has been ruled out for Friday's game against Oklahoma City."
+          },
+          {
+            "player_id": "3934673",
+            "name": "Donte DiVincenzo",
+            "team_id": "min",
+            "position": "G",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "DiVincenzo (Achilles) is listed as questionable for Friday's game against Oklahoma City."
+          }
+        ],
+        "okc": [
+          {
+            "player_id": "4433255",
+            "name": "Chet Holmgren",
+            "team_id": "okc",
+            "position": "C",
+            "mpg": 29.9,
+            "gp": 3,
+            "bpm_pit": 2.96,
+            "par_pts": 4.34,
+            "injury_status": "Out",
+            "injury_note": "Holmgren underwent a biological treatment Friday to address a small patellar tendon tear and will miss at least 8-10 weeks, Nick Crain of Slam reports."
+          },
+          {
+            "player_id": "4900671",
+            "name": "Ajay Mitchell",
+            "team_id": "okc",
+            "position": "G",
+            "mpg": 28.9,
+            "gp": 25,
+            "bpm_pit": 2.0,
+            "par_pts": 3.61,
+            "injury_status": "Out",
+            "injury_note": "The Thunder announced that Mitchell suffered a torn ACL and MCL in his left knee and will miss the remainder of the season, Shams Charania of ESPN reports."
+          },
+          {
+            "player_id": "4593803",
+            "name": "Jalen Williams",
+            "team_id": "okc",
+            "position": "G",
+            "mpg": 31.1,
+            "gp": 3,
+            "bpm_pit": 0.57,
+            "par_pts": 2.96,
+            "injury_status": "Out",
+            "injury_note": "Williams (ankle) has been ruled out for Monday's game against the Pacers, according to the NBA's official injury report."
+          },
+          {
+            "player_id": "4683692",
+            "name": "Cason Wallace",
+            "team_id": "okc",
+            "position": "G",
+            "mpg": 17.8,
+            "gp": 3,
+            "bpm_pit": 1.09,
+            "par_pts": 1.89,
+            "injury_status": "Out",
+            "injury_note": "Wallace underwent surgery Friday to repair a torn labrum in his left shoulder and will be re-evaluated before the end of the regular season, Clemente Almanza of USA Today reports."
+          },
+          {
+            "player_id": "4432823",
+            "name": "Jaylin Williams",
+            "team_id": "okc",
+            "position": "F",
+            "mpg": 17.3,
+            "gp": 12,
+            "bpm_pit": -0.09,
+            "par_pts": 1.41,
+            "injury_status": "Out",
+            "injury_note": "Williams (illness) is out for Friday's game against the Timberwolves, per Clemente Almanza of USA Today."
+          },
+          {
+            "player_id": "5061603",
+            "name": "Thomas Sorber",
+            "team_id": "okc",
+            "position": "C",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Sorber underwent an arthroscopic knee procedure Tuesday to address inflammation at the patellofemoral joint in his right knee, and he's expected to return to on-court activities in 6-8 weeks, Steve McGehee of News 9 Oklahoma City reports."
+          }
+        ],
+        "active_overrides": {
+          "min": [],
+          "okc": []
+        },
+        "extra_out_overrides": {
+          "min": [],
+          "okc": []
+        }
+      },
+      "draftkings": {
+        "available": true,
+        "provider": "Draft Kings",
+        "details": "MIN -5.5",
+        "open_spread_home": -3.5,
+        "close_spread_home": 5.5,
+        "open_spread_espn_home_line": 3.5,
+        "close_spread_espn_home_line": -5.5,
+        "open_over_under": 231.5,
+        "close_over_under": 223.5,
+        "open_home_moneyline": 142,
+        "open_away_moneyline": -170,
+        "close_home_moneyline": -213,
+        "close_away_moneyline": 177,
+        "open_implied_home_prob": 0.396243,
+        "open_implied_away_prob": 0.603757,
+        "close_implied_home_prob": 0.653381,
+        "close_implied_away_prob": 0.346619,
+        "vig_pct": 4.152
+      },
+      "kalshi": {
+        "available": true,
+        "event_ticker": "KXNBAGAME-26DEC25OKCMIN",
+        "ticker": "KXNBAGAME-26DEC25OKCMIN-MIN",
+        "opening_home_prob": 0.6386,
+        "pretip_home_prob": 0.645,
+        "pretip_away_prob": 0.355,
+        "delta_pp": 0.64,
+        "severity": "none",
+        "has_alert": false,
+        "snapshots_count": 4,
+        "updated_at": "2026-12-25T07:02:38.721086Z"
+      },
+      "predictions": {
+        "v10": {
+          "model_version": "nba_regseason_v10:10.0.0",
+          "win_prob_home": 0.583447,
+          "win_prob_away": 0.416553,
+          "fair_spread_home": 2.43,
+          "sigma_margin": 13.518,
+          "sigma_ratio": 0.9998,
+          "injury_adj_pts": 4.05,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.28,
+          "combined_missing_par": 25.11
+        },
+        "v10_market": {
+          "model_version": "nba_regseason_v10_market:10.0.0",
+          "win_prob_home": 0.618614,
+          "win_prob_away": 0.381386,
+          "fair_spread_home": 3.65,
+          "sigma_margin": 13.518,
+          "sigma_ratio": 0.9998,
+          "market_home_prob_used": 0.645,
+          "market_prob_source": "kalshi_pretip",
+          "props_auto_applied": false
+        },
+        "totals": {
+          "predicted_total": 220.18,
+          "sigma_total": 18.31,
+          "market_ou": 223.5,
+          "open_ou": 231.5,
+          "market_hybrid_total": 221.21,
+          "over_prob": 0.4282,
+          "under_prob": 0.5718,
+          "edge_vs_market": -3.32,
+          "ou_pick": "UNDER",
+          "ou_tier": "LEAN_UNDER",
+          "ref_crew_fta_resid": 0.0,
+          "model_version": "nba_totals_v1:1.0.0"
+        },
+        "first_half": {
+          "win_prob_home": 0.553311,
+          "win_prob_away": 0.446689,
+          "fair_margin_home": 1.35,
+          "sigma_margin": 10.94,
+          "tie_prob_est": 0.0362,
+          "tier": "PASS",
+          "pick_team": "MIN",
+          "model_version": "nba_first_half_v2:2.0.0"
+        },
+        "first_quarter": {
+          "win_prob_home": 0.526713,
+          "win_prob_away": 0.473287,
+          "fair_margin_home": 0.49,
+          "sigma_margin": 8.26,
+          "tie_prob_est": 0.0482,
+          "tier": "PASS",
+          "pick_team": "MIN",
+          "model_version": "nba_first_quarter_v1:1.0.0"
+        },
+        "props_oracle": {
+          "available": true,
+          "props_count": 57,
+          "props_par_adjustment_pts": 0.0,
+          "props_implied_total_signal": 6.87,
+          "soft_scratches": [],
+          "minutes_restrictions": [],
+          "usage_bumps": [],
+          "auto_applied": false,
+          "applied_adjustments": []
+        },
+        "v7": {
+          "model_version": "nba_regseason_v7:7.0.0",
+          "win_prob_home": 0.510986,
+          "win_prob_away": 0.489014,
+          "fair_spread_home": 0.32,
+          "sigma_margin": 13.518,
+          "sigma_ratio": 0.9999,
+          "injury_adj_pts": 4.05,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.37
+        },
+        "v7_market": {
+          "model_version": "nba_regseason_v7_market:7.0.0",
+          "win_prob_home": 0.597203,
+          "win_prob_away": 0.402797,
+          "fair_spread_home": 2.87,
+          "sigma_margin": 13.346,
+          "sigma_ratio": 0.9871,
+          "market_home_prob_used": 0.645,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "v6": {
+          "model_version": "nba_regseason_v6:6.0.0",
+          "win_prob_home": 0.525639,
+          "win_prob_away": 0.474361,
+          "fair_spread_home": 0.75,
+          "sigma_margin": 13.521,
+          "injury_adj_pts": 4.05,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.37
+        },
+        "v6_market": {
+          "model_version": "nba_regseason_v6_market:6.0.0",
+          "win_prob_home": 0.605046,
+          "win_prob_away": 0.394954,
+          "fair_spread_home": 3.13,
+          "sigma_margin": 13.521,
+          "market_home_prob_used": 0.645,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "sigma_margin": 13.518,
+        "decision_tier_track_a": {
+          "tier": "PASS",
+          "label": "PASS",
+          "pick_team": "MIN",
+          "pick_team_id": "min",
+          "pick_side": "home",
+          "confidence": 0.511,
+          "win_prob_pick": 0.511,
+          "conf_sigma": 0.5111,
+          "sigma_i": 13.5181,
+          "sigma_ratio": 0.9809,
+          "expected_oot_acc_pct": 56.0,
+          "track": "fundamental",
+          "rules_revision": 2,
+          "tree_prob": 0.6,
+          "tree_p_correct": 0.6,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6804",
+            "conf_main<=0.5901",
+            "total_missing_par>9.6313"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees",
+            "injury_chaos_trap",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees",
+          "description": "PASS (Pure Fundamental)",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": true,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier_track_b": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "MIN",
+          "pick_team_id": "min",
+          "pick_side": "home",
+          "confidence": 0.5972,
+          "win_prob_pick": 0.5972,
+          "conf_sigma": 0.5981,
+          "sigma_i": 13.3462,
+          "sigma_ratio": 0.98128,
+          "expected_oot_acc_pct": 72.11,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees",
+            "injury_chaos_trap",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees \u00b7 v7 + Market agree",
+          "description": "Market-aware >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": true,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "MIN",
+          "pick_team_id": "min",
+          "pick_side": "home",
+          "confidence": 0.5972,
+          "win_prob_pick": 0.5972,
+          "conf_sigma": 0.5981,
+          "sigma_i": 13.3462,
+          "sigma_ratio": 0.98128,
+          "expected_oot_acc_pct": 72.11,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.5837,
+          "tree_p_correct": 0.5837,
+          "tree_leaf_id": 4,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma<=0.6179",
+            "conf_sigma>0.5350"
+          ],
+          "trap_flags": [
+            "stint_rapm_disagrees",
+            "injury_chaos_trap",
+            "panel_disagreement_trap"
+          ],
+          "downgrade_reasons": [],
+          "agreement": "DARKO 240m agrees \u00b7 FF Skill-MOV agrees \u00b7 v7 + Market agree",
+          "description": "Market-aware >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": false,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": true,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": true,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        }
+      }
+    },
+    {
+      "event_id": "401909101",
+      "game_date": "2026-12-25",
+      "start_time": "2026-12-26T03:30Z",
+      "home_team": "gsw",
+      "away_team": "den",
+      "home_abbr": "GSW",
+      "away_abbr": "DEN",
+      "neutral_site": false,
+      "pretip_locked": true,
+      "state_at_freeze": "pre",
+      "late_freeze": false,
+      "first_frozen_at": "2026-12-25T07:02:38.817858Z",
+      "frozen_at": "2026-12-25T07:02:38.817858Z",
+      "updates_count": 1,
+      "home_rest_days": 1,
+      "away_rest_days": 1,
+      "home_b2b": false,
+      "away_b2b": false,
+      "is_national_tv": true,
+      "broadcasts": [
+        "ABC",
+        "ESPN"
+      ],
+      "officials": [],
+      "confirmed_starters": {
+        "gsw": [],
+        "den": []
+      },
+      "effective_injuries": {
+        "gsw": [
+          {
+            "player_id": "3975",
+            "name": "Stephen Curry",
+            "team_id": "gsw",
+            "position": "G",
+            "mpg": 28.7,
+            "gp": 17,
+            "bpm_pit": 4.39,
+            "par_pts": 5.06,
+            "injury_status": "Questionable",
+            "injury_note": "Curry (elbow) is questionable for Friday's game against Denver."
+          },
+          {
+            "player_id": "4066436",
+            "name": "De'Anthony Melton",
+            "team_id": "gsw",
+            "position": "G",
+            "mpg": 23.6,
+            "gp": 24,
+            "bpm_pit": -0.63,
+            "par_pts": 1.67,
+            "injury_status": "Out",
+            "injury_note": "Melton (knee) has been ruled out for Friday's game against Denver."
+          },
+          {
+            "player_id": "6589",
+            "name": "Draymond Green",
+            "team_id": "gsw",
+            "position": "F",
+            "mpg": 24.1,
+            "gp": 22,
+            "bpm_pit": -1.45,
+            "par_pts": 1.29,
+            "injury_status": "Out",
+            "injury_note": "Green (abdomen) is probable for Friday's game against the Nuggets."
+          },
+          {
+            "player_id": "4432171",
+            "name": "Moses Moody",
+            "team_id": "gsw",
+            "position": "G",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Moody (knee) participated in parts of Wednesday's practice and will continue to increase his on-court workload during practice in the coming weeks."
+          },
+          {
+            "player_id": "6430",
+            "name": "Jimmy Butler III",
+            "team_id": "gsw",
+            "position": "F",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Butler (knee) has been gradually increasing the intensity of his on-court workouts and could be cleared for certain periods of team practice within the next few weeks."
+          },
+          {
+            "player_id": "3102531",
+            "name": "Kristaps Porzingis",
+            "team_id": "gsw",
+            "position": "C",
+            "mpg": 18.0,
+            "gp": 0,
+            "bpm_pit": 0.0,
+            "par_pts": 1.2,
+            "injury_status": "Out",
+            "injury_note": "Porzingis announced on his social media that he's stepping away from basketball."
+          }
+        ],
+        "den": [
+          {
+            "player_id": "3978",
+            "name": "DeMar DeRozan",
+            "team_id": "den",
+            "position": "G",
+            "mpg": 19.7,
+            "gp": 26,
+            "bpm_pit": -1.9,
+            "par_pts": 0.88,
+            "injury_status": "Out",
+            "injury_note": "DeRozan will be away from the Nuggets while both sides work through a potential separation, Shams Charania of ESPN reports."
+          },
+          {
+            "player_id": "4698719",
+            "name": "Trevon Brazile",
+            "team_id": "den",
+            "position": "F",
+            "mpg": 18.5,
+            "gp": 25,
+            "bpm_pit": -2.0,
+            "par_pts": 0.78,
+            "injury_status": "Out",
+            "injury_note": "Brazile (thumb) has been ruled out for Friday's game against Golden State."
+          },
+          {
+            "player_id": "4592427",
+            "name": "Spencer Jones",
+            "team_id": "den",
+            "position": "F",
+            "mpg": 16.5,
+            "gp": 13,
+            "bpm_pit": -2.43,
+            "par_pts": 0.55,
+            "injury_status": "Out",
+            "injury_note": "Jones (thumb) has been ruled out for Friday's game against Golden State."
+          }
+        ],
+        "active_overrides": {
+          "gsw": [],
+          "den": []
+        },
+        "extra_out_overrides": {
+          "gsw": [],
+          "den": []
+        }
+      },
+      "draftkings": {
+        "available": true,
+        "provider": "Draft Kings",
+        "details": "DEN -4.5",
+        "open_spread_home": -2.5,
+        "close_spread_home": -4.5,
+        "open_spread_espn_home_line": 2.5,
+        "close_spread_espn_home_line": 4.5,
+        "open_over_under": 233.5,
+        "close_over_under": 233.5,
+        "open_home_moneyline": 114,
+        "open_away_moneyline": -135,
+        "close_home_moneyline": 160,
+        "close_away_moneyline": -191,
+        "open_implied_home_prob": 0.448559,
+        "open_implied_away_prob": 0.551441,
+        "close_implied_home_prob": 0.369477,
+        "close_implied_away_prob": 0.630523,
+        "vig_pct": 4.097
+      },
+      "kalshi": {
+        "available": true,
+        "event_ticker": "KXNBAGAME-26DEC25DENGSW",
+        "ticker": "KXNBAGAME-26DEC25DENGSW-GSW",
+        "opening_home_prob": 0.3582,
+        "pretip_home_prob": 0.3713,
+        "pretip_away_prob": 0.6287,
+        "delta_pp": 1.31,
+        "severity": "none",
+        "has_alert": false,
+        "snapshots_count": 4,
+        "updated_at": "2026-12-25T07:02:38.721086Z"
+      },
+      "predictions": {
+        "v10": {
+          "model_version": "nba_regseason_v10:10.0.0",
+          "win_prob_home": 0.364248,
+          "win_prob_away": 0.635752,
+          "fair_spread_home": -4.02,
+          "sigma_margin": 13.947,
+          "sigma_ratio": 1.0316,
+          "injury_adj_pts": -5.2,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.28,
+          "combined_missing_par": 8.77
+        },
+        "v10_market": {
+          "model_version": "nba_regseason_v10_market:10.0.0",
+          "win_prob_home": 0.36771,
+          "win_prob_away": 0.63229,
+          "fair_spread_home": -4.03,
+          "sigma_margin": 13.947,
+          "sigma_ratio": 1.0316,
+          "market_home_prob_used": 0.3713,
+          "market_prob_source": "kalshi_pretip",
+          "props_auto_applied": false
+        },
+        "totals": {
+          "predicted_total": 230.5,
+          "sigma_total": 18.31,
+          "market_ou": 233.5,
+          "open_ou": 233.5,
+          "market_hybrid_total": 232.84,
+          "over_prob": 0.4349,
+          "under_prob": 0.5651,
+          "edge_vs_market": -3.0,
+          "ou_pick": "UNDER",
+          "ou_tier": "LEAN_UNDER",
+          "ref_crew_fta_resid": 0.0,
+          "model_version": "nba_totals_v1:1.0.0"
+        },
+        "first_half": {
+          "win_prob_home": 0.388416,
+          "win_prob_away": 0.611584,
+          "fair_margin_home": -2.87,
+          "sigma_margin": 10.94,
+          "tie_prob_est": 0.0352,
+          "tier": "LEAN_66",
+          "pick_team": "DEN",
+          "model_version": "nba_first_half_v2:2.0.0"
+        },
+        "first_quarter": {
+          "win_prob_home": 0.395042,
+          "win_prob_away": 0.604958,
+          "fair_margin_home": -1.96,
+          "sigma_margin": 8.26,
+          "tie_prob_est": 0.0469,
+          "tier": "LEAN_66",
+          "pick_team": "DEN",
+          "model_version": "nba_first_quarter_v1:1.0.0"
+        },
+        "props_oracle": {
+          "available": true,
+          "props_count": 52,
+          "props_par_adjustment_pts": 0.0,
+          "props_implied_total_signal": -4.59,
+          "soft_scratches": [],
+          "minutes_restrictions": [],
+          "usage_bumps": [],
+          "auto_applied": false,
+          "applied_adjustments": []
+        },
+        "v7": {
+          "model_version": "nba_regseason_v7:7.0.0",
+          "win_prob_home": 0.344218,
+          "win_prob_away": 0.655782,
+          "fair_spread_home": -4.69,
+          "sigma_margin": 13.939,
+          "sigma_ratio": 1.031,
+          "injury_adj_pts": -5.2,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.37
+        },
+        "v7_market": {
+          "model_version": "nba_regseason_v7_market:7.0.0",
+          "win_prob_home": 0.361242,
+          "win_prob_away": 0.638758,
+          "fair_spread_home": -4.15,
+          "sigma_margin": 13.647,
+          "sigma_ratio": 1.0094,
+          "market_home_prob_used": 0.3713,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "v6": {
+          "model_version": "nba_regseason_v6:6.0.0",
+          "win_prob_home": 0.344295,
+          "win_prob_away": 0.655705,
+          "fair_spread_home": -4.73,
+          "sigma_margin": 13.521,
+          "injury_adj_pts": -5.2,
+          "rest_travel_adj_pts": 0.0,
+          "hca_pts": 2.37
+        },
+        "v6_market": {
+          "model_version": "nba_regseason_v6_market:6.0.0",
+          "win_prob_home": 0.361882,
+          "win_prob_away": 0.638118,
+          "fair_spread_home": -4.16,
+          "sigma_margin": 13.521,
+          "market_home_prob_used": 0.3713,
+          "market_prob_source": "kalshi_pretip"
+        },
+        "sigma_margin": 13.947,
+        "decision_tier_track_a": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "DEN",
+          "pick_team_id": "den",
+          "pick_side": "away",
+          "confidence": 0.6558,
+          "win_prob_pick": 0.6558,
+          "conf_sigma": 0.655,
+          "sigma_i": 13.9389,
+          "sigma_ratio": 1.01143,
+          "expected_oot_acc_pct": 71.64,
+          "track": "fundamental",
+          "rules_revision": 2,
+          "tree_prob": 0.674,
+          "tree_p_correct": 0.674,
+          "tree_leaf_id": 7,
+          "tree_path": [
+            "conf_sigma<=0.6804",
+            "conf_main>0.5901",
+            "total_missing_par>6.3768"
+          ],
+          "trap_flags": [],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 Panel \u03c3=1.3pp",
+          "description": "Pure-fundamental >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier_track_b": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "DEN",
+          "pick_team_id": "den",
+          "pick_side": "away",
+          "confidence": 0.6388,
+          "win_prob_pick": 0.6388,
+          "conf_sigma": 0.6385,
+          "sigma_i": 13.6467,
+          "sigma_ratio": 1.00337,
+          "expected_oot_acc_pct": 72.11,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.6784,
+          "tree_p_correct": 0.6784,
+          "tree_leaf_id": 7,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma>0.6179",
+            "total_missing_par>6.8984"
+          ],
+          "trap_flags": [],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 v7 + Market agree \u00b7 Panel \u03c3=1.3pp",
+          "description": "Market-aware >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        },
+        "decision_tier": {
+          "tier": "LEAN_66",
+          "label": "LEAN 66%+",
+          "pick_team": "DEN",
+          "pick_team_id": "den",
+          "pick_side": "away",
+          "confidence": 0.6388,
+          "win_prob_pick": 0.6388,
+          "conf_sigma": 0.6385,
+          "sigma_i": 13.6467,
+          "sigma_ratio": 1.00337,
+          "expected_oot_acc_pct": 72.11,
+          "track": "market_aware",
+          "rules_revision": 2,
+          "tree_prob": 0.6784,
+          "tree_p_correct": 0.6784,
+          "tree_leaf_id": 7,
+          "tree_path": [
+            "conf_sigma<=0.6835",
+            "conf_sigma>0.6179",
+            "total_missing_par>6.8984"
+          ],
+          "trap_flags": [],
+          "downgrade_reasons": [],
+          "agreement": "DARKO + FF + Stint agree \u00b7 v7 + Market agree \u00b7 Panel \u03c3=1.3pp",
+          "description": "Market-aware >= 66% lean tier",
+          "guards": {
+            "stint_rapm_agrees": true,
+            "darko_240_agrees": true,
+            "ff_skill_agrees": true,
+            "model_market_agree": true,
+            "panel_unanimous": true,
+            "panel_disagreement_trap": false,
+            "b2b_trap": false,
+            "deep_bench_stack_trap": false,
+            "injury_chaos_trap": false,
+            "high_sigma_shootout_cap": false,
+            "low_sigma_boost_active": false
+          }
+        }
+      }
+    }
+  ]
+}
