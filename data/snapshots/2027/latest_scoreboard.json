@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "date": "2026-12-25",
-  "updated_at": "2026-12-25T07:02:13.515885Z",
+  "updated_at": "2026-12-25T20:00:31.437892Z",
   "games_count": 5,
   "games": [
     {
       "event_id": "401909097",
       "game_date": "2026-12-25",
       "start_time": "2026-12-25T17:00Z",
-      "state": "pre",
-      "completed": false,
-      "status_detail": "12/25 - 12:00 PM EST",
-      "period": 0,
+      "state": "post",
+      "completed": true,
+      "status_detail": "Final",
+      "period": 4,
       "display_clock": "0.0",
       "neutral_site": false,
       "home": {
@@ -19,47 +19,61 @@
         "espn_id": "18",
         "abbr": "NY",
         "name": "New York Knicks",
-        "score": 0,
-        "record": "15-15",
-        "linescores": []
+        "score": 91,
+        "record": "15-16",
+        "linescores": [
+          18,
+          24,
+          19,
+          30
+        ]
       },
       "away": {
         "team_id": "sas",
         "espn_id": "24",
         "abbr": "SA",
         "name": "San Antonio Spurs",
-        "score": 0,
-        "record": "26-6",
-        "linescores": []
+        "score": 93,
+        "record": "27-6",
+        "linescores": [
+          21,
+          33,
+          14,
+          25
+        ]
       }
     },
     {
       "event_id": "401909098",
       "game_date": "2026-12-25",
       "start_time": "2026-12-25T19:30Z",
-      "state": "pre",
+      "state": "in",
       "completed": false,
-      "status_detail": "12/25 - 2:30 PM EST",
-      "period": 0,
-      "display_clock": "0.0",
+      "status_detail": "6:24 - 1st",
+      "period": 1,
+      "display_clock": "6:24",
       "neutral_site": false,
       "home": {
         "team_id": "bos",
         "espn_id": "2",
         "abbr": "BOS",
         "name": "Boston Celtics",
-        "score": 0,
+        "score": 14,
         "record": "22-8",
-        "linescores": []
+        "linescores": [
+          14
+        ]
       },
       "away": {
         "team_id": "mia",
         "espn_id": "14",
         "abbr": "MIA",
         "name": "Miami Heat",
-        "score": 0,
+        "score": 7,
         "record": "20-10",
-        "linescores": []
+        "linescores": [
+          7
+        ]
       }
     },
     {
