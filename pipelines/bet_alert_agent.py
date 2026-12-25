@@ -341,6 +341,13 @@ def run_alert_pass(
 
     if not dry_run:
         save_alert_state(state, state_path)
+        if mode == "live-once" and dispatched:
+            try:
+                from pipelines.auto_paper_trader import run_auto_paper_pass
+
+                run_auto_paper_pass(mode="run", live_only=True, card_override=card)
+            except Exception as exc:
+                logger.debug("Non-fatal live auto-paper sync skipped: %s", exc)
 
     return {
         "mode": mode,

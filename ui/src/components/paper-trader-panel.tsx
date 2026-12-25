@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CheckCircle2, Download, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react'
+import type { AutoPaperLedgerPayload } from '@/lib/bet-types'
 import {
   computePaperStats,
   DEFAULT_PAPER_BANKROLL,
@@ -7,10 +8,14 @@ import {
   type PaperLedgerState,
   type PaperOddsFormat,
 } from '@/lib/paper-ledger'
+import { SegmentedControl } from '@/components/ui'
 import { cn } from '@/lib/utils'
+
+type PaperViewMode = 'auto' | 'manual'
 
 export function PaperTraderPanel({
   ledger,
+  autoLedger,
   defaultDate,
   isGrading,
   onGradePending,
@@ -19,6 +24,7 @@ export function PaperTraderPanel({
   onResetBankroll,
 }: {
   ledger: PaperLedgerState
+  autoLedger?: AutoPaperLedgerPayload | null
   defaultDate: string
   isGrading: boolean
   onGradePending: () => void
@@ -26,7 +32,32 @@ export function PaperTraderPanel({
   onDeleteBet: (id: string) => void
   onResetBankroll: (startAmount: number) => void
 }) {
-  const stats = computePaperStats(ledger)
+  const [viewMode, setViewMode] = useState<PaperViewMode>(
+    autoLedger ? 'auto' : 'manual',
+  )
+  const manualStats = computePaperStats(ledger)
+  const isAuto = viewMode === 'auto' && Boolean(autoLedger)
+  const s = isAuto && autoLedger
+    ? {
+        currentBankroll: autoLedger.summary.current_bankroll,
+        pendingExposure: autoLedger.summary.pending_exposure,
+        availableCash: autoLedger.summary.available_cash,
+        realizedPnl: autoLedger.summary.realized_pnl,
+        roiPct: autoLedger.summary.roi_pct,
+        wins: autoLedger.summary.wins,
+        losses: autoLedger.summary.losses,
+        pushes: autoLedger.summary.pushes,
+        pendingCount: autoLedger.summary.pending_count,
+        settledCount: autoLedger.summary.settled_count,
+        avgClvPts: autoLedger.summary.avg_clv_pts,
+        avgClvPp: autoLedger.summary.avg_clv_pp,
+        maxDdPct: autoLedger.summary.max_dd_pct,
+        circuitBreakerTripped: autoLedger.summary.circuit_breaker_tripped,
+        graduationPct: autoLedger.summary.graduation_pct,
+        graduationPassed: autoLedger.summary.graduation_passed,
+      }
+    : manualStats
+  const stats = s
   const [showManual, setShowManual] = useState(false)
   const [awayAbbr, setAwayAbbr] = useState('DEN')
   const [homeAbbr, setHomeAbbr] = useState('GSW')
@@ -116,40 +147,55 @@ export function PaperTraderPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setShowManual((v) => !v)}
-            className="inline-flex h-7 items-center gap-1 rounded-md border border-hairline bg-elevated px-2 font-mono text-[11px] text-fg transition-colors duration-150 hover:border-strong"
-          >
-            <Plus className="h-3 w-3" />
-            <span>Manual Fill</span>
-          </button>
-          <button
-            type="button"
-            onClick={onGradePending}
-            disabled={isGrading || stats.pendingCount === 0}
-            className="inline-flex h-7 items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 font-mono text-[11px] font-medium text-emerald-700 transition-opacity duration-150 hover:opacity-90 disabled:opacity-45 dark:text-emerald-400"
-          >
-            <RefreshCw className={cn('h-3 w-3', isGrading && 'animate-spin')} />
-            <span>Auto-Grade ({stats.pendingCount})</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleExportJson}
-            title="Export paper ledger JSON backup"
-            className="inline-flex h-7 items-center gap-1 rounded-md border border-hairline bg-surface px-2 font-mono text-[11px] text-fg-secondary hover:text-fg"
-          >
-            <Download className="h-3 w-3" />
-            <span className="hidden sm:inline">Export</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onResetBankroll(DEFAULT_PAPER_BANKROLL)}
-            title="Reset virtual bankroll to $1,000"
-            className="inline-flex h-7 items-center gap-1 rounded-md border border-hairline bg-surface px-2 font-mono text-[11px] text-fg-muted hover:text-rose-500"
-          >
-            <RotateCcw className="h-3 w-3" />
-          </button>
+          {autoLedger && (
+            <SegmentedControl<PaperViewMode>
+              value={viewMode}
+              onChange={setViewMode}
+              size="xs"
+              options={[
+                { value: 'auto', label: 'Auto-Bot ($1k)' },
+                { value: 'manual', label: `My Fills (${ledger.bets.length})` },
+              ]}
+            />
+          )}
+          {!isAuto && (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowManual((v) => !v)}
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-hairline bg-elevated px-2 font-mono text-[11px] text-fg transition-colors duration-150 hover:border-strong"
+              >
+                <Plus className="h-3 w-3" />
+                <span>Manual Fill</span>
+              </button>
+              <button
+                type="button"
+                onClick={onGradePending}
+                disabled={isGrading || manualStats.pendingCount === 0}
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 font-mono text-[11px] font-medium text-emerald-700 transition-opacity duration-150 hover:opacity-90 disabled:opacity-45 dark:text-emerald-400"
+              >
+                <RefreshCw className={cn('h-3 w-3', isGrading && 'animate-spin')} />
+                <span>Auto-Grade ({manualStats.pendingCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportJson}
+                title="Export paper ledger JSON backup"
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-hairline bg-surface px-2 font-mono text-[11px] text-fg-secondary hover:text-fg"
+              >
+                <Download className="h-3 w-3" />
+                <span className="hidden sm:inline">Export</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onResetBankroll(DEFAULT_PAPER_BANKROLL)}
+                title="Reset virtual bankroll to $1,000"
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-hairline bg-surface px-2 font-mono text-[11px] text-fg-muted hover:text-rose-500"
+              >
+                <RotateCcw className="h-3 w-3" />
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -232,7 +278,7 @@ export function PaperTraderPanel({
       </div>
 
       {/* Optional Manual Paper Fill Bar */}
-      {showManual && (
+      {!isAuto && showManual && (
         <form
           onSubmit={handleManualSubmit}
           className="flex flex-wrap items-end gap-2 border-b border-hairline bg-elevated/40 px-3.5 py-3 font-mono text-[11px]"
@@ -331,9 +377,11 @@ export function PaperTraderPanel({
       )}
 
       {/* Paper Bets Table */}
-      {ledger.bets.length === 0 ? (
+      {(isAuto ? (autoLedger?.trades.length ?? 0) : ledger.bets.length) === 0 ? (
         <div className="px-4 py-4 text-[12px] text-fg-secondary">
-          No paper fills logged yet. Click <span className="font-mono text-fg">Paper Bet</span> on any signal card below (or <span className="font-mono text-fg">Manual Fill</span> above) with the live Kalshi ¢ or sportsbook price you see — scores &amp; CLV auto-grade once games finish.
+          {isAuto
+            ? 'Auto-Bot is armed (Flat 1% = $10/bet · max 5%/day · Kalshi bid+1¢ limit fills). It automatically logs qualifying BETs 4x/day via GitHub Actions and live REGRESSION_BUY triggers, then grades every morning at 6:30 AM PT.'
+            : 'No manual paper fills logged yet. Click Paper Bet on any signal card below (or Manual Fill above) with the live Kalshi ¢ or sportsbook price you see — scores & CLV auto-grade once games finish.'}
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -347,11 +395,11 @@ export function PaperTraderPanel({
                 <th className="px-3 py-2 text-right">CLV</th>
                 <th className="px-3 py-2 text-right">Result</th>
                 <th className="px-3 py-2 text-right">P&amp;L</th>
-                <th className="w-8 px-2 py-2" />
+                {!isAuto && <th className="w-8 px-2 py-2" />}
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline font-mono text-[11.5px] tabular-nums">
-              {ledger.bets.map((b) => (
+              {(isAuto ? autoLedger?.trades ?? [] : ledger.bets).map((b) => (
                 <tr key={b.id} className="hover:bg-hover">
                   <td className="px-3 py-2 text-fg-muted">{b.game_date}</td>
                   <td className="px-3 py-2 text-fg">
@@ -403,16 +451,18 @@ export function PaperTraderPanel({
                       ? `${b.pnl_dollars >= 0 ? '+' : ''}$${b.pnl_dollars.toFixed(2)}`
                       : '—'}
                   </td>
-                  <td className="px-2 py-2 text-right">
-                    <button
-                      type="button"
-                      onClick={() => onDeleteBet(b.id)}
-                      aria-label="Delete paper bet"
-                      className="text-fg-muted hover:text-rose-500"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  </td>
+                  {!isAuto && (
+                    <td className="px-2 py-2 text-right">
+                      <button
+                        type="button"
+                        onClick={() => onDeleteBet(b.id)}
+                        aria-label="Delete paper bet"
+                        className="text-fg-muted hover:text-rose-500"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

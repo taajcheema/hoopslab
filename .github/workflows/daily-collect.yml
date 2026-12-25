@@ -82,6 +82,9 @@ jobs:
             echo "Skipping weekly scorecard (schedule=${{ github.event.schedule }}, UTC DOW=$DOW)"
           fi
 
+      - name: Run automated $1,000 paper-trading bot (grade settled + log realistic fills)
+        run: python pipelines/auto_paper_trader.py --mode run --season 2027 || true
+
       - name: Commit and push refreshed 2027 snapshots, pre-tip freeze & grades
         run: |
           git config user.name "github-actions[bot]"
@@ -93,6 +96,8 @@ jobs:
             data/logs/forward_2027_scorecard.json \
             data/logs/live_pretip_grades.jsonl \
             data/logs/live_pretip_summary.json \
+            data/logs/paper_trades_2027.jsonl \
+            data/logs/paper_trades_summary.json \
             data/logs/alert_state.json \
             data/logs/bet_alerts.jsonl; do
             [ -e "$p" ] && git add "$p"

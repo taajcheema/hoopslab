@@ -264,6 +264,7 @@ export function BetsPage() {
       {/* $1,000 Paper-Trading Bankroll Tracker */}
       <PaperTraderPanel
         ledger={paperLedger}
+        autoLedger={card?.auto_paper_ledger}
         defaultDate={card?.date ?? new Date().toISOString().slice(0, 10)}
         isGrading={gradePaperMutation.isPending}
         onGradePending={handleGradePending}

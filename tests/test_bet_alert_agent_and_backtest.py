@@ -157,3 +157,67 @@ def test_paper_trader_grading_clv_and_endpoint() -> None:
         resp = client.post("/api/bets/paper/grade", json={"bets": []})
         assert resp.status_code == 200
         assert resp.json()["graded_count"] == 0
+
+
+def test_auto_paper_trader_kalshi_bid_plus_1c_caps_and_grading(tmp_path: Path) -> None:
+    from pipelines.auto_paper_trader import run_auto_paper_pass
+
+    trades_p = tmp_path / "paper_trades.jsonl"
+    sum_p = tmp_path / "paper_summary.json"
+    card = {
+        "date": "2026-12-25",
+        "bets": [
+            {
+                "signal_id": "401999:ml_ev", "event_id": "401999", "state": "pre",
+                "home_team": "gsw", "away_team": "den", "home_abbr": "GSW", "away_abbr": "DEN",
+                "market": "MONEYLINE", "pocket": "HEALTHY_ML_DOG_STRONG", "action": "BET",
+                "pick_team": "GSW", "pick_label": "GSW ML (+180)", "win_prob_pick": 0.45,
+                "ev_pct": 25.0, "venue_hint": "Kalshi Limit",
+            },
+            {
+                # Illiquid book (spread 12c > 8c) must be rejected!
+                "signal_id": "402000:ml_ev", "event_id": "402000", "state": "pre",
+                "home_team": "nyk", "away_team": "sas", "home_abbr": "NYK", "away_abbr": "SAS",
+                "market": "MONEYLINE", "pocket": "HEALTHY_ML_DOG_STRONG", "action": "BET",
+                "pick_team": "NYK", "pick_label": "NYK ML (+160)", "win_prob_pick": 0.45,
+                "ev_pct": 18.0, "venue_hint": "Kalshi Limit",
+            },
+        ],
+    }
+    kalshi_books = {
+        ("gsw", "den"): {"home_bid": 0.35, "home_ask": 0.37, "away_bid": 0.64, "away_ask": 0.65, "volume": 150000.0, "home_ticker": "KXNBAGAME-26DEC25DENGSW-GSW"},
+        ("nyk", "sas"): {"home_bid": 0.30, "home_ask": 0.42, "away_bid": 0.58, "away_ask": 0.70, "volume": 20000.0, "home_ticker": "KXNBAGAME-26DEC25SASNYK-NYK"},
+    }
+    r1 = run_auto_paper_pass(
+        mode="run", trades_path=trades_p, summary_path=sum_p,
+        card_override=card, kalshi_books_override=kalshi_books,
+    )
+    assert r1["newly_logged"] == 1
+    assert r1["skipped_illiquid"] == 1
+    assert r1["summary"]["pending_count"] == 1
+    logged = json.loads(trades_p.read_text().strip().splitlines()[0])
+    assert logged["fill_price"] == pytest.approx(36.0, abs=1e-6)  # realistic bid + 1c!
+    assert logged["stake_dollars"] == pytest.approx(10.0, abs=1e-6)  # flat 1% of $1,000
+
+    # Deduplication on 2nd run
+    r2 = run_auto_paper_pass(
+        mode="run", trades_path=trades_p, summary_path=sum_p,
+        card_override=card, kalshi_books_override=kalshi_books,
+    )
+    assert r2["newly_logged"] == 0
+
+    # Auto-grade when GSW wins 115-109
+    finals = {
+        "401999": {
+            "event_id": "401999", "completed": True, "state": "post", "status_detail": "Final",
+            "home_abbr": "GSW", "away_abbr": "DEN", "home_score": 115, "away_score": 109,
+            "h_ls": [28, 30, 29, 28], "a_ls": [27, 28, 27, 27],
+            "close_spread_home": -2.5, "close_ou": 235.5,
+        }
+    }
+    r3 = run_auto_paper_pass(
+        mode="grade", trades_path=trades_p, summary_path=sum_p, finals_override=finals,
+    )
+    assert r3["newly_graded"] == 1
+    assert r3["summary"]["wins"] == 1
+    assert r3["summary"]["current_bankroll"] == pytest.approx(1000.0 + 10.0 * (64.0 / 36.0), abs=0.05)

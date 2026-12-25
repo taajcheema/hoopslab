@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-25T01:43:26.720911Z",
+  "start_bankroll": 1000.0,
+  "current_bankroll": 1000.0,
+  "pending_exposure": 0.0,
+  "available_cash": 1000.0,
+  "realized_pnl": 0.0,
+  "total_staked_settled": 0.0,
+  "roi_pct": null,
+  "total_trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "pushes": 0,
+  "pending_count": 0,
+  "settled_count": 0,
+  "avg_clv_pts": null,
+  "avg_clv_pp": null,
+  "max_dd_pct": 0.0,
+  "circuit_breaker_tripped": false,
+  "graduation_pct": 0,
+  "graduation_passed": false
+}

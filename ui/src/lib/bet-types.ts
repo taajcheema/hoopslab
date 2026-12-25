@@ -138,6 +138,64 @@ export interface BacktestSummaryPayload {
   portfolios: Record<string, BacktestPortfolioStats>
 }
 
+export interface AutoPaperTradeRow {
+  id: string
+  signal_id?: string
+  created_at: string
+  event_id: string
+  game_date: string
+  home_abbr: string
+  away_abbr: string
+  market: string
+  pocket?: string
+  pick_team: string
+  pick_label: string
+  line: number | null
+  odds_format: 'kalshi_cents' | 'american' | string
+  fill_price: number
+  stake_dollars: number
+  model_ev_pct: number
+  venue: string
+  kalshi_ticker?: string | null
+  bid_cents?: number | null
+  ask_cents?: number | null
+  spread_cents?: number | null
+  fill_assumption?: string | null
+  status: 'pending' | 'win' | 'loss' | 'push' | string
+  pnl_dollars: number | null
+  clv_value: number | null
+  clv_unit: string | null
+  final_score_label: string | null
+}
+
+export interface AutoPaperSummary {
+  updated_at?: string
+  start_bankroll: number
+  current_bankroll: number
+  pending_exposure: number
+  available_cash: number
+  realized_pnl: number
+  total_staked_settled: number
+  roi_pct: number | null
+  total_trades: number
+  wins: number
+  losses: number
+  pushes: number
+  pending_count: number
+  settled_count: number
+  avg_clv_pts: number | null
+  avg_clv_pp: number | null
+  max_dd_pct: number
+  circuit_breaker_tripped: boolean
+  graduation_pct: number
+  graduation_passed: boolean
+}
+
+export interface AutoPaperLedgerPayload {
+  summary: AutoPaperSummary
+  trades: AutoPaperTradeRow[]
+}
+
 export interface BetCardResponse {
   season: number
   date: string
@@ -158,5 +216,6 @@ export interface BetCardResponse {
   ledger_summary?: BettingLedgerSummary | null
   recent_graded_bets?: GradedBetRecord[]
   backtest_summary?: BacktestSummaryPayload | null
+  auto_paper_ledger?: AutoPaperLedgerPayload | null
   guardrails?: Record<string, number>
 }

@@ -637,6 +637,29 @@ def build_daily_bet_card(
         except Exception:
             backtest_summary = None
 
+    auto_paper_ledger: Optional[Dict[str, Any]] = None
+    ap_sum_path = Path(stor.root) / "data" / "logs" / "paper_trades_summary.json"
+    ap_trades_path = Path(stor.root) / "data" / "logs" / "paper_trades_2027.jsonl"
+    if ap_sum_path.is_file():
+        try:
+            ap_sum = json.loads(ap_sum_path.read_text(encoding="utf-8"))
+            ap_rows: List[Dict[str, Any]] = []
+            if ap_trades_path.is_file():
+                for raw_l in ap_trades_path.read_text(encoding="utf-8").splitlines():
+                    if raw_l.strip():
+                        try:
+                            obj = json.loads(raw_l)
+                            if isinstance(obj, dict):
+                                ap_rows.append(obj)
+                        except json.JSONDecodeError:
+                            continue
+            auto_paper_ledger = {
+                "summary": ap_sum,
+                "trades": list(reversed(ap_rows[-60:])),
+            }
+        except Exception:
+            auto_paper_ledger = None
+
     total_rec_units = round(sum(float(b.get("kelly_units", 0.0)) for b in bets), 2)
     avg_ev = round(sum(float(b.get("ev_pct", 0.0)) for b in bets) / len(bets), 2) if bets else 0.0
 
@@ -660,6 +683,7 @@ def build_daily_bet_card(
         "ledger_summary": ledger_summary,
         "recent_graded_bets": recent_graded_bets[:30],
         "backtest_summary": backtest_summary,
+        "auto_paper_ledger": auto_paper_ledger,
         "guardrails": {
             "totals_open_min_edge_pts": 4.0,
             "ml_healthy_max_combined_par": 8.0,
