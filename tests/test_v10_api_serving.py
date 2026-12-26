@@ -246,7 +246,8 @@ def test_second_half_endpoint_symmetry_directionality_and_live_attachment(client
     sh_up18 = SecondHalfResponse.model_validate(
         client.post("/api/live/second-half", json={"home_team": "bos", "away_team": "lal", "margin_1h": 18.0}).json()
     )
-    assert sh_up18.full_game_win_prob_home > sh_even.full_game_win_prob_home + 0.25
+    assert sh_up18.full_game_win_prob_home > sh_even.full_game_win_prob_home + 0.15
+    assert sh_up18.full_game_win_prob_home > 0.90
     assert sh_up18.fair_margin_2h_home < sh_even.fair_margin_2h_home
 
     # LivePoller attaches `second_half` dict when period >= 2

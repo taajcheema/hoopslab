@@ -2,8 +2,8 @@ name: NBA Kalshi Steam Monitor & API Keepalive
 
 on:
   schedule:
-    # Hourly during NBA tipoff & game windows (21:00-05:00 UTC, Oct-Jun)
-    - cron: "0 21-23,0-5 * 10,11,12,1,2,3,4,5,6 *"
+    # Off-the-hour (:19) across morning Open O/U window (12-16 UTC) & tipoff/game windows (20-05 UTC)
+    - cron: "19 12-16,20-23,0-5 * 10,11,12,1,2,3,4,5,6 *"
   workflow_dispatch: {}
 
 permissions:
@@ -41,7 +41,10 @@ jobs:
       - name: Capture Kalshi KXNBAGAME & KXNBA steam snapshot
         run: python pipelines/steam_monitor.py --snapshot
 
-      - name: Commit updated Kalshi steam snapshots if changed
+      - name: Run Auto-Paper Bot against fresh Kalshi orderbook quotes
+        run: python pipelines/auto_paper_trader.py --mode run --season 2027 || true
+
+      - name: Commit updated Kalshi steam & paper-trading snapshots if changed
         run: |
           STEAM_FILE="data/snapshots/2027/line_steam_history.jsonl"
           if [ -f "${STEAM_FILE}" ]; then
@@ -55,14 +58,17 @@ jobs:
           for p in \
             data/snapshots/2027/line_steam_history.jsonl \
             data/snapshots/2027/latest_kalshi_games.json \
-            data/snapshots/2027/latest_kalshi_futures.json; do
+            data/snapshots/2027/latest_kalshi_futures.json \
+            data/logs/paper_trades_2027.jsonl \
+            data/logs/paper_trades_summary.json; do
             [ -e "$p" ] && git add "$p"
           done
           if git diff --cached --quiet; then
-            echo "No new Kalshi steam snapshot changes."
+            echo "No new Kalshi steam or paper-trade changes."
           else
-            git commit -m "chore(steam): log 2027 Kalshi KXNBAGAME/KXNBA steam ($(date -u +%Y-%m-%dT%H:%MZ))"
-            git push
+            git commit -m "chore(steam): log 2027 Kalshi steam & auto-paper ($(date -u +%Y-%m-%dT%H:%MZ))"
+            git pull --rebase --autostash origin main || true
+            git push origin main
           fi
 
       - name: Keep API warm during NBA game window

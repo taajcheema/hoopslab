@@ -24,12 +24,16 @@ from pipelines.bet_alert_agent import (
 
 
 def test_github_workflows_have_no_secrets_in_if_expressions() -> None:
-    wf_dir = REPO_ROOT / ".github" / "workflows"
+    wf_dir = REPO_ROOT / ".github/workflows"
     for name in ("daily-collect.yml", "steam-monitor.yml"):
         text = (wf_dir / name).read_text(encoding="utf-8")
         for idx, line in enumerate(text.splitlines(), 1):
             if re.match(r"^\s*if:\s*", line):
                 assert "secrets." not in line, f"{name}:{idx} references secrets.* inside if:"
+            if re.match(r'^\s*-\s*cron:\s*"0\s+', line):
+                raise AssertionError(f"{name}:{idx} uses top-of-hour :00 cron stampede")
+    sm_text = (wf_dir / "steam-monitor.yml").read_text(encoding="utf-8")
+    assert "auto_paper_trader.py" in sm_text and "paper_trades_2027.jsonl" in sm_text
 
 
 def test_betting_backtest_artifact_integrity_and_nested_oot() -> None:
@@ -199,10 +203,10 @@ def test_auto_paper_trader_kalshi_bid_plus_1c_caps_and_grading(tmp_path: Path) -
     assert logged["fill_price"] == pytest.approx(36.0, abs=1e-6)  # realistic bid + 1c!
     assert logged["stake_dollars"] == pytest.approx(10.0, abs=1e-6)  # flat 1% of $1,000
 
-    # Deduplication on 2nd run
+    # Deduplication on 2nd run (keep offline with empty finals_override)
     r2 = run_auto_paper_pass(
         mode="run", trades_path=trades_p, summary_path=sum_p,
-        card_override=card, kalshi_books_override=kalshi_books,
+        card_override=card, kalshi_books_override=kalshi_books, finals_override={},
     )
     assert r2["newly_logged"] == 0
 
@@ -221,3 +225,33 @@ def test_auto_paper_trader_kalshi_bid_plus_1c_caps_and_grading(tmp_path: Path) -
     assert r3["newly_graded"] == 1
     assert r3["summary"]["wins"] == 1
     assert r3["summary"]["current_bankroll"] == pytest.approx(1000.0 + 10.0 * (64.0 / 36.0), abs=0.05)
+
+
+def test_future_date_guard_blocks_alerts_and_auto_paper(tmp_path: Path, monkeypatch) -> None:
+    import pipelines.bet_alert_agent as baa
+    import pipelines.auto_paper_trader as apt
+
+    future_card = {
+        "date": "2099-12-27",
+        "bets_count": 1,
+        "leans_count": 0,
+        "bets": [{
+            "signal_id": "future:ml_ev", "event_id": "999", "state": "pre",
+            "home_team": "nyk", "away_team": "bkn", "home_abbr": "NYK", "away_abbr": "BKN",
+            "market": "MONEYLINE", "action": "BET", "pick_team": "BKN",
+            "pick_label": "BKN YES (27c)", "win_prob_pick": 0.40, "ev_pct": 32.0,
+        }],
+        "leans": [],
+    }
+    monkeypatch.setattr(baa, "fetch_bet_card", lambda **kw: future_card)
+    res_a = baa.run_alert_pass(
+        mode="pretip", sinks=("stdout",), dry_run=True,
+        state_path=tmp_path / "st.json", audit_path=tmp_path / "au.jsonl",
+    )
+    assert res_a["dispatched"] == 0 and res_a.get("skipped_future_date") is True
+
+    monkeypatch.setattr(apt, "build_daily_bet_card", lambda **kw: future_card)
+    res_p = apt.run_auto_paper_pass(
+        mode="run", trades_path=tmp_path / "pt.jsonl", summary_path=tmp_path / "ps.json",
+    )
+    assert res_p["newly_logged"] == 0 and res_p.get("skipped_future_date") is True

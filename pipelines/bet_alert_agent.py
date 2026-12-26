@@ -31,6 +31,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from api.shared.slate_helpers import current_nba_date_et
+
 logger = logging.getLogger(__name__)
 
 LOGS_DIR = REPO_ROOT / "data" / "logs"
@@ -272,6 +274,7 @@ def run_alert_pass(
     kelly_fraction: float = 0.25,
     state_path: Path = DEFAULT_STATE_PATH,
     audit_path: Path = DEFAULT_AUDIT_LOG,
+    allow_future_date: bool = False,
     card_override: Optional[Dict[str, Any]] = None,
     session: Optional[requests.Session] = None,
 ) -> Dict[str, Any]:
@@ -285,8 +288,22 @@ def run_alert_pass(
     card = card_override if card_override is not None else fetch_bet_card(
         api_url=api_url, bankroll=bankroll, kelly_fraction=kelly_fraction, session=session
     )
-    slate_date = str(card.get("date") or _utc_now_iso()[:10])
+    today_et = current_nba_date_et()
+    slate_date = str(card.get("date") or today_et)[:10]
     state = load_alert_state(state_path)
+
+    # Guard against alerting on future-day Kalshi fallback slates (e.g., Dec 27 game firing on Dec 25!)
+    if not allow_future_date and card_override is None and slate_date > today_et:
+        logger.info("Skipping future slate_date=%s (today_et=%s)", slate_date, today_et)
+        return {
+            "mode": mode,
+            "date": slate_date,
+            "candidates": 0,
+            "dispatched": 0,
+            "suppressed": 0,
+            "skipped_future_date": True,
+            "alerts": [],
+        }
 
     candidates: List[Dict[str, Any]] = list(card.get("bets") or [])
     if include_leans:

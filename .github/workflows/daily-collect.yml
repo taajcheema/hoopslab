@@ -2,14 +2,19 @@ name: Daily NBA Data Collection, Pre-Tip Freeze & Nightly Grading
 
 on:
   schedule:
-    # 14:30 UTC (9:30 AM ET): morning SDV/ratings refresh, Opening O/U strike capture & nightly CLV/vig grading
-    - cron: "30 14 * * *"
-    # 22:15 UTC (5:15 PM ET): NBA official injury PDF + DraftKings Props Oracle refresh + pre-tip freeze
-    - cron: "15 22 * * *"
-    # 23:45 UTC (6:45 PM ET): T-15m East slate confirmed starters + Props Oracle auto-adj pre-tip lock
-    - cron: "45 23 * * *"
-    # 00:45 UTC (7:45 PM ET): Central/West slate closing lines & confirmed starters pre-tip lock
-    - cron: "45 0 * * *"
+    # Off-the-hour prime minutes (:17/:37/:43) + early morning buffer to beat GHA free-tier cron lag!
+    # 11:37 UTC (3:37 AM PT / 6:37 AM ET): early morning buffer for Opening O/U & nightly grading
+    - cron: "37 11 * * *"
+    # 13:17 UTC (5:17 AM PT / 8:17 AM ET): primary morning SDV/ratings refresh, Open O/U & CLV grading
+    - cron: "17 13 * * *"
+    # 21:17 UTC (1:17 PM PT / 4:17 PM ET): afternoon official NBA injury PDF + Props Oracle
+    - cron: "17 21 * * *"
+    # 22:37 UTC (2:37 PM PT / 5:37 PM ET): pre-tip East slate refresh + Props Oracle
+    - cron: "37 22 * * *"
+    # 23:43 UTC (3:43 PM PT / 6:43 PM ET): East slate T-15m confirmed starters pre-tip lock
+    - cron: "43 23 * * *"
+    # 01:37 UTC (5:37 PM PT / 8:37 PM ET): Central/West slate closing lines & confirmed starters lock
+    - cron: "37 1 * * *"
   workflow_dispatch:
     inputs:
       run_weekly:
@@ -56,9 +61,9 @@ jobs:
       - name: Run daily 2027 NBA snapshot collector & pre-tip freeze
         run: python pipelines/collect_daily.py --season 2027 --refresh-sdv --freeze-pretip
 
-      - name: Grade completed frozen pre-tip games (14:30 UTC morning run or manual)
+      - name: Grade completed frozen pre-tip games (morning runs or manual)
         run: |
-          if [ "${{ github.event.schedule }}" = "30 14 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event.schedule }}" = "37 11 * * *" ] || [ "${{ github.event.schedule }}" = "17 13 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ github.event.inputs.run_grade }}" = "true" ]; then
               python pipelines/grade_pretip.py --season 2027
             fi
@@ -69,7 +74,7 @@ jobs:
       - name: Run Sunday weekly forward scorecard
         run: |
           DOW="$(date -u +%u)"
-          if { [ "${{ github.event.schedule }}" = "30 14 * * *" ] && [ "$DOW" = "7" ]; } || [ "${{ github.event.inputs.run_weekly }}" = "true" ]; then
+          if { [ "${{ github.event.schedule }}" = "17 13 * * *" ] && [ "$DOW" = "7" ]; } || [ "${{ github.event.inputs.run_weekly }}" = "true" ]; then
             echo "Running weekly forward scorecard (UTC day-of-week=$DOW)"
             if [ -f "backtest/forward_scorecard.py" ]; then
               python backtest/forward_scorecard.py --season 2027
@@ -106,7 +111,8 @@ jobs:
             echo "No snapshot, pre-tip, or scorecard changes to commit."
           else
             git commit -m "chore(data): 2027 NBA snapshot, pre-tip freeze & grades ($(date -u +%Y-%m-%dT%H:%MZ))"
-            git push
+            git pull --rebase --autostash origin main || true
+            git push origin main
           fi
 
       - name: Dispatch BET-tier alerts (ntfy / webhook when configured)
@@ -118,7 +124,7 @@ jobs:
           if [ -z "${HOOPSLAB_NTFY_TOPIC}" ] && [ -z "${HOOPSLAB_DISCORD_WEBHOOK}" ]; then
             echo "No cloud alert secret configured; running dry-run audit log only."
             python pipelines/bet_alert_agent.py --mode pretip --dry-run || true
-          elif [ "${{ github.event.schedule }}" = "30 14 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" = "17 13 * * *" ]; then
             python pipelines/bet_alert_agent.py --mode morning-recap || true
           else
             python pipelines/bet_alert_agent.py --mode pretip || true

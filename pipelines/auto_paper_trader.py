@@ -34,6 +34,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from api.shared.bet_card_service import build_daily_bet_card
 from api.shared.paper_trader_helpers import fill_payout_b, grade_paper_bets_batch
+from api.shared.slate_helpers import current_nba_date_et
 
 logger = logging.getLogger(__name__)
 
@@ -299,6 +300,7 @@ def run_auto_paper_pass(
     start_bankroll: float = DEFAULT_START_BANKROLL,
     trades_path: Path = DEFAULT_TRADES_PATH,
     summary_path: Path = DEFAULT_SUMMARY_PATH,
+    allow_future_date: bool = False,
     card_override: Optional[Mapping[str, Any]] = None,
     kalshi_books_override: Optional[Mapping[Tuple[str, str], Mapping[str, Any]]] = None,
     finals_override: Optional[Mapping[str, Mapping[str, Any]]] = None,
@@ -334,7 +336,17 @@ def run_auto_paper_pass(
         card = dict(card_override) if card_override is not None else build_daily_bet_card(
             apply_props_oracle=True, bankroll=cur_bank, kelly_fraction=0.15
         )
-        slate_date = str(card.get("date") or _utc_now_iso()[:10])[:10]
+        today_et = current_nba_date_et()
+        slate_date = str(card.get("date") or today_et)[:10]
+        if not allow_future_date and card_override is None and slate_date > today_et:
+            logger.info("Skipping auto-paper logging for future slate_date=%s (today_et=%s)", slate_date, today_et)
+            summary = compute_ledger_summary(trades, start_bankroll=start_bankroll)
+            _write_jsonl_atomic(trades, trades_path)
+            _write_json_atomic(summary, summary_path)
+            return {
+                "mode": mode, "newly_graded": newly_graded, "newly_logged": 0,
+                "skipped_illiquid": 0, "skipped_cap": 0, "skipped_future_date": True, "summary": summary,
+            }
         kalshi_books = (
             dict(kalshi_books_override) if kalshi_books_override is not None else _load_kalshi_orderbooks(season)
         )

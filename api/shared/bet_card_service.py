@@ -463,17 +463,28 @@ def build_daily_bet_card(
     inf = inference or get_inference_service()
     poll = poller or get_live_poller()
 
-    live_games = poll.get_live_games()
+    live_games_all = poll.get_live_games()
     profiles = stor.get_team_profiles()
     enrichment_snap = stor.get_slate_enrichment_snapshot()
     props_snap = stor.get_player_props_snapshot()
     today_et = current_nba_date_et()
     pretip_by_date: Dict[str, Dict[str, Any]] = {}
 
+    # Strictly scope to today_et when games exist today; only fall forward to next slate on off-days
+    dated_games = [(g, nba_game_date_et(g.start_time, fallback=today_et)) for g in live_games_all]
+    today_games = [(g, gd) for g, gd in dated_games if gd == today_et]
+    if today_games:
+        live_games = [g for g, _ in today_games]
+        active_date = today_et
+    else:
+        avail_dates = sorted({gd for _, gd in dated_games if gd})
+        active_date = avail_dates[0] if avail_dates else today_et
+        live_games = [g for g, gd in dated_games if gd == active_date]
+
     bets: List[Dict[str, Any]] = []
     leans: List[Dict[str, Any]] = []
     passed_games: List[Dict[str, Any]] = []
-    slate_dates: List[str] = []
+    slate_dates: List[str] = [active_date] if live_games else []
 
     for g in live_games:
         home_id = str(g.home["team_id"])
