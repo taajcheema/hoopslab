@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-12-25",
-  "updated_at": "2026-12-25T20:00:31.437892Z",
+  "updated_at": "2026-12-26T02:21:23.288722Z",
   "games_count": 5,
   "games": [
     {
@@ -12,7 +12,7 @@
       "completed": true,
       "status_detail": "Final",
       "period": 4,
-      "display_clock": "0.0",
+      "display_clock": "12:00",
       "neutral_site": false,
       "home": {
         "team_id": "nyk",
@@ -47,21 +47,24 @@
       "event_id": "401909098",
       "game_date": "2026-12-25",
       "start_time": "2026-12-25T19:30Z",
-      "state": "in",
-      "completed": false,
-      "status_detail": "6:24 - 1st",
-      "period": 1,
-      "display_clock": "6:24",
+      "state": "post",
+      "completed": true,
+      "status_detail": "Final",
+      "period": 4,
+      "display_clock": "12:00",
       "neutral_site": false,
       "home": {
         "team_id": "bos",
         "espn_id": "2",
         "abbr": "BOS",
         "name": "Boston Celtics",
-        "score": 14,
-        "record": "22-8",
+        "score": 131,
+        "record": "23-8",
         "linescores": [
-          14
+          33,
+          27,
+          33,
+          38
         ]
       },
       "away": {
@@ -69,10 +72,13 @@
         "espn_id": "14",
         "abbr": "MIA",
         "name": "Miami Heat",
-        "score": 7,
-        "record": "20-10",
+        "score": 85,
+        "record": "20-11",
         "linescores": [
-          7
+          24,
+          17,
+          18,
+          26
         ]
       }
     },
@@ -80,39 +86,49 @@
       "event_id": "401909099",
       "game_date": "2026-12-25",
       "start_time": "2026-12-25T22:00Z",
-      "state": "pre",
-      "completed": false,
-      "status_detail": "12/25 - 5:00 PM EST",
-      "period": 0,
-      "display_clock": "0.0",
+      "state": "post",
+      "completed": true,
+      "status_detail": "Final",
+      "period": 4,
+      "display_clock": "12:00",
       "neutral_site": false,
       "home": {
         "team_id": "lal",
         "espn_id": "13",
         "abbr": "LAL",
         "name": "Los Angeles Lakers",
-        "score": 0,
-        "record": "23-7",
-        "linescores": []
+        "score": 104,
+        "record": "23-8",
+        "linescores": [
+          39,
+          22,
+          27,
+          16
+        ]
       },
       "away": {
         "team_id": "phi",
         "espn_id": "20",
         "abbr": "PHI",
         "name": "Philadelphia 76ers",
-        "score": 0,
-        "record": "19-11",
-        "linescores": []
+        "score": 126,
+        "record": "20-11",
+        "linescores": [
+          26,
+          37,
+          32,
+          31
+        ]
       }
     },
     {
       "event_id": "401909100",
       "game_date": "2026-12-25",
       "start_time": "2026-12-26T01:00Z",
-      "state": "pre",
+      "state": "in",
       "completed": false,
-      "status_detail": "12/25 - 8:00 PM EST",
-      "period": 0,
+      "status_detail": "Halftime",
+      "period": 2,
       "display_clock": "0.0",
       "neutral_site": false,
       "home": {
@@ -120,18 +136,24 @@
         "espn_id": "16",
         "abbr": "MIN",
         "name": "Minnesota Timberwolves",
-        "score": 0,
+        "score": 56,
         "record": "21-10",
-        "linescores": []
+        "linescores": [
+          35,
+          21
+        ]
       },
       "away": {
         "team_id": "okc",
         "espn_id": "25",
         "abbr": "OKC",
         "name": "Oklahoma City Thunder",
-        "score": 0,
+        "score": 52,
         "record": "16-14",
-        "linescores": []
+        "linescores": [
+          26,
+          26
+        ]
       }
     },
     {
