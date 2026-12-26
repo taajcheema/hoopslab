@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-12-25",
-  "updated_at": "2026-12-26T02:21:23.288722Z",
+  "updated_at": "2026-12-26T03:25:13.007239Z",
   "games_count": 5,
   "games": [
     {
@@ -127,19 +127,21 @@
       "start_time": "2026-12-26T01:00Z",
       "state": "in",
       "completed": false,
-      "status_detail": "Halftime",
-      "period": 2,
-      "display_clock": "0.0",
+      "status_detail": "2:55 - 4th",
+      "period": 4,
+      "display_clock": "2:55",
       "neutral_site": false,
       "home": {
         "team_id": "min",
         "espn_id": "16",
         "abbr": "MIN",
         "name": "Minnesota Timberwolves",
-        "score": 56,
+        "score": 99,
         "record": "21-10",
         "linescores": [
           35,
+          21,
+          22,
           21
         ]
       },
@@ -148,11 +150,13 @@
         "espn_id": "25",
         "abbr": "OKC",
         "name": "Oklahoma City Thunder",
-        "score": 52,
+        "score": 107,
         "record": "16-14",
         "linescores": [
           26,
-          26
+          26,
+          28,
+          27
         ]
       }
     },

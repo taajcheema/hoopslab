@@ -2,10 +2,10 @@
   "schema_version": 1,
   "season": 2027,
   "as_of_date": "2026-12-26",
-  "updated_at": "2026-12-26T02:21:23.150631Z",
+  "updated_at": "2026-12-26T03:25:12.763293Z",
   "source": "espn_nba_injuries",
   "team_count": 30,
-  "total_injuries": 112,
+  "total_injuries": 110,
   "teams": {
     "atl": [
       {
@@ -423,30 +423,6 @@
         "updated_at": "2026-12-25T00:52Z"
       },
       {
-        "player_id": "6589",
-        "name": "Draymond Green",
-        "team_id": "gsw",
-        "position": "F",
-        "injury_status": "Out",
-        "raw_status": "Out",
-        "injury_note": "Green (abdomen) is probable for Friday's game against the Nuggets.",
-        "body_part": "Left Abdomen",
-        "return_date": "2026-12-25",
-        "updated_at": "2026-12-25T00:48Z"
-      },
-      {
-        "player_id": "3975",
-        "name": "Stephen Curry",
-        "team_id": "gsw",
-        "position": "G",
-        "injury_status": "Questionable",
-        "raw_status": "Day-To-Day",
-        "injury_note": "Curry (elbow) is questionable for Friday's game against Denver.",
-        "body_part": "",
-        "return_date": null,
-        "updated_at": "2026-12-25T00:43Z"
-      },
-      {
         "player_id": "4432171",
         "name": "Moses Moody",
         "team_id": "gsw",
@@ -498,18 +474,6 @@
       }
     ],
     "ind": [
-      {
-        "player_id": "5105854",
-        "name": "Braden Smith",
-        "team_id": "ind",
-        "position": "G",
-        "injury_status": "Questionable",
-        "raw_status": "Day-To-Day",
-        "injury_note": "Smith (illness) is listed as questionable for Wednesday's game against the Suns.",
-        "body_part": "Not Specified Illness",
-        "return_date": "2026-12-26",
-        "updated_at": "2026-12-25T15:49Z"
-      },
       {
         "player_id": "4396993",
         "name": "Tyrese Haliburton",
@@ -749,6 +713,18 @@
       }
     ],
     "min": [
+      {
+        "player_id": "4432247",
+        "name": "Jaylen Clark",
+        "team_id": "min",
+        "position": "G",
+        "injury_status": "Out",
+        "raw_status": "Out",
+        "injury_note": "Clark (hamstring) won't return to Friday's game versus the Thunder. He finished with three points (1-6 FG, 1-5 3Pt), two rebounds, two assists and one steal over 16 minutes.",
+        "body_part": "Right Hamstring Soreness",
+        "return_date": "2026-12-27",
+        "updated_at": "2026-12-26T02:50Z"
+      },
       {
         "player_id": "4433247",
         "name": "Jonathan Kuminga",
